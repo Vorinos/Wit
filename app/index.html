@@ -140,6 +140,7 @@ body[data-chrome="light"] #brush{background:rgba(0,0,0,.08)}
 #hudc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
 .lab{position:absolute;left:0;top:0;white-space:nowrap;font:500 11px/1.15 var(--font);color:var(--cvink);opacity:0;will-change:transform;transition:opacity .2s}
 .lab.on{opacity:var(--o,1)}
+.lab.chip{color:var(--cvink)}
 .lab span{display:inline-block;pointer-events:auto}
 .lab em{font-style:normal;opacity:.6;margin-left:.5em;font-variant-numeric:tabular-nums}
 .lab.pick span{cursor:pointer}
@@ -768,12 +769,19 @@ body:not(.app) #zoomHint{bottom:calc(var(--ib) + 50px)}
 #hiBar button.go:hover{background:var(--cvink);opacity:.86}
 #hiBar button+button{margin-left:-5px}
 body.touring #hiBar{display:none}
-body.touring #tourBtn{background:var(--solid);color:var(--solid-ink)}
+body.touring #tourBtn,body.flying #flyBtn{background:var(--solid);color:var(--solid-ink)}
+body.nx.jv.flying #flyBtn{background:#fff;color:#000}
 
 /* entries, named, once you are close */
 #titles,#thrNames{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .ttl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;max-width:230px;margin:-9px 0 0 -3px;height:18px;padding:0;color:var(--cvink);font:500 10.5px/1 var(--font);white-space:nowrap;opacity:0;pointer-events:none;will-change:transform;transition:opacity .25s}
 .ttl.on{opacity:1;pointer-events:auto}
+.ttl em{display:none}
+body.fib .ttl{gap:9px;max-width:300px;font:500 10.5px/1 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.02em;color:var(--cvink)}
+body.fib .ttl i{width:3px;height:3px;border-radius:0;background:var(--cvink);box-shadow:none}
+body.fib .ttl em{display:block;font-style:normal;font-weight:600;text-shadow:0 0 3px var(--cv),0 0 9px var(--cv),0 0 14px var(--cv)}
+body.fib .ttl span{padding:0;border-radius:0;background:none;opacity:.86;text-transform:uppercase;text-shadow:0 0 3px var(--cv),0 0 9px var(--cv),0 0 14px var(--cv)}
+body.fib .ttl:hover span{background:none;color:var(--cvink);opacity:1;text-decoration:underline;text-underline-offset:3px}
 .ttl i{flex:none;width:5px;height:5px;border-radius:50%;box-shadow:0 0 0 1px var(--cvink);background:var(--cv)}
 .ttl span{overflow:hidden;text-overflow:ellipsis;padding:2px 5px 3px;border-radius:5px;background:color-mix(in srgb,var(--cv) 68%,transparent);text-shadow:0 0 6px var(--cv)}
 .ttl:hover span{background:var(--cvink);color:var(--cv);text-shadow:none}
@@ -1249,6 +1257,7 @@ body.nx.jv .okmark{display:grid;place-items:center;width:44px;height:44px;border
   <symbol id="mark" viewBox="-310 -310 620 620"><path fill="currentColor" d="M-48.82 -156.63A80 80 0 1 1 48.82 -156.63L39.15 -149.17A44 44 0 1 0 109.61 -108.49L111.23 -120.60A80 80 0 1 1 160.05 -36.03L148.76 -40.68A44 44 0 1 0 148.76 40.68L160.05 36.03A80 80 0 1 1 111.23 120.60L109.61 108.49A44 44 0 1 0 39.15 149.17L48.82 156.63A80 80 0 1 1 -48.82 156.63L-39.15 149.17A44 44 0 1 0 -109.61 108.49L-111.23 120.60A80 80 0 1 1 -160.05 36.03L-148.76 40.68A44 44 0 1 0 -148.76 -40.68L-160.05 -36.03A80 80 0 1 1 -111.23 -120.60L-109.61 -108.49A44 44 0 1 0 -39.15 -149.17L-48.82 -156.63Z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.6" cy="10.6" r="6.35"/><path d="M15.2 15.2L19.9 19.9"/></g></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6L18 18M18 6L6 18"/></g></symbol>
+  <symbol id="i-fly" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.25 3.75L10.6 13.4"/><path d="M20.25 3.75L14.4 20.1a.55.55 0 0 1-1.02.04L10.6 13.4 3.86 10.62a.55.55 0 0 1 .04-1.02z"/></g></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><g fill="currentColor"><path d="M8.6 4.9L18.6 10.75A1.45 1.45 0 0 1 18.6 13.25L8.6 19.1A1.45 1.45 0 0 1 6.4 17.85V6.15A1.45 1.45 0 0 1 8.6 4.9Z"/></g></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><g fill="currentColor"><rect x="6.2" y="4.75" width="4" height="14.5" rx="1.4"/><rect x="13.8" y="4.75" width="4" height="14.5" rx="1.4"/></g></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 12A7.1 7.1 0 1 0 7.05 6.9"/><path d="M6.6 3.4V7.3H10.5"/></g></symbol>
@@ -1333,6 +1342,7 @@ body.nx.jv .okmark{display:grid;place-items:center;width:44px;height:44px;border
       <span class="pills">
         <button class="pill icon" type="button" id="palBtn" aria-label="Command bar" title="Find anything (⌘K)"><svg aria-hidden="true"><use href="#i-cmd"/></svg></button>
         <button class="pill" type="button" id="tourBtn" title="Play through the views (T)"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Tour</span></button>
+        <button class="pill" type="button" id="flyBtn" title="Fly through this view (F)"><svg aria-hidden="true"><use href="#i-fly"/></svg><span>Fly through</span></button>
         <button class="pill" type="button" id="resetBtn"><svg><use href="#i-reset"/></svg><span>Reset</span></button>
         <button class="pill" type="button" id="randomBtn"><svg><use href="#i-random"/></svg><span>Random</span></button>
         <button class="pill" type="button" id="saveBtn"><svg><use href="#i-save"/></svg><span>Save as image</span></button>
@@ -1632,6 +1642,106 @@ const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced
    BodyParts3D (c) The Database Center for Life Science): 702 separately named structures of the nervous
    system and the skin around them, at true proportions for a figure 1.70 m tall.
    Atlas space is metres, y up, facing +z. The engine uses 9 units to the metre with the brain at the origin. */
+/* Which way a strand runs at every slot of the atlas, and how it bends.
+   A strand is r + a*q + b*q*q. Muscles and nerves are centred on their slot (q from -1 to 1) and run along the
+   structure they belong to; in the brain a strand starts at its slot (q from 0 to 1) and follows one of the paths
+   the white matter takes: down through the capsule to the stem, over through the corpus callosum to the other side,
+   or front to back under the surface. a.w says which: 0 centred, 1 from its root. */
+function anatomyStrands(pos, part, table, startOf, n) {
+  const A = new Float32Array(n * 4), B = new Float32Array(n * 3), nS = table.length;
+  const hash = i => { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
+  /* the long axis of a cloud of points: a few rounds of power iteration on its covariance */
+  function axisOf(a, b, out) {
+    let mx = 0, my = 0, mz = 0; const m = b - a; if (m < 2) { out[0] = 0; out[1] = 1; out[2] = 0; return out; }
+    for (let i = a; i < b; i++) { mx += pos[i * 3]; my += pos[i * 3 + 1]; mz += pos[i * 3 + 2]; } mx /= m; my /= m; mz /= m;
+    let xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
+    for (let i = a; i < b; i++) { const x = pos[i * 3] - mx, y = pos[i * 3 + 1] - my, z = pos[i * 3 + 2] - mz; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+    let vx = 0.3, vy = 1, vz = 0.2;
+    for (let k = 0; k < 14; k++) { const x = xx * vx + xy * vy + xz * vz, y = xy * vx + yy * vy + yz * vz, z = xz * vx + yz * vy + zz * vz, l = Math.hypot(x, y, z) || 1; vx = x / l; vy = y / l; vz = z / l; }
+    if (vy > 0) { vx = -vx; vy = -vy; vz = -vz; }                 // head to foot, so the two sides of the body agree
+    out[0] = vx; out[1] = vy; out[2] = vz; out[3] = Math.sqrt(Math.max(xx, yy, zz) / m); return out;
+  }
+  /* neighbours within reach, through a grid over one structure's points */
+  const grid = new Map(), ax = [0, 0, 0, 0];
+  function local(a, b, cell, each) {
+    grid.clear(); const inv = 1 / cell, key = (x, y, z) => ((x + 512) << 20) | ((y + 512) << 10) | (z + 512);
+    for (let i = a; i < b; i++) { const k = key(Math.floor(pos[i * 3] * inv), Math.floor(pos[i * 3 + 1] * inv), Math.floor(pos[i * 3 + 2] * inv)); let g = grid.get(k); if (!g) grid.set(k, g = []); g.push(i); }
+    const r2 = cell * cell;
+    for (let i = a; i < b; i++) {
+      const px = pos[i * 3], py = pos[i * 3 + 1], pz = pos[i * 3 + 2], cx = Math.floor(px * inv), cy = Math.floor(py * inv), cz = Math.floor(pz * inv);
+      let c = 0, mx = 0, my = 0, mz = 0, xx = 0, xy = 0, xz = 0, yy = 0, yz = 0, zz = 0;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        const g = grid.get(key(cx + dx, cy + dy, cz + dz)); if (!g) continue;
+        for (let q = 0; q < g.length; q++) { const j = g[q], x = pos[j * 3] - px, y = pos[j * 3 + 1] - py, z = pos[j * 3 + 2] - pz; if (x * x + y * y + z * z > r2) continue; c++; mx += x; my += y; mz += z; xx += x * x; xy += x * y; xz += x * z; yy += y * y; yz += y * z; zz += z * z; }
+      }
+      if (c < 4) { each(i, null); continue; }
+      mx /= c; my /= c; mz /= c; xx = xx / c - mx * mx; xy = xy / c - mx * my; xz = xz / c - mx * mz; yy = yy / c - my * my; yz = yz / c - my * mz; zz = zz / c - mz * mz;
+      each(i, [xx, xy, xz, yy, yz, zz]);
+    }
+  }
+  const top = (C, gx, gy, gz, out) => { let vx = gx, vy = gy, vz = gz; for (let k = 0; k < 8; k++) { const x = C[0] * vx + C[1] * vy + C[2] * vz, y = C[1] * vx + C[3] * vy + C[4] * vz, z = C[2] * vx + C[4] * vy + C[5] * vz, l = Math.hypot(x, y, z); if (l < 1e-12) break; vx = x / l; vy = y / l; vz = z / l; } out[0] = vx; out[1] = vy; out[2] = vz; };
+  const put = (i, ax_, ay, az, bx, by, bz, mode) => { A[i * 4] = ax_; A[i * 4 + 1] = ay; A[i * 4 + 2] = az; A[i * 4 + 3] = mode; B[i * 3] = bx; B[i * 3 + 1] = by; B[i * 3 + 2] = bz; };
+  /* a soft bend every strand of a neighbourhood shares, so bundles lean together */
+  const lean = (x, y, z, dx, dy, dz, L, k, out) => {
+    let bx = Math.sin(y * 1.7 + z * 2.3 + 1.1), by = Math.sin(z * 1.9 + x * 2.1 + 4.2), bz = Math.sin(x * 1.6 + y * 2.6 + 2.7); const d = bx * dx + by * dy + bz * dz;
+    bx -= d * dx; by -= d * dy; bz -= d * dz; out[0] = bx * L * k; out[1] = by * L * k; out[2] = bz * L * k;
+  };
+  const v = [0, 0, 0], w = [0, 0, 0];
+  for (let s = 0; s < nS; s++) {
+    const a = startOf[s], b = startOf[s + 1], t = table[s][2]; if (b <= a) continue;
+    if (t <= 7) continue;                                         // the brain is laid out below
+    axisOf(a, b, ax);
+    const nerve = t >= 10 && t <= 15, cord = t === 8 || t === 9, spread = ax[3];
+    if (cord) { for (let i = a; i < b; i++) { const h1 = hash(i), L = 0.5 + 0.5 * h1; lean(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2], ax[0], ax[1], ax[2], L, 0.05, w); put(i, ax[0] * L, ax[1] * L, ax[2] * L, w[0], w[1], w[2], 0); } continue; }
+    const cell = nerve ? 0.085 : clamp(spread * 0.5, 0.09, 0.2);
+    local(a, b, cell, (i, C) => {
+      const h1 = hash(i), x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; let dx = ax[0], dy = ax[1], dz = ax[2];
+      if (C) {
+        if (nerve) { top(C, dx, dy, dz, v); dx = v[0]; dy = v[1]; dz = v[2]; if (dy > 0) { dx = -dx; dy = -dy; dz = -dz; } }
+        else {                                                    // a muscle: its long axis, laid down onto the surface the point sits on
+          top(C, dx, dy, dz, v); const e1x = v[0], e1y = v[1], e1z = v[2];
+          const l1 = C[0] * e1x * e1x + C[3] * e1y * e1y + C[5] * e1z * e1z + 2 * (C[1] * e1x * e1y + C[2] * e1x * e1z + C[4] * e1y * e1z);
+          const D = [C[0] - l1 * e1x * e1x, C[1] - l1 * e1x * e1y, C[2] - l1 * e1x * e1z, C[3] - l1 * e1y * e1y, C[4] - l1 * e1y * e1z, C[5] - l1 * e1z * e1z];
+          let gx = e1y, gy = e1z, gz = e1x; top(D, gx, gy, gz, w);          // the second axis of the patch
+          let nx = e1y * w[2] - e1z * w[1], ny = e1z * w[0] - e1x * w[2], nz = e1x * w[1] - e1y * w[0]; const nl = Math.hypot(nx, ny, nz);
+          if (nl > 0.5) { nx /= nl; ny /= nl; nz /= nl; const d = dx * nx + dy * ny + dz * nz; let qx = dx - d * nx, qy = dy - d * ny, qz = dz - d * nz; const ql = Math.hypot(qx, qy, qz); if (ql > 0.35) { dx = qx / ql; dy = qy / ql; dz = qz / ql; } }
+        }
+      }
+      const L = nerve ? 0.18 + 0.24 * h1 : clamp(spread * 0.62, 0.16, 0.62) * (0.6 + 0.8 * h1);
+      lean(x, y, z, dx, dy, dz, L, nerve ? 0.1 : 0.16, w); put(i, dx * L, dy * L, dz * L, w[0], w[1], w[2], 0);
+    });
+  }
+  /* the brain: every slot sends its strand along one of the routes white matter takes */
+  const EX = 0.62, EY = 0.54, EZ = 0.82, CYb = 0.1;
+  const bez = (i, x, y, z, p1x, p1y, p1z, p2x, p2y, p2z, f) => {             // the first part f of the curve from the slot through p1 to p2
+    const q1x = x + (p1x - x) * f, q1y = y + (p1y - y) * f, q1z = z + (p1z - z) * f, g = 1 - f;
+    const ex = g * g * x + 2 * g * f * p1x + f * f * p2x, ey = g * g * y + 2 * g * f * p1y + f * f * p2y, ez = g * g * z + 2 * g * f * p1z + f * f * p2z;
+    put(i, 2 * (q1x - x), 2 * (q1y - y), 2 * (q1z - z), ex - 2 * q1x + x, ey - 2 * q1y + y, ez - 2 * q1z + z, 1);
+  };
+  for (let s = 0; s < nS; s++) {
+    const a = startOf[s], b = startOf[s + 1], t = table[s][2]; if (t > 7 || b <= a) continue;
+    const famS = hash(s * 7 + 3);
+    for (let i = a; i < b; i++) {
+      const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], h1 = hash(i), h2 = hash(i + 7919), h3 = hash(i * 3 + 101), side = x >= 0 ? 1 : -1;
+      if (t === 7) { bez(i, x, y, z, side * 0.1 + x * 0.3, -0.42, -0.3 + (z + 0.3) * 0.3, x * 0.2, -0.4, -0.06, 0.45 + 0.5 * h1); continue; }      // cerebellum: in from the folia, forward to the pons
+      const deep = t === 5 || t === 6, route = deep ? h3 * 0.6 : (h3 < 0.3 ? famS : 1);
+      if (route < 0.3) {                                           // down: through the capsule toward the stem
+        const hx = side * 0.19, hy = -0.04, hz = 0.03, k = 0.3; bez(i, x, y, z, hx + (x - hx) * k, hy + (y - hy) * k, hz + (z - hz) * k, side * 0.07, -0.5, -0.02, 0.4 + 0.6 * h1);
+      } else if (route < 0.6) {                                    // across: up and over the corpus callosum
+        const cy = Math.max(y, 0.0) * 0.45 + 0.2, f = 0.42 + 0.5 * h1; bez(i, x, y, z, x * 0.32, cy + 0.14, z * 0.86, -x * 0.5, cy - 0.02, z * 0.8, f);
+      } else {
+        /* along the surface: combed front to back over the dome, the comb turning slowly from place to place, one end lifting off and the other diving in */
+        let nx = (x - side * 0.1) / EX, ny = (y - CYb) / EY, nz = z / EZ; const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        let t0x = 0, t0y = -nz, t0z = ny; const tl = Math.hypot(t0y, t0z) || 1; t0y /= tl; t0z /= tl;                 // round the side-to-side axis: front to back
+        const t1x = ny * t0z - nz * t0y, t1y = nz * t0x - nx * t0z, t1z = nx * t0y - ny * t0x;                        // and the other way: up and over
+        const phi = 0.95 * Math.sin(x * 2.3 * side + y * 1.9 + 0.7) + 0.8 * Math.sin(z * 2.6 - y * 1.4 + 2.1) + (h2 - 0.5) * 0.3, c = Math.cos(phi), sn = Math.sin(phi);
+        const tx = t0x * c + t1x * sn, ty = t0y * c + t1y * sn, tz = t0z * c + t1z * sn, L = 0.2 + 0.26 * h1, lift = 0.16 + 0.3 * h3, R0 = 0.62, bend = L * L / (2 * R0) * 0.9;
+        put(i, (tx + nx * lift) * L, (ty + ny * lift) * L, (tz + nz * lift) * L, -nx * bend, -ny * bend, -nz * bend, 0);
+      }
+    }
+  }
+  return { A, B };
+}
 const Anatomy = (function () {
   const A = window.WIT_ATLAS, meta = A.meta, K = 9, CY = 1.63, CZ = -0.009, Q = 0.9 / 32767;
   const bin = atob(A.data), bytes = new Uint8Array(bin.length);
@@ -1731,8 +1841,19 @@ const Anatomy = (function () {
   const PROBE = 6400, probe = new Int32Array(PROBE);
   for (let i = 0; i < PROBE; i++) probe[i] = Math.floor((i + 0.5) * n / PROBE);
 
+  /* the strands of the figure, worked out the first time they are wanted */
+  let SA = null; const _g = new Float32Array(9);
+  function strands() { if (!SA) SA = anatomyStrands(pos, part, table, startOf, n); return SA; }
+  function strandAt(slot, human, A, ao, B, bo) {
+    const T = strands(), a = slot * 4, b = slot * 3, ax = T.A[a], ay = T.A[a + 1], az = T.A[a + 2], m = T.A[a + 3], bx = T.B[b], by = T.B[b + 1], bz = T.B[b + 2];
+    if (human) { A[ao] = ax; A[ao + 1] = ay; A[ao + 2] = az; A[ao + 3] = m; B[bo] = bx; B[bo + 1] = by; B[bo + 2] = bz; return; }
+    /* the gathered figure: three places along the strand are gathered the same way, and the curve is fitted through them again */
+    const x = pos[b], y = pos[b + 1], z = pos[b + 2]; A[ao + 3] = m;
+    if (m > 0.5) { gather(x, y, z, _g, 0); gather(x + ax * 0.5 + bx * 0.25, y + ay * 0.5 + by * 0.25, z + az * 0.5 + bz * 0.25, _g, 3); gather(x + ax + bx, y + ay + by, z + az + bz, _g, 6); for (let c = 0; c < 3; c++) { A[ao + c] = 4 * _g[3 + c] - _g[6 + c] - 3 * _g[c]; B[bo + c] = 2 * _g[6 + c] - 4 * _g[3 + c] + 2 * _g[c]; } }
+    else { gather(x - ax + bx, y - ay + by, z - az + bz, _g, 0); gather(x, y, z, _g, 3); gather(x + ax + bx, y + ay + by, z + az + bz, _g, 6); for (let c = 0; c < 3; c++) { A[ao + c] = (_g[6 + c] - _g[c]) / 2; B[bo + c] = (_g[6 + c] + _g[c]) / 2 - _g[3 + c]; } }
+  }
   return {
-    slots, skin, haze, ghost, pool, take, inBrain, name, pos, sysPos, probe, names, structures: table.length, credit: meta.credit, tail: yb - (0.72 + 0.84 * 0.45) * 0.56 * K,
+    strands, strandAt, slots, skin, haze, ghost, pool, take, inBrain, name, pos, sysPos, probe, names, structures: table.length, credit: meta.credit, tail: yb - (0.72 + 0.84 * 0.45) * 0.56 * K,
     feet: (0 - CY) * K, crown: (1.74 - CY) * K, shoulder: (1.43 - CY) * K, brainBase: (meta.baseY - CY) * K
   };
 })();
@@ -1914,11 +2035,15 @@ const THEMES = [
   { id: 'cobalt', name: 'Cobalt', bg: '#131c78', fg: '#eef1ff', ink: 0, areas: ['#ffffff', '#9fb4ff', '#ffd9f0', '#7fe3ff', '#ffe6a8', '#c7b6ff', '#d8e2ff', '#ff9fc0', '#9ff0d6', '#b3c4ff', '#e9d2ff', '#a8f0ff'] }
 ];
 const SPECTRUM = ['#ff4b5c', '#ff9838', '#ffd640', '#62e06a', '#35d3c3', '#4a98ff', '#8c79ff', '#e274ff', '#ff78b6', '#b5ee4a', '#57c6ff', '#ffb18a'];
-const PALETTES = [['aurora', 'Aurora'], ['spectrum', 'Spectrum'], ['areas', 'Areas'], ['quiet', 'Quiet']];
+const PALETTES = [['tract', 'Tract'], ['aurora', 'Aurora'], ['spectrum', 'Spectrum'], ['areas', 'Areas'], ['quiet', 'Quiet']];
 /* the band of colour the light in the Ask box is made of (boxfx.js), as a palette: a group takes a place on the band,
    and its points run a little way along it and pale toward its edge, so a group is a soft gradient and not one flat colour */
 const AUR = [[0.10, 0.70, 0.60], [0.50, 0.63, 0.82], [0.62, 0.53, 0.82], [0.78, 0.44, 0.74], [0.82, 0.38, 0.40], [0.88, 0.58, 0.30], [0.38, 0.68, 0.40]];
 const AURV = [[0.14, 0.72, 0.60], [0.36, 0.54, 0.66], [0.55, 0.43, 0.66], [0.66, 0.29, 0.60], [0.66, 0.34, 0.34], [0.62, 0.42, 0.24], [0.30, 0.56, 0.36]];
+/* the colours fibre maps of the brain are drawn in: yellow through orange and red to violet. On paper, the same run deepened */
+const TRA = [[1.0, 0.82, 0.14], [1.0, 0.55, 0.07], [1.0, 0.25, 0.11], [0.95, 0.12, 0.42], [0.74, 0.17, 0.95], [0.40, 0.25, 1.0], [0.98, 0.56, 0.62]];
+const TRAV = [[0.72, 0.52, 0.0], [0.78, 0.36, 0.0], [0.74, 0.14, 0.05], [0.66, 0.06, 0.28], [0.46, 0.1, 0.62], [0.24, 0.14, 0.66], [0.6, 0.3, 0.36]];
+function tract(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = veil ? TRAV : TRA, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 function aurora(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = veil ? AURV : AUR, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 
 const YEAR_RAMP = ['#4a38ff', '#8f3bff', '#e3249c', '#ff2a3c', '#ff7a18', '#ffc21c', '#fff2a8'].map(hex);
@@ -2032,13 +2157,13 @@ const Store = (function () {
     const key = id + '|' + theme.id + '|' + pal; if (cacheC.has(key)) return cacheC.get(key);
     const fd = field(id), F = fd.F, fg = hex(theme.fg), out = new Array(fd.vals.length);
     const list = pal === 'spectrum' ? SPECTRUM : theme.areas, rank = fd.vals.map((v, i) => i).sort((a, b) => fd.vals[b].pts - fd.vals[a].pts);
-    if (pal === 'aurora') {
-      const band = new Float32Array(fd.vals.length).fill(-1), dk = theme.ink;
-      const at = (vi, s, r) => { band[vi] = s; const c = aurora(s, dk), k = dk ? 0.7 : 1, l = dk ? 0 : (r % 2 ? 0.2 : 0.06); out[vi] = [lerp(c[0], 1, l) * k, lerp(c[1], 1, l) * k, lerp(c[2], 1, l) * k]; };
+    if (pal === 'aurora' || pal === 'tract') {
+      const band = new Float32Array(fd.vals.length).fill(-1), dk = theme.ink, tr = pal === 'tract', span = tr ? 5.6 : 4.3;
+      const at = (vi, s, r) => { band[vi] = s; const c = tr ? tract(s, dk) : aurora(s, dk), k = dk && !tr ? 0.7 : 1, l = dk || tr ? 0 : (r % 2 ? 0.2 : 0.06); out[vi] = [lerp(c[0], 1, l) * k, lerp(c[1], 1, l) * k, lerp(c[2], 1, l) * k]; };
       if (id === 'none') at(0, 1.3, 0);
       else if (F.cyc) fd.vals.forEach((v, i) => at(i, 7 * v.ord / F.cyc, 0));                                       // round a clock, round the band
-      else if (F.time) { const a = fd.vals[0].ord, b = fd.vals[fd.vals.length - 1].ord; fd.vals.forEach((v, i) => at(i, b === a ? 2 : 5.2 * (v.ord - a) / (b - a), 0)); }   // through time: cool to warm, never round into green
-      else { let r = 0; rank.forEach(vi => { const v = fd.vals[vi]; if (v.k === UNSORTED || v.k === 'No tag' || v.k === 'No overview' || v.k === 'Not from a chat') out[vi] = theme.ink ? [0.42, 0.42, 0.42] : [fg[0] * 0.7, fg[1] * 0.7, fg[2] * 0.74]; else { at(vi, (r * 4.3 * 0.381966) % 4.3, r); r++; } }); }   // teal through blue and violet to rose: one family of colour, never a rainbow; the largest groups stand furthest apart in it
+      else if (F.time) { const a = fd.vals[0].ord, b = fd.vals[fd.vals.length - 1].ord; fd.vals.forEach((v, i) => at(i, b === a ? 2 : tr ? 5.5 * (1 - (v.ord - a) / (b - a)) : 5.2 * (v.ord - a) / (b - a), 0)); }   // through time: cool to warm, never round into green
+      else { let r = 0; rank.forEach(vi => { const v = fd.vals[vi]; if (v.k === UNSORTED || v.k === 'No tag' || v.k === 'No overview' || v.k === 'Not from a chat') out[vi] = theme.ink ? [0.42, 0.42, 0.42] : [fg[0] * 0.7, fg[1] * 0.7, fg[2] * 0.74]; else { at(vi, (r * span * 0.381966) % span, r); r++; } }); }   // teal through blue and violet to rose: one family of colour, never a rainbow; the largest groups stand furthest apart in it
       out.band = band; cacheC.set(key, out); return out;
     }
     const ink = c => theme.ink && pal === 'spectrum' ? [c[0] * 0.66, c[1] * 0.6, c[2] * 0.62] : c;
@@ -2052,12 +2177,14 @@ const Store = (function () {
   function colours(v, theme) {
     const M = S.model, fd = field(v.colorBy), gc = fieldColours(v.colorBy, theme, v.palette), col = new Float32Array(M.N * 3), R = mulberry(31), fg = hex(theme.fg), bg = hex(theme.bg);
     const under = v.form === 'brain' && S.notes && S.records;    // on the figure the record hangs dimmer beneath the notes
-    const aur = v.palette === 'aurora' && gc.band ? gc.band : null, reach = v.form === 'brain' ? 0.4 : 0.75, dk = theme.ink;
-    const aurAt = (s, p, flat) => { if (s < 0) return flat; const q = aurora(s + (M.r1[p] - 0.5) * reach + (M.r2[p] - 0.5) * 0.3, dk), pale = dk ? 0 : 0.03 + 0.3 * M.r3[p] * M.r3[p], k = dk ? 0.7 : 1; return [lerp(q[0], 1, pale) * k, lerp(q[1], 1, pale) * k, lerp(q[2], 1, pale) * k]; };
+    const tr = v.palette === 'tract', fibre = typeof st !== 'undefined' && st.strands && !theme.ink;
+    const aur = (v.palette === 'aurora' || tr) && gc.band ? gc.band : null, reach = tr ? 0.55 : v.form === 'brain' ? 0.4 : 0.75, dk = theme.ink;
+    const aurAt = (s, p, flat) => { if (s < 0) return flat; const sj = s + (M.r1[p] - 0.5) * reach + (M.r2[p] - 0.5) * 0.3, q = tr ? tract(Math.max(0, sj), dk) : aurora(sj, dk), pale = dk || tr ? 0 : (fibre ? 0.12 : 0.03 + 0.3) * M.r3[p] * M.r3[p], k = dk && !tr ? 0.7 : 1; return [lerp(q[0], 1, pale) * k, lerp(q[1], 1, pale) * k, lerp(q[2], 1, pale) * k]; };
     for (let p = 0; p < M.P; p++) {
       const e = M.pEntry[p], c = aur ? aurAt(aur[fd.of[e]], p, gc[fd.of[e]]) : gc[fd.of[e]], anchor = M.meta[p * 4 + 3] > 0.5, q = R(), dimmed = under && S.layer[e];
       let w = q < (dimmed ? 0.1 : 0.2) ? 0.55 + 0.4 * R() : anchor ? 0.28 : 0.05 * R(), b = anchor ? 1 : 0.62 + 0.38 * R();
-      if (dimmed) b *= 0.62;
+      if (fibre) { w = q < 0.05 ? 0.3 * w : 0.02; b = 0.8 + 0.2 * b; }      // strands carry their colour pure: the light does the rest
+      if (dimmed) b *= fibre ? 0.86 : 0.62;
       if (theme.ink) { w *= 0.25; const k = 1 - b * 0.9; col[p * 3] = lerp(lerp(c[0], fg[0], w), bg[0], k * 0.5); col[p * 3 + 1] = lerp(lerp(c[1], fg[1], w), bg[1], k * 0.5); col[p * 3 + 2] = lerp(lerp(c[2], fg[2], w), bg[2], k * 0.5); }
       else { col[p * 3] = lerp(c[0], fg[0], w) * b; col[p * 3 + 1] = lerp(c[1], fg[1], w) * b; col[p * 3 + 2] = lerp(c[2], fg[2], w) * b; }
     }
@@ -2089,7 +2216,7 @@ const Store = (function () {
    One engine. A view names a form and up to two fields. The fields make a table, one cell for every pair of values;
    the form says where the cells sit (rows and columns, wedges and rings, packed balls, bands over time) and every
    cell is filled with the points of the entries in it. Guides (hairlines) and labels come back with the points. */
-const FORMS = [['grid', 'Grid'], ['ribbon', 'Ribbon'], ['wheel', 'Wheel'], ['spheres', 'Spheres'], ['shells', 'Shells'], ['clusters', 'Clusters'], ['folders', 'Folders']];
+const FORMS = [['grid', 'Grid'], ['ribbon', 'Ribbon'], ['wheel', 'Wheel'], ['spheres', 'Spheres'], ['shells', 'Shells'], ['clusters', 'Clusters'], ['folders', 'Folders'], ['vortex', 'Vortex'], ['galaxy', 'Galaxy']];
 const ANSWERS = [
   { id: 'stream', name: 'Stream', q: 'Which topics rose and fell, and when did my focus shift?', a: 'month', b: 'space', ax: ['Across', 'Bands'] },
   { id: 'flow', name: 'Flow', q: 'Where does what I take in end up?', a: 'source', b: 'space', ax: ['From', 'To'] },
@@ -2106,14 +2233,15 @@ const ANSWERS = [
   { id: 'quiet', name: 'Quiet', q: 'Which large topics have gone quiet?', a: 'month', b: 'folder', ax: ['Since', 'Discs'] }
 ];
 const ANSWER = {}; ANSWERS.forEach(a => { ANSWER[a.id] = a; });
-const FORM_AX = { grid: ['Across', 'Down'], ribbon: ['Across', 'Down'], wheel: ['Wedges', 'Rings'], spheres: ['Spheres', 'Bands'], shells: ['Sectors', 'Shells'], clusters: ['Clusters by', 'Then by'], folders: ['', ''], brain: ['', ''] };
+const FORM_AX = { grid: ['Across', 'Down'], ribbon: ['Across', 'Down'], wheel: ['Wedges', 'Rings'], spheres: ['Spheres', 'Bands'], shells: ['Sectors', 'Shells'], clusters: ['Clusters by', 'Then by'], vortex: ['Sectors', 'Then by'], galaxy: ['Arms', 'Then by'], folders: ['', ''], brain: ['', ''] };
 const formName = id => id === 'brain' ? 'Anatomy' : (ANSWER[id] ? ANSWER[id].name : (FORMS.find(f => f[0] === id) || [0, id])[1]);
 
 const Layouts = (function () {
   const S = Store.S, W = 6, H = 3.6;
-  let M, E, n, P, out, vis, labels, ln, lc, ctx, V;
+  let M, E, n, P, out, vis, labels, ln, lc, ctx, V, cen;
+  const hub = (p, x, y, z) => { if (!cen) cen = new Float32Array(M.P * 3); const o = p * 3; cen[o] = x; cen[o + 1] = y; cen[o + 2] = z; };
 
-  function begin(v, mask) { V = v; M = S.model; E = S.rec.entries; n = S.n; P = M.P; out = new Float32Array(M.N * 3); vis = mask; labels = []; ln = []; lc = []; }
+  function begin(v, mask) { V = v; M = S.model; E = S.rec.entries; n = S.n; P = M.P; out = new Float32Array(M.N * 3); vis = mask; labels = []; ln = []; lc = []; cen = null; }
   const lab = (text, x, y, z, kind, o) => { const L = Object.assign({ text, p: [x, y, z], kind, w: 1 }, o); labels.push(L); return L; };
   const seg = (x0, y0, z0, x1, y1, z1, c, a) => { ln.push(x0, y0, z0, x1, y1, z1); const r = c ? c[0] : -1, g = c ? c[1] : -1, b = c ? c[2] : -1; lc.push(r, g, b, a, r, g, b, a); };
   const rect = (x0, y0, x1, y1, c, a) => { seg(x0, y0, 0, x1, y0, 0, c, a); seg(x1, y0, 0, x1, y1, 0, c, a); seg(x1, y1, 0, x0, y1, 0, c, a); seg(x0, y1, 0, x0, y0, 0, c, a); };
@@ -2182,7 +2310,7 @@ const Layouts = (function () {
 
   /* ----- Anatomy: notes on the brain, the record on the cord and nerves beneath it ----- */
   function brain(v) {
-    const fig = v.figure === 'human' ? Anatomy.pos : Anatomy.sysPos, pool = Anatomy.pool(), by = v.order === 'group' ? 'group' : 'date', slotOf = new Int32Array(n).fill(-1);
+    const fig = v.figure === 'human' ? Anatomy.pos : Anatomy.sysPos, pool = Anatomy.pool(), by = v.order === 'group' ? 'group' : 'date', slotOf = new Int32Array(n).fill(-1), slotP = new Int32Array(P).fill(-1);
     let order = Array.from(S.byDate);
     if (v.order === 'new') order.reverse();
     if (v.order === 'group') { const fd = Store.field(v.colorBy === 'none' ? 'space' : v.colorBy), rank = new Float64Array(fd.vals.length); fd.vals.map((x, i) => i).sort((a, b) => fd.vals[b].pts - fd.vals[a].pts).forEach((vi, r) => { rank[vi] = r; }); order = order.map((e, i) => [rank[fd.of[e]], i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); }
@@ -2190,10 +2318,10 @@ const Layouts = (function () {
     for (const [pl, layer] of parts) {
       let count = 0; for (const e of order) if (vis[e] && (layer < 0 || S.layer[e] === layer)) count += M.eCount[e];
       const slots = Anatomy.take(pl[by], count); let k = 0;
-      for (const e of order) if (vis[e] && (layer < 0 || S.layer[e] === layer)) for (let j = 0, p = M.eStart[e]; j < M.eCount[e]; j++, p++) { const s = slots[k++] * 3; if (!j) slotOf[e] = s / 3; const jt = layer === 1 ? 0.022 : 0.008; set(p, fig[s] + M.g1[p] * jt, fig[s + 1] + M.g2[p] * jt, fig[s + 2] + M.g3[p] * jt); }
+      for (const e of order) if (vis[e] && (layer < 0 || S.layer[e] === layer)) for (let j = 0, p = M.eStart[e]; j < M.eCount[e]; j++, p++) { const s = slots[k++] * 3; slotP[p] = s / 3; if (!j) slotOf[e] = s / 3; const jt = layer === 1 ? 0.022 : 0.008; set(p, fig[s] + M.g1[p] * jt, fig[s + 1] + M.g2[p] * jt, fig[s + 2] + M.g3[p] * jt); }
     }
     const human = v.figure === 'human', top = Anatomy.crown + 0.05, bot = human ? Anatomy.feet : Anatomy.tail;
-    return { slotOf, bounds: { c: [0, (top + bot) / 2, 0], w: human ? 3.6 : 1.75, h: (top - bot) / 2 * 1.04 }, scaf: 1, order: order };
+    return { slotOf, slotP, bounds: { c: [0, (top + bot) / 2, 0], w: human ? 3.6 : 1.75, h: (top - bot) / 2 * 1.04 }, scaf: 1, order: order };
   }
 
   /* ----- Ribbon: columns across (usually time), rows down; every cell fills from its left edge at one pitch, so fuller cells read as solid ----- */
@@ -2270,7 +2398,7 @@ const Layouts = (function () {
       if (sc) { const s = r * 0.52; x = M.g1[p] * s; y = M.g2[p] * s; z = d3 ? M.g3[p] * s : M.g3[p] * 0.01; }
       else if (d3) { const u = M.r1[p] * 2 - 1, an = M.r2[p] * TAU, rr = r * Math.cbrt(M.r3[p]), q = Math.sqrt(1 - u * u); x = rr * q * Math.cos(an); y = rr * u; z = rr * q * Math.sin(an); }
       else { const rr = r * Math.sqrt(M.r1[p]), an = M.r2[p] * TAU; x = rr * Math.cos(an); y = rr * Math.sin(an); z = M.g3[p] * 0.01; }
-      set(p, K.cx[c] + x, K.cy[c] + y, z);
+      set(p, K.cx[c] + x, K.cy[c] + y, z); if (!sc) hub(p, K.cx[c], K.cy[c], 0);
     });
     K.ids.forEach((c, i) => { if (i < 160) lab(cname(T, (c / nB) | 0, c % nB), K.cx[c], K.cy[c] - K.cr[c] - 0.02, 0, 'chip', { w: T.cell[c], sel: csel(T, (c / nB) | 0, c % nB), col: T.colB(c % nB) || T.colA((c / nB) | 0), n: 0, r: K.cr[c] }); });
     const c0 = K.ids[0];
@@ -2282,7 +2410,7 @@ const Layouts = (function () {
     for (let e = 0; e < n; e++) if (T.cellOf[e] >= 0) T1.cellOf[e] = (T.cellOf[e] / nB) | 0;
     const K = packed(T1, 64, 0.14), lo = new Float32Array(nA * nB), hi = new Float32Array(nA * nB);
     for (let a = 0; a < nA; a++) { let acc = 0; const tot = T.A.list[a].pts || 1; for (let b = 0; b < nB; b++) { lo[a * nB + b] = 1 - 2 * acc / tot; acc += T.cell[a * nB + b]; hi[a * nB + b] = 1 - 2 * acc / tot; } }
-    place(T.cellOf, nA * nB, (p, e, c) => { const a = (c / nB) | 0, r = K.cr[a], u = lerp(lo[c], hi[c], 0.02 + 0.96 * M.r1[p]), an = M.r2[p] * TAU, q = Math.sqrt(Math.max(0, 1 - u * u)), rr = r * (1 - 0.03 * M.r3[p]); set(p, K.cx[a] + rr * q * Math.cos(an), K.cy[a] + rr * u, rr * q * Math.sin(an)); });
+    place(T.cellOf, nA * nB, (p, e, c) => { const a = (c / nB) | 0, r = K.cr[a], u = lerp(lo[c], hi[c], 0.02 + 0.96 * M.r1[p]), an = M.r2[p] * TAU, q = Math.sqrt(Math.max(0, 1 - u * u)), rr = r * (1 - 0.03 * M.r3[p]); set(p, K.cx[a] + rr * q * Math.cos(an), K.cy[a] + rr * u, rr * q * Math.sin(an)); hub(p, K.cx[a], K.cy[a], 0); });
     for (let a = 0; a < nA; a++) if (K.cr[a] > 0) lab(T.A.list[a].label, K.cx[a], K.cy[a] - K.cr[a] - 0.03, 0, 'chip', { w: T.A.list[a].pts, sel: T.selA(a), col: T.colA(a), n: T.A.list[a].n, r: K.cr[a] });
     const big = T.A.list.reduce((a, b) => b.pts > a.pts ? b : a, T.A.list[0]);
     return { flat: 0, cellOf: T.cellOf, finding: 'The largest sphere is ' + big.label + (nB > 1 ? '; its bands run ' + T.B.list.slice(0, 3).map(b => b.label).join(', ') + (nB > 3 ? ' and on down.' : '.') : '.') };
@@ -2293,7 +2421,7 @@ const Layouts = (function () {
     let acc = 0; const tot = T.tot || 1; for (let b = 0; b < nB; b++) { acc += T.B.list[b].pts; rad[b] = Math.max(0.9 + b * 0.42, 3.5 * Math.sqrt(acc / tot)); }
     const lo = new Float32Array(nA * nB), hi = new Float32Array(nA * nB);
     for (let b = 0; b < nB; b++) { let a2 = 0; const tb = T.B.list[b].pts || 1; for (let a = 0; a < nA; a++) { lo[a * nB + b] = st + span * a2 / tb; a2 += T.cell[a * nB + b]; hi[a * nB + b] = st + span * a2 / tb; } }
-    place(T.cellOf, nA * nB, (p, e, c) => { const b = c % nB, r = rad[b] * (1 - 0.02 * M.r3[p]), u = M.r1[p] * 2 - 1, an = lerp(lo[c], hi[c], 0.01 + 0.98 * M.r2[p]), q = Math.sqrt(1 - u * u); set(p, r * q * Math.cos(an), r * u, r * q * Math.sin(an)); });
+    place(T.cellOf, nA * nB, (p, e, c) => { const b = c % nB, r = rad[b] * (1 - 0.02 * M.r3[p]), u = M.r1[p] * 2 - 1, an = lerp(lo[c], hi[c], 0.01 + 0.98 * M.r2[p]), q = Math.sqrt(1 - u * u); set(p, r * q * Math.cos(an), r * u, r * q * Math.sin(an)); hub(p, 0, 0, 0); });
     if (nB > 1) for (let b = 0; b < nB; b++) lab(T.B.list[b].label, rad[b] * Math.cos(st) - 0.05, 0, rad[b] * Math.sin(st), 'row', { col: T.colB(b), sel: T.selB(b), w: T.B.list[b].pts, small: 1, n: T.B.list[b].n });
     const R = rad[nB - 1];
     return { flat: 0, cellOf: T.cellOf, bounds: { c: [0, 0, 0], w: R * 1.15, h: R * 1.08 }, finding: plural(nB, 'shell') + ', ' + T.B.list[0].label + ' innermost' + (nB > 1 ? ' and ' + T.B.list[nB - 1].label + ' outermost.' : '.') };
@@ -2506,7 +2634,29 @@ const Layouts = (function () {
     return { flat: 1, cellOf: dOf, bounds: { c: [(x0 + x1) / 2, (yt + ya - 0.45) / 2, 0], w: (x1 - x0) / 2 + 0.75, h: (yt - ya + 0.45) / 2 + 0.25 }, finding: q ? q.label + ' is the largest that has gone quiet: nothing since ' + fmtMonth(q.last) + '.' : 'Nothing large has gone quiet in the last six months.' };
   }
 
-  const BUILD = { brain, ribbon, grid, wheel, clusters, spheres, shells, folders, clock: v => wheel(v, true), stream: v => bands(v, 'stream'), waves: v => bands(v, 'waves'), balance: v => bands(v, 'balance'), columns, bars, ranks, calendar, returns, lifelines, flow, chord, quiet };
+  /* ----- Vortex: time climbs a funnel; every group keeps a sector of it, and the whole turns as it rises ----- */
+  function vortex(v) {
+    const T = table(v, { capA: 14, capB: 6 }), nA = T.nA, nB = T.nB, Hv = 3.3, R0 = 0.42, R1 = 3.9, twist = 2.7;
+    const wa = shares(T.A.list.map(a => a.pts), TAU, 0.75, TAU * 0.02), a0 = new Float32Array(nA); let t = 0; for (let a = 0; a < nA; a++) { a0[a] = t; t += wa[a]; }
+    const rad = u => R0 + (R1 - R0) * Math.pow(u, 1.7);
+    place(T.cellOf, nA * nB, (p, e, c) => { const a = (c / nB) | 0, u = clamp(S.dateN[e] + M.g1[p] * 0.012, 0, 1), y = -Hv + 2 * Hv * u, r = rad(u) * (1 + M.g2[p] * 0.03), an = a0[a] + wa[a] * (0.03 + 0.94 * M.r2[p]) + twist * u; set(p, r * Math.cos(an), y, r * Math.sin(an)); hub(p, 0, y, 0); });
+    for (let a = 0; a < nA; a++) { const an = a0[a] + wa[a] / 2 + twist; lab(T.A.list[a].label, (R1 + 0.32) * Math.cos(an), Hv + 0.14, (R1 + 0.32) * Math.sin(an), 'tick', { col: T.colA(a), sel: T.selA(a), n: T.A.list[a].n }); }
+    const big = T.A.list.reduce((x, y) => y.pts > x.pts ? y : x, T.A.list[0]);
+    return { flat: 0, pitch: 0.3, cellOf: T.cellOf, bounds: { c: [0, 0.1, 0], w: R1 + 0.9, h: Hv + 0.75 }, finding: 'The oldest at the foot, the newest at the rim. ' + big.label + ' keeps the widest sector.' };
+  }
+  /* ----- Galaxy: an arm for every group, wound round the middle; along an arm, time runs outward ----- */
+  function galaxy(v) {
+    const T = table(v, { capA: 9, capB: 6 }), nA = T.nA, nB = T.nB, R0 = 0.3, R1 = 4.5, wind = 3.1;
+    let mx = 1; T.A.list.forEach(a => { if (a.pts > mx) mx = a.pts; });
+    const wd = T.A.list.map(a => (TAU / Math.max(nA, 3)) * 0.2 * (0.45 + 0.55 * Math.sqrt(a.pts / mx)));
+    place(T.cellOf, nA * nB, (p, e, c) => {
+      const a = (c / nB) | 0, f = clamp(S.dateN[e], 0, 1), r = R0 + (R1 - R0) * Math.pow(f, 0.85), an = TAU * a / nA + wind * (r / R1) + M.g1[p] * wd[a], rr = r * (1 + M.g2[p] * 0.035), y = M.g3[p] * (0.03 + 0.26 * Math.exp(-r * 0.75));
+      set(p, rr * Math.cos(an), y, rr * Math.sin(an)); hub(p, 0, y, 0);
+    });
+    for (let a = 0; a < nA; a++) { const an = TAU * a / nA + wind; lab(T.A.list[a].label, (R1 + 0.4) * Math.cos(an), 0.05, (R1 + 0.4) * Math.sin(an), 'tick', { col: T.colA(a), sel: T.selA(a), n: T.A.list[a].n }); }
+    return { flat: 0, pitch: 0.78, cellOf: T.cellOf, bounds: { c: [0, -0.75, 0], w: R1 + 1.0, h: R1 * 0.92 }, finding: plural(nA, 'arm') + ', one for each. The middle is the oldest; the tips are now.' };
+  }
+  const BUILD = { vortex, galaxy, brain, ribbon, grid, wheel, clusters, spheres, shells, folders, clock: v => wheel(v, true), stream: v => bands(v, 'stream'), waves: v => bands(v, 'waves'), balance: v => bands(v, 'balance'), columns, bars, ranks, calendar, returns, lifelines, flow, chord, quiet };
 
   function one(v, mask) {
     begin(v, mask);
@@ -2522,7 +2672,7 @@ const Layouts = (function () {
     if (r.order) { let k = 0, t = 0; for (const e of r.order) if (vis[e]) t++; for (const e of r.order) if (vis[e]) seq[e] = k++ / Math.max(1, t); }
     else if (r.cellOf) { let mc = 0; for (let e = 0; e < n; e++) if (r.cellOf[e] > mc) mc = r.cellOf[e]; const cnt = new Int32Array(mc + 2); let t = 0; for (let e = 0; e < n; e++) if (vis[e] && r.cellOf[e] >= 0) { cnt[r.cellOf[e] + 1]++; t++; } for (let c = 1; c < cnt.length; c++) cnt[c] += cnt[c - 1]; for (let q = 0; q < n; q++) { const e = S.byDate[q]; if (vis[e] && r.cellOf[e] >= 0) seq[e] = cnt[r.cellOf[e]]++ / Math.max(1, t); } }
     else for (let q = 0; q < n; q++) seq[S.byDate[q]] = q / Math.max(1, n);
-    return { pos: out, labels, lines: { pos: new Float32Array(ln), col: new Float32Array(lc) }, bounds: b, seq, vis, flat: !!r.flat, scaf: r.scaf || 0, slotOf: r.slotOf || null, finding: r.finding || '', cellOf: r.cellOf || null };
+    return { pos: out, labels, lines: { pos: new Float32Array(ln), col: new Float32Array(lc) }, bounds: b, seq, vis, flat: !!r.flat, scaf: r.scaf || 0, pitch: r.pitch == null ? null : r.pitch, slotOf: r.slotOf || null, slotP: r.slotP || null, cen, finding: r.finding || '', cellOf: r.cellOf || null };
   }
   function visible(v) {
     const m = new Uint8Array(S.n); for (let i = 0; i < S.n; i++) m[i] = (S.layer[i] ? v.showR : v.showN) && !(v.hideUn && S.top[i] === UNSORTED) ? 1 : 0;
@@ -2536,16 +2686,17 @@ const Layouts = (function () {
     let L;
     if (v.split && v.form !== 'brain' && S.notes && S.records && v.showN && v.showR) {
       const parts = [0, 1].map(layer => { const m = new Uint8Array(S.n); for (let i = 0; i < S.n; i++) m[i] = base[i] && S.layer[i] === layer ? 1 : 0; return one(v, m); }), gap = 0.5, dy = [parts[0].bounds.h + gap - parts[0].bounds.c[1], -(parts[1].bounds.h + gap) - parts[1].bounds.c[1]], dx = [-parts[0].bounds.c[0], -parts[1].bounds.c[0]];
-      const pos = new Float32Array(M0.N * 3), visU = new Uint8Array(S.n), seq = new Float32Array(S.n), labels = [], lp = [], lcol = [];
+      const pos = new Float32Array(M0.N * 3), visU = new Uint8Array(S.n), seq = new Float32Array(S.n), labels = [], lp = [], lcol = []; let cen2 = null;
       parts.forEach((Lp, k) => {
         for (let e = 0; e < S.n; e++) if (Lp.vis[e]) { visU[e] = 1; seq[e] = (k + Lp.seq[e]) / 2; for (let j = 0, p = M0.eStart[e]; j < M0.eCount[e]; j++, p++) { pos[p * 3] = Lp.pos[p * 3] + dx[k]; pos[p * 3 + 1] = Lp.pos[p * 3 + 1] + dy[k]; pos[p * 3 + 2] = Lp.pos[p * 3 + 2]; } }
+        if (Lp.cen) { if (!cen2) cen2 = new Float32Array(M0.P * 3); for (let e = 0; e < S.n; e++) if (Lp.vis[e]) for (let j = 0, p = M0.eStart[e]; j < M0.eCount[e]; j++, p++) { cen2[p * 3] = Lp.cen[p * 3] + dx[k]; cen2[p * 3 + 1] = Lp.cen[p * 3 + 1] + dy[k]; cen2[p * 3 + 2] = Lp.cen[p * 3 + 2]; } }
         Lp.labels.forEach(l => { l.p = [l.p[0] + dx[k], l.p[1] + dy[k], l.p[2]]; if (l.yy != null) l.yy += dy[k]; labels.push(l); });
         for (let i = 0; i < Lp.lines.pos.length; i += 3) lp.push(Lp.lines.pos[i] + dx[k], Lp.lines.pos[i + 1] + dy[k], Lp.lines.pos[i + 2]);
         for (let i = 0; i < Lp.lines.col.length; i++) lcol.push(Lp.lines.col[i]);
         labels.push({ text: k ? 'Record' : 'Notes', p: [-Math.max(parts[0].bounds.w, parts[1].bounds.w) - 0.1, dy[k] + Lp.bounds.c[1] + Lp.bounds.h - 0.1, 0], kind: 'side', w: 1e12 });
       });
       const hgt = parts[0].bounds.h + parts[1].bounds.h + gap;
-      L = { pos, labels, lines: { pos: new Float32Array(lp), col: new Float32Array(lcol) }, bounds: { c: [0, (parts[0].bounds.h - parts[1].bounds.h), 0], w: Math.max(parts[0].bounds.w, parts[1].bounds.w) + 0.4, h: hgt }, seq, vis: visU, flat: parts[0].flat, scaf: 0, slotOf: null, finding: parts[0].finding, split: true };
+      L = { pos, labels, lines: { pos: new Float32Array(lp), col: new Float32Array(lcol) }, bounds: { c: [0, (parts[0].bounds.h - parts[1].bounds.h), 0], w: Math.max(parts[0].bounds.w, parts[1].bounds.w) + 0.4, h: hgt }, seq, vis: visU, flat: parts[0].flat, scaf: 0, slotOf: null, cen: cen2, finding: parts[0].finding, split: true };
     } else L = one(v, base);
     /* the scaffold: the outline of the figure, which fades out when the points leave it */
     const g = Anatomy.ghost(M0.S, v.figure === 'human'); L.pos.set(g, M0.P * 3);
@@ -2554,6 +2705,53 @@ const Layouts = (function () {
   return { make, visible };
 })();
 
+/* ---------- Strands: the shape every strand takes in a layout ----------
+   On the figure a strand follows the body: along a muscle, along a nerve, or one of the brain's own routes. In the
+   forms it follows the form: round a ball's surface, round the wheel, along the way a chart reads, or brushed across
+   a flat sheet by a slow field. Only every k-th point wears one, so the count stays what a graphics card draws easily. */
+const Strands = (function () {
+  let budget = 96000;
+  const ALONG = { stream: 1, waves: 1, balance: 1, flow: 1, returns: 1, lifelines: 1, ranks: 1, bars: 1, chord: 1 }, UP = { ribbon: 1, columns: 1 };
+  const kFor = () => clamp(Math.ceil((S.model ? S.model.P : 0) / budget), 1, 15);
+  function fill(L, v, k, A, B) {
+    const M = S.model, F = A.length / 4, pos = L.pos;
+    if (v.form === 'brain' && L.slotP) { const sp = L.slotP, human = v.figure === 'human'; for (let i = 0; i < F; i++) { const s = sp[i * k]; if (s >= 0) Anatomy.strandAt(s, human, A, i * 4, B, i * 3); } return; }
+    const cen = L.cen, flat = L.flat, form = v.form, wheel = form === 'wheel' || form === 'clock', along = ALONG[form], up = UP[form], bc = L.bounds.c;
+    for (let i = 0; i < F; i++) {
+      const p = i * k, o = p * 3, x = pos[o], y = pos[o + 1], z = pos[o + 2], h1 = M.r1[p], h2 = M.r2[p];
+      let ax = 0, ay = 0, az = 0, bx = 0, by = 0, bz = 0;
+      if (cen && !flat) {                                         // on a ball: laid along its surface, all one way round it, the way a planet's weather runs
+        const cx = cen[o], cy = cen[o + 1], cz = cen[o + 2], rx = x - cx, ry = y - cy, rz = z - cz, r = Math.hypot(rx, ry, rz) || 1e-6, nx = rx / r, ny = ry / r, nz = rz / r;
+        const tilt = Math.sin(cx * 12.9 + cy * 7.3) * 0.5, wx = Math.sin(tilt) * 0.6, wy = 1, wz = Math.cos(tilt * 3.1) * 0.35;
+        let tx = wy * nz - wz * ny, ty = wz * nx - wx * nz, tz = wx * ny - wy * nx; const m = Math.sin(ny * 5 + cx) * 0.55;       // and it meanders north and south as it goes
+        tx += m * (ny * tz - nz * ty); ty += m * (nz * tx - nx * tz); tz += m * (nx * ty - ny * tx);
+        const d = tx * nx + ty * ny + tz * nz; tx -= d * nx; ty -= d * ny; tz -= d * nz; const tl = Math.hypot(tx, ty, tz) || 1, len = clamp(r * 0.55, 0.1, 1.1) * (0.55 + 0.9 * h1), bend = len * len / (2 * r) * 0.86;
+        ax = tx / tl * len; ay = ty / tl * len; az = tz / tl * len; bx = -nx * bend; by = -ny * bend; bz = -nz * bend;
+      } else if ((cen && flat) || wheel) {                        // round a disc, or round the wheel: every strand an arc of its own ring
+        const cx = cen ? cen[o] : 0, cy = cen ? cen[o + 1] : 0, rx = x - cx, ry = y - cy, r = Math.hypot(rx, ry) || 1e-6, nx = rx / r, ny = ry / r, len = clamp(r * 0.36, 0.05, wheel ? 0.7 : 0.5) * (0.5 + h1), bend = len * len / (2 * r);
+        ax = -ny * len; ay = nx * len; az = (h2 - 0.5) * 0.04; bx = -nx * bend; by = -ny * bend; bz = 0.03 * len;
+      } else if (flat) {                                          // a flat sheet: brushed the way the chart reads, or by a slow field where it reads no way
+        const wander = 0.5 * Math.sin(x * 0.9 + y * 0.6 + 1.3) + 0.4 * Math.sin(y * 1.7 - x * 0.5 + 4.1), ang = along ? wander * 0.5 : up ? Math.PI / 2 + wander * 0.4 : wander * 2.6 + 0.6 * Math.sin(x * 0.31 - y * 0.47);
+        const len = (along || up ? 0.1 : 0.085) + 0.1 * h1, c = Math.cos(ang), s = Math.sin(ang), curl = (h2 - 0.5) * 0.5;
+        ax = c * len; ay = s * len; az = 0.05 * len; bx = -s * len * curl; by = c * len * curl; bz = 0.22 * len;
+      } else {                                                    // anything else with depth: out from the middle, turning as it goes
+        const rx = x - bc[0], ry = y - bc[1], rz = z - bc[2], r = Math.hypot(rx, ry, rz) || 1e-6, nx = rx / r, ny = ry / r, nz = rz / r, len = 0.14 + 0.2 * h1;
+        ax = (nx * 0.5 - nz * 0.8) * len; ay = ny * 0.5 * len; az = (nz * 0.5 + nx * 0.8) * len; bx = nx * len * 0.3; by = 0.2 * len; bz = nz * len * 0.3;
+      }
+      A[i * 4] = ax; A[i * 4 + 1] = ay; A[i * 4 + 2] = az; A[i * 4 + 3] = 0; B[i * 3] = bx; B[i * 3 + 1] = by; B[i * 3 + 2] = bz;
+    }
+  }
+  function make(L, v, k) {
+    const F = Math.ceil(S.model.P / k), A = new Float32Array(F * 4), B = new Float32Array(F * 3);
+    if (L.mixOf) {                                                // part-way between the figure and a form: part-way between their strands, too
+      const a = of(L.mixOf[0], L.mixOf[2]), b = of(L.mixOf[1], L.mixOf[3]), t = L.mixOf[4];
+      for (let i = 0; i < A.length; i++) A[i] = a.a[i] + (b.a[i] - a.a[i]) * t; for (let i = 0; i < B.length; i++) B[i] = a.b[i] + (b.b[i] - a.b[i]) * t;
+    } else fill(L, v, k, A, B);
+    return { k, a: A, b: B };
+  }
+  function of(L, v) { const k = kFor(); if (!L._str || L._str.k !== k) L._str = make(L, v, k); return L._str; }
+  return { of, get budget() { return budget; }, set budget(b) { budget = b; } };
+})();
 /* ---------- Renderer ----------
    Fine, sharp points: each one a pixel or two, drawn over the ground rather than added to it, so a dense place reads
    as a field of separate dots and never as a glow. Hairlines for guides and for links. No bloom, no blur.
@@ -2571,15 +2769,17 @@ function createRenderer(canvas) {
     'vec4 slip(vec4 clip, vec4 fx){ float band = floor((clip.y/clip.w*.5+.5)*18.); float on = step(.7, hash(band + fx.w*7.)); clip.x += on*(hash(band*3.7 + fx.w) - .5)*fx.y*clip.w; return clip; }\n';
   const VS_PT = 'attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta; attribute float aLit, aWave, aDate;\n' +
     'uniform mat4 uVP; uniform vec3 uEye, uFg, uBg; uniform vec2 uRange, uFog; uniform vec4 uFx;\n' +
-    'uniform float uPx, uScaf, uDim, uSel, uHov, uGrow, uRef, uBurst; uniform mediump float uFlat, uSoft;\n' +
-    'varying vec4 vCol; varying float vSize;\n' + SLIP +
-    'float ease(float x){ return 1. - pow(1. - x, 3.2); }\n' +
+    'uniform float uPx, uScaf, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uDust; uniform vec3 uC; uniform mediump float uFlat, uSoft;\n' +
+    'varying vec4 vCol; varying float vSize; uniform float uSpan, uIO;\n' + SLIP +
+    'float ease(float x){ return mix(1. - pow(1. - x, 3.2), x*x*x*(x*(x*6. - 15.) + 10.), uIO); }\n' +
     'void main(){\n' +
     '  float seed = aMeta.y, kind = aMeta.w;\n' +
-    '  float t = ease(clamp(uFx.x*' + (1 + SPAN + JIT).toFixed(2) + ' - aWave*' + SPAN.toFixed(2) + ' - seed*' + JIT.toFixed(2) + ', 0., 1.));\n' +
+    '  float t = ease(clamp(uFx.x*(1. + uSpan + ' + JIT.toFixed(2) + ') - aWave*uSpan - seed*' + JIT.toFixed(2) + ', 0., 1.));\n' +
     '  vec3 d = aTo - aFrom; float fly = sin(t*3.14159);\n' +
     '  vec3 rnd = vec3(hash(seed*13.1), hash(seed*31.7), hash(seed*71.3)) - .5;\n' +
-    '  vec3 p = aFrom + d*t + rnd*(fly*length(d)*uBurst);\n' +
+    '  float dl = length(d), far = smoothstep(.05, .8, dl); vec3 p = aFrom + d*t;\n' +
+    '  float ang = fly*uSwirl*(.5 + .9*fract(seed*97.31))*far, ca = cos(ang), sa = sin(ang); vec2 rel = p.xz - uC.xz; p.xz = uC.xz + vec2(rel.x*ca - rel.y*sa, rel.x*sa + rel.y*ca);\n' +
+    '  p.y += fly*uSwirl*.3*min(dl, 4.)*(fract(seed*61.7) - .3)*far; p += rnd*(fly*dl*uBurst);\n' +
     '  vec3 col = mix(aColFrom, aColTo, t); float alpha = 1., size = aMeta.x; bool hide = aLit < -.5;\n' +
     '  if (kind > 1.5) { alpha = uScaf; if (uScaf < .01) hide = true; }\n' +
     '  else {\n' +
@@ -2588,6 +2788,7 @@ function createRenderer(canvas) {
     '    if (aLit > 1.5) { col = mix(col, uFg, .85); size = max(size, 1.4)*1.8; }\n' +
     '    else { float k = clamp(aLit, 0., 1.); alpha *= mix(uDim, 1., k); col = mix(mix(col, vec3(dot(col, vec3(.333))), .6), col, k); }\n' +
     '    col = mix(col, uFg, edge*.85); size *= 1. + edge*1.5;\n' +
+    '    alpha *= uDust;\n' +
     '    if (aMeta.z == uSel || aMeta.z == uHov) { col = uFg; size = max(size, 1.2)*2.2; alpha = 1.; }\n' +
     '  }\n' +
     '  vec4 clip = slip(uVP*vec4(p, 1.), uFx);\n' +
@@ -2682,6 +2883,90 @@ void main(){
     '  float a = texture2D(uGlyph, vec2((g + loc.x)/10., loc.y)).r;\n' +
     '  float al = a*(.5 + .32*min(1., lum*2.5));\n' +
     '  gl_FragColor = vec4(uFg*al, al); }';
+  /* ----- strands -----
+     Every few points one is drawn as a strand instead: a thin ribbon along r + a*q + b*q*q, turned to face the eye and
+     lit the way hair is (bright where it runs across the light, a glint where it turns the light toward you, round
+     across its width). Strands hide what is behind them, so a body of them reads as solid. While a shape changes
+     each strand travels with its point, in a slow turn about the middle of the shape, laid back along its own path. */
+  const VS_FB = 'attribute vec2 aS; attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta; attribute float aLit, aWave, aDate;\n' +
+    'attribute vec4 aAF, aAT; attribute vec3 aBF, aBT;\n' +
+    'uniform mat4 uVP; uniform vec3 uEye, uFg, uC; uniform vec2 uRange, uRes, uDepth; uniform vec4 uFx;\n' +
+    'uniform float uPx, uDim, uSel, uHov, uGrow, uRef, uLen, uW, uPass, uSwirl, uStreak, uT, uSway, uWave, uSpan, uIO;\n' +
+    'varying vec3 vCol, vT, vV, vK; varying vec4 vS; varying vec2 vSh;\n' + SLIP +
+    'float ease(float x){ return mix(1. - pow(1. - x, 3.2), x*x*x*(x*(x*6. - 15.) + 10.), uIO); }\n' +
+    'void main(){\n' +
+    '  float seed = aMeta.y, q0 = aS.x;\n' +
+    '  float t = ease(clamp(uFx.x*(1. + uSpan + ' + JIT.toFixed(2) + ') - aWave*uSpan - seed*' + JIT.toFixed(2) + ', 0., 1.));\n' +
+    '  vec3 d = aTo - aFrom; float fly = sin(t*3.14159), dl = length(d), far = smoothstep(.05, .8, dl);\n' +
+    '  vec3 root = aFrom + d*t;\n' +
+    '  float ang = fly*uSwirl*(.5 + .9*fract(seed*97.31))*far, ca = cos(ang), sa = sin(ang);\n' +
+    '  vec2 rel = root.xz - uC.xz; root.xz = uC.xz + vec2(rel.x*ca - rel.y*sa, rel.x*sa + rel.y*ca);\n' +
+    '  root.y += fly*uSwirl*.3*min(dl, 4.)*(fract(seed*61.7) - .3)*far;\n' +
+    '  vec3 a = mix(aAF.xyz, aAT.xyz, t), b = mix(aBF, aBT, t); float mode = mix(aAF.w, aAT.w, t);\n' +
+    '  /* in flight: laid back along the way it came, and drawn out by how fast it goes */\n' +
+    '  vec3 back = dl > 1e-4 ? -d/dl : vec3(0.); back.xz = vec2(back.x*ca - back.z*sa, back.x*sa + back.z*ca);\n' +
+    '  float st = fly*uStreak*far; a = mix(a, back*min(dl*.5, 2.2)*(.35 + .65*hash(seed*3.7)), st*.85); b *= 1. - st*.7; mode = mix(mode, 1., st);\n' +
+    '  float q = mix(q0, q0*.5 + .5, mode), kind = aMeta.w;\n' +
+    '  /* a slow sway, more toward the tip */\n' +
+    '  vec3 sw = vec3(sin(uT*.6 + root.y*1.3 + seed*6.), sin(uT*.47 + root.z*1.7 + seed*4.), sin(uT*.53 + root.x*1.1 + seed*5.))*uSway*length(a)*q*q;\n' +
+    '  /* no strand is ruler-straight: each wavers a little, in step with its neighbours, and that is what the light catches in bands */\n' +
+    '  float al = length(a); vec3 w1 = cross(a, vec3(.31, .9, .29)); float wl = length(w1); w1 = wl > 1e-5 ? w1/wl : vec3(1., 0., 0.); vec3 w2 = al > 1e-5 ? cross(a, w1)/al : vec3(0., 0., 1.);\n' +
+    '  float ph = dot(root, vec3(1.9, 1.3, 2.3)) + seed*2.4, wa = al*.075*uWave;\n' +
+    '  vec3 wv = (w1*sin(q*2.4 + ph) + w2*sin(q*1.9 + ph*1.31 + 1.7))*wa, dw = (w1*cos(q*2.4 + ph)*2.4 + w2*cos(q*1.9 + ph*1.31 + 1.7)*1.9)*wa;\n' +
+    '  vec3 P = root + (a*q + b*q*q + wv)*uLen + sw, T = a + 2.*b*q + dw;\n' +
+    '  vec3 col = mix(aColFrom, aColTo, t); float alpha = 1., size = .75 + .5*aMeta.x*.6; bool hide = aLit < -.5 || kind > 1.5, low = false;\n' +
+    '  if (aDate < uRange.x || aDate > uRange.y) hide = true;\n' +
+    '  float edge = smoothstep(uRange.y - .03, uRange.y, aDate)*uGrow;\n' +
+    '  if (aLit > 1.5) { col = mix(col, uFg, .55); size *= 1.5; }\n' +
+    '  else { float k = clamp(aLit, 0., 1.); if (k < .5) low = true; alpha *= mix(uDim*1.6, 1., k); col = mix(mix(col, vec3(dot(col, vec3(.333))), .7), col, k); }\n' +
+    '  col = mix(col, uFg, edge*.7); size *= 1. + edge;\n' +
+    '  if (aMeta.z == uSel || aMeta.z == uHov) { col = mix(col, uFg, .8); size *= 1.9; alpha = 1.; low = false; }\n' +
+    '  vec4 c0 = uVP*vec4(P, 1.), cT = uVP*vec4(T, 0.);\n' +
+    '  vec2 sd = (cT.xy*c0.w - c0.xy*cT.w)*uRes; float sl = length(sd); vec2 nrm = sl > 1e-7 ? vec2(-sd.y, sd.x)/sl : vec2(0., 1.);\n' +
+    '  float dist = length(P - uEye);\n' +
+    '  /* how wide: decided once for the whole strand, from where its root is, so no part of it is ever dropped alone.\n' +
+    '     From far off a strand is one hair. Closer, it opens into a lock of two to four finer hairs side by side. */\n' +
+    '  vec4 cr = uVP*vec4(root, 1.); float zoom = clamp(uRef/max(length(root - uEye), .001), .3, 80.);\n' +
+    '  float fine = uW*uPx*size*pow(zoom, .2)*(1. + uFx.z*.25), thin = min(1., fine/.72); fine = max(fine, .72);\n' +
+    '  float n = 2. + floor(hash(seed*23.7)*2.99), ss = fine*3.1*smoothstep(1.25, 4.5, zoom)*(1. - st);\n' +
+    '  float hw = fine + (n - 1.)*.5*ss + .3*ss;\n' +
+    '  if (cr.w < .02) hide = true;\n' +
+    '  if (uPass < .5 && (fine < .86 || low || alpha < .99)) hide = true;\n' +
+    '  c0.xy += nrm*aS.y*(hw + 1.)*2./uRes*c0.w;\n' +
+    '  c0 = slip(c0, uFx); if (hide) c0 = vec4(2., 2., 2., 1.);\n' +
+    '  gl_Position = c0;\n' +
+    '  vS = vec4(aS.y*(hw + 1.), q0*.5 + .5, alpha*thin, q); vK = vec3(n, fine, ss); vCol = mix(col, uFg, uFx.z*.15); vT = T; vV = uEye - P;\n' +
+    '  vSh = vec2(1. - smoothstep(uDepth.x - uDepth.y*.35, uDepth.x + uDepth.y*1.15, dist), seed);\n' +
+    '}';
+  const FS_FB = HP + 'varying vec3 vCol, vT, vV, vK; varying vec4 vS; varying vec2 vSh;\n' +
+    'uniform float uPass, uInk, uShade, uGloss; uniform vec3 uL, uL2, uBg;\n' +
+    'void main(){\n' +
+    '  float n = vK.x, fine = vK.y, ss = vK.z, seed = vSh.y, qn = vS.y;\n' +
+    '  float fi = ss < .06 ? 0. : clamp(floor(vS.x/ss + n*.5), 0., n - 1.);\n' +                 // which hair of the lock this pixel is nearest
+    '  float sq = floor(seed*4095. + .5) + fi*4099.;\n' +                                          // a whole number, so every pixel of a hair agrees on which hair it is
+    '  float h1 = fract(sin(sq*.7391)*43758.5453), h2 = fract(sin(sq*1.3177 + 2.1)*24634.6345), h3 = fract(sin(sq*2.0931 + 4.7)*13758.2453);\n' +
+    '  float ce = ss < .06 ? 0. : (fi - (n - 1.)*.5)*ss + sin(qn*(3. + 4.*h2) + 6.283*h3)*.26*ss;\n' +      // each hair wanders a little within the lock
+    '  float e0 = h1*.16, e1 = 1. - h2*.24, fl = fine*smoothstep(e0, e0 + .1, qn)*(1. - smoothstep(e1 - .18, e1, qn)*.85);\n' +   // and stops where it stops: no two the same length
+    '  float d = vS.x - ce, al = clamp(fl + .5 - abs(d), 0., 1.)*step(.1, fl)*vS.z;\n' +
+    '  if (uPass < .5) { if (abs(d) > fl - .5) discard; } else if (al < .004) discard;\n' +
+    '  vec3 T = normalize(vT), V = normalize(vV);\n' +
+    '  float x = clamp(d/max(fl, .3), -1., 1.), rnd = sqrt(max(0., 1. - x*x));\n' +
+    '  float tl = dot(T, uL), tv = dot(T, V), sl = sqrt(max(0., 1. - tl*tl)), sv = sqrt(max(0., 1. - tv*tv));\n' +
+    '  float t2 = dot(T, uL2), s2 = sqrt(max(0., 1. - t2*t2));\n' +
+    '  /* the shine of a strand, as hair shines: a tight bright glint, a broader one in its own colour sitting further along, and light from behind on its edge */\n' +
+    '  float hl = sl*sv - tl*tv, g1 = pow(max(0., hl), 110.), g2 = pow(max(0., sl*sv - (tl - .22)*tv), 14.), rim = pow(max(0., s2*sv - t2*tv), 7.);\n' +
+    '  float depth = mix(1. - uShade, 1., vSh.x), tip = clamp(.6 + .5*vS.w, .14, 1.12), own = .7 + .55*h3;\n' +
+    '  float lum = (.07 + 1.02*pow(sl, 1.5))*mix(.3, 1., rnd)*depth*tip*own;\n' +
+    '  vec3 c = vCol, col;\n' +
+    '  if (uInk > .5) { col = mix(uBg, c, clamp(.55 + .6*lum, 0., 1.)); col = mix(col, uBg, (g1 + g2*.3)*.35); }\n' +
+    '  else {\n' +
+    '    vec3 deep = c*c*vec3(.7, .22, .46) + c*vec3(.04, .0, .05);\n' +                    // in shadow a strand deepens toward red and violet, never grey
+    '    col = mix(deep, c, smoothstep(.1, .8, lum))*(.16 + 1.12*lum);\n' +
+    '    vec3 hot = mix(c, vec3(1., .95, .8), .56);\n' +
+    '    col += (g1*.8*hot + g2*.3*mix(c, hot, .3) + rim*.26*c)*depth*mix(.5, 1., rnd)*own*uGloss;\n' +
+    '  }\n' +
+    '  gl_FragColor = vec4(col, uPass < .5 ? 1. : al);\n' +
+    '}';
 
   function prog(vs, fs, attrs) {
     const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -2723,42 +3008,96 @@ void main(){
 
   /* where the picture is drawn before the glare is laid over it, and the five smaller copies the glare is made from */
   const post = { scene: null, levels: [], w: 0, h: 0 };
-  function target(w, h) {
+  function target(w, h, depth) {
     const tex = gl.createTexture(), fb = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); return { tex, fb, w, h };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    let rb = null;                                          // strands hide one another, so the picture they are drawn into keeps a depth for every pixel
+    if (depth) { rb = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_STENCIL, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, rb);
+      if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) { gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, null); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); } }
+    return { tex, fb, w, h, rb };
   }
   function sizePost() {
     if (post.w === W && post.h === Hh) return;
-    for (const t of [post.scene].concat(post.levels)) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
-    post.w = W; post.h = Hh; post.scene = target(W, Hh); post.levels = []; let w = W, h = Hh;
+    for (const t of [post.scene].concat(post.levels)) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); if (t.rb) gl.deleteRenderbuffer(t.rb); }
+    post.w = W; post.h = Hh; post.scene = target(W, Hh, true); post.levels = []; let w = W, h = Hh;
     for (let i = 0; i < 5; i++) { w = Math.max(2, w >> 1); h = Math.max(2, h >> 1); post.levels.push(target(w, h)); }
     first = true;
   }
 
   const U = { px: 1, dpr: 1, scaffold: 0, dim: 0.1, sel: -1, hov: -1, range: [-1, 2], grow: 0, fog: [8, 16], bg: [0, 0, 0], fg: [1, 1, 1], ink: 0, trail: 0, guides: 1, links: 0.5, ref: 9, eye: [0, 0, 9], burst: 0.05, glare: 0.7, chars: 1 };
   let n = 0, mix = 1, dur = 1, fxOn = false, W = 1, Hh = 1, from = null, to = null, cf = null, ct = null, wave = null, meta = null, seedFx = 0, first = true;
-  const VP = new Float32Array(16), ease = x => 1 - Math.pow(1 - x, 3.2);
-  const tOf = i => ease(clamp(mix * (1 + SPAN + JIT) - wave[i] * SPAN - meta[i * 4 + 1] * JIT, 0, 1));
+  let span = SPAN, io = 0;                                    // how far apart the points of a change set off, and whether they gather speed first
+  let sw = 0, strk = 0;                                         // how far the change now under way turns about its middle, and how far its strands are drawn out
+  const VP = new Float32Array(16), ease = x => { const o = 1 - Math.pow(1 - x, 3.2); return io ? o + (x * x * x * (x * (x * 6 - 15) + 10) - o) * io : o; };
+  const tOf = i => ease(clamp(mix * (1 + span + JIT) - wave[i] * span - meta[i * 4 + 1] * JIT, 0, 1));
+  const INST = gl.getExtension('ANGLE_instanced_arrays'), SEG = 10;
+  let FB = null;
+  if (INST && gl.getParameter(gl.MAX_VERTEX_ATTRIBS) >= 13) try { FB = prog(VS_FB, FS_FB, ['aS', 'aFrom', 'aTo', 'aColFrom', 'aColTo', 'aMeta', 'aLit', 'aWave', 'aDate', 'aAF', 'aAT', 'aBF', 'aBT']); } catch (e) { FB = null; if (window.console) console.warn('Wit: strands will not be drawn', e); }
+  const strand = { strip: buf(), af: buf(), at: buf(), bf: buf(), bt: buf(), k: 1, n: 0, A0: null, A1: null, B0: null, B1: null };
+  (function () { const v = new Float32Array((SEG + 1) * 4); for (let j = 0; j <= SEG; j++) { const s = -1 + 2 * j / SEG; v[j * 4] = s; v[j * 4 + 1] = -1; v[j * 4 + 2] = s; v[j * 4 + 3] = 1; } gl.bindBuffer(gl.ARRAY_BUFFER, strand.strip); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW); })();
+  /* the strands' shapes move with their points: wherever each one is at this moment becomes where it leaves from */
+  function strandsNow() {
+    const s = strand; if (!s.n) return;
+    if (mix < 1) { const A0 = s.A0, A1 = s.A1, B0 = s.B0, B1 = s.B1, k = s.k; for (let i = 0; i < s.n; i++) { const t = tOf(i * k), a = i * 4, b = i * 3; A0[a] += (A1[a] - A0[a]) * t; A0[a + 1] += (A1[a + 1] - A0[a + 1]) * t; A0[a + 2] += (A1[a + 2] - A0[a + 2]) * t; A0[a + 3] += (A1[a + 3] - A0[a + 3]) * t; B0[b] += (B1[b] - B0[b]) * t; B0[b + 1] += (B1[b + 1] - B0[b + 1]) * t; B0[b + 2] += (B1[b + 2] - B0[b + 2]) * t; } }
+    else { s.A0.set(s.A1); s.B0.set(s.B1); }
+    put(s.af, s.A0, true); put(s.bf, s.B0, true);
+  }
+  function setStrands(str, snap) {
+    const s = strand; if (!FB) return;
+    if (!str) { s.n = 0; return; }
+    const F = str.a.length / 4;
+    if (snap || !s.n || s.k !== str.k || s.n !== F) { s.k = str.k; s.n = F; s.A0 = new Float32Array(str.a); s.B0 = new Float32Array(str.b); s.A1 = new Float32Array(str.a); s.B1 = new Float32Array(str.b); put(s.af, s.A0, true); put(s.bf, s.B0, true); }
+    else { s.A1.set(str.a); s.B1.set(str.b); }
+    put(s.at, s.A1, true); put(s.bt, s.B1, true);
+  }
+  const L1 = new Float32Array(3), L2 = new Float32Array(3);
+  function drawStrands(pass, fx, view) {
+    const u = FB.u, k = strand.k; gl.useProgram(FB.p);
+    const inst = (i, b, size, stride) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, size, gl.FLOAT, false, stride, 0); INST.vertexAttribDivisorANGLE(i, 1); };
+    gl.bindBuffer(gl.ARRAY_BUFFER, strand.strip); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); INST.vertexAttribDivisorANGLE(0, 0);
+    inst(1, B.from, 3, 12 * k); inst(2, B.to, 3, 12 * k); inst(3, B.cf, 3, 12 * k); inst(4, B.ct, 3, 12 * k); inst(5, B.meta, 4, 16 * k); inst(6, B.lit, 1, 4 * k); inst(7, B.wave, 1, 4 * k); inst(8, B.date, 1, 4 * k);
+    inst(9, strand.af, 4, 0); inst(10, strand.at, 4, 0); inst(11, strand.bf, 3, 0); inst(12, strand.bt, 3, 0);
+    /* the light rides with the eye: over its left shoulder, with a second one behind the shape for the edges */
+    const lx = -0.5, ly = 0.62, lz = 0.6, rx = 0.75, ry = 0.15, rz = -0.64;
+    for (let i = 0; i < 3; i++) { L1[i] = view[i * 4] * lx + view[i * 4 + 1] * ly + view[i * 4 + 2] * lz; L2[i] = view[i * 4] * rx + view[i * 4 + 1] * ry + view[i * 4 + 2] * rz; }
+    const n1 = Math.hypot(L1[0], L1[1], L1[2]) || 1, n2 = Math.hypot(L2[0], L2[1], L2[2]) || 1; for (let i = 0; i < 3; i++) { L1[i] /= n1; L2[i] /= n2; }
+    gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform3fv(u.uFg, U.fg); gl.uniform3fv(u.uBg, U.bg); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]); gl.uniform2fv(u.uRange, U.range); gl.uniform2f(u.uRes, W, Hh); gl.uniform4fv(u.uFx, fx);
+    gl.uniform2f(u.uDepth, U.depth ? U.depth[0] : 10, U.depth ? U.depth[1] : 4); gl.uniform3fv(u.uL, L1); gl.uniform3fv(u.uL2, L2);
+    gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref);
+    gl.uniform1f(u.uLen, U.strandLen == null ? 1 : U.strandLen); gl.uniform1f(u.uW, U.strandW == null ? 0.66 : U.strandW); gl.uniform1f(u.uPass, pass); gl.uniform1f(u.uSwirl, sw); gl.uniform1f(u.uStreak, strk);
+    gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uSway, U.sway || 0); gl.uniform1f(u.uInk, U.ink ? 1 : 0); gl.uniform1f(u.uShade, U.shade == null ? 0.8 : U.shade); gl.uniform1f(u.uGloss, U.gloss == null ? 1 : U.gloss); gl.uniform1f(u.uWave, U.wave == null ? 1 : U.wave);
+    INST.drawArraysInstancedANGLE(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, strand.n);
+    for (let i = 1; i < 13; i++) INST.vertexAttribDivisorANGLE(i, 0);
+    for (let i = 8; i < 13; i++) gl.disableVertexAttribArray(i);
+  }
 
   function setModel(m) {
     n = m.n; meta = m.meta; from = new Float32Array(m.pos); to = new Float32Array(m.pos); cf = new Float32Array(m.col); ct = new Float32Array(m.col); wave = new Float32Array(m.wave || n);
     put(B.from, from, true); put(B.to, to, true); put(B.cf, cf, true); put(B.ct, ct, true); put(B.meta, meta); put(B.wave, wave, true); put(B.date, m.date);
-    put(B.lit, new Float32Array(n).fill(1), true); mix = 1; fxOn = false; first = true;
+    put(B.lit, new Float32Array(n).fill(1), true); mix = 1; fxOn = false; first = true; strand.n = 0; if (m.str) setStrands(m.str, true);
   }
+  const _w = [0, 0, 0], sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function whereAt(i, t, out) {
+    const o = i * 3, x0 = from[o], y0 = from[o + 1], z0 = from[o + 2], dx = to[o] - x0, dy = to[o + 1] - y0, dz = to[o + 2] - z0; let x = x0 + dx * t, y = y0 + dy * t, z = z0 + dz * t;
+    if (sw > 0 && t > 0 && t < 1) { const C = U.centre || _w0, dl = Math.hypot(dx, dy, dz), far = sstep(0.05, 0.8, dl), fly = Math.sin(t * Math.PI), seed = meta[i * 4 + 1], ang = fly * sw * (0.5 + 0.9 * ((seed * 97.31) % 1)) * far, ca = Math.cos(ang), sa = Math.sin(ang), rx = x - C[0], rz = z - C[2]; x = C[0] + rx * ca - rz * sa; z = C[2] + rx * sa + rz * ca; y += fly * sw * 0.3 * Math.min(dl, 4) * (((seed * 61.7) % 1) - 0.3) * far; }
+    out[0] = x; out[1] = y; out[2] = z; return out;
+  }
+  const _w0 = [0, 0, 0];
   /* new places and colours: every point leaves from wherever it is at this moment */
-  function setTargets(pos, col, d, wv, fx) {
+  function setTargets(pos, col, d, wv, fx, str) {
     if (!n) return;
-    if (pos) { if (mix < 1) for (let i = 0; i < n; i++) { const t = tOf(i), o = i * 3; from[o] += (to[o] - from[o]) * t; from[o + 1] += (to[o + 1] - from[o + 1]) * t; from[o + 2] += (to[o + 2] - from[o + 2]) * t; } else from.set(to); to.set(pos); put(B.from, from, true); put(B.to, to, true); }
+    strandsNow(); if (str) setStrands(str); else if (str === false) setStrands(null);
+    if (pos) { if (mix < 1) for (let i = 0; i < n; i++) { whereAt(i, tOf(i), _w); const o = i * 3; from[o] = _w[0]; from[o + 1] = _w[1]; from[o + 2] = _w[2]; } else from.set(to); to.set(pos); put(B.from, from, true); put(B.to, to, true); }
     if (col) { if (mix < 1 && pos) for (let i = 0; i < n; i++) { const t = tOf(i), o = i * 3; cf[o] += (ct[o] - cf[o]) * t; cf[o + 1] += (ct[o + 1] - cf[o + 1]) * t; cf[o + 2] += (ct[o + 2] - cf[o + 2]) * t; } else cf.set(ct); ct.set(col); put(B.cf, cf, true); put(B.ct, ct, true); }
     else if (pos) { cf.set(ct); put(B.cf, cf, true); }
     if (!pos && col) { from.set(to); put(B.from, from, true); }
     if (wv) { wave.set(wv); put(B.wave, wave, true); }
-    dur = Math.max(0.001, d || 1); mix = 0; fxOn = !!fx; seedFx = Math.random() * 40;
+    dur = Math.max(0.001, d || 1); mix = 0; fxOn = !!fx; seedFx = Math.random() * 40; span = U.span == null ? SPAN : U.span; io = U.easeIO || 0; sw = U.swirl || 0; strk = U.streak || 0;
   }
   const setLit = lit => put(B.lit, lit, true);
   /* where a point is at this instant, part-way through a change included */
-  function posNow(i, out) { const o = i * 3, t = mix < 1 ? tOf(i) : 1; out[0] = from[o] + (to[o] - from[o]) * t; out[1] = from[o + 1] + (to[o + 1] - from[o + 1]) * t; out[2] = from[o + 2] + (to[o + 2] - from[o + 2]) * t; return out; }
+  function posNow(i, out) { return whereAt(i, mix < 1 ? tOf(i) : 1, out); }
   function setLines(name, pos, col) { const L = lines[name]; L.n = pos ? pos.length / 3 : 0; if (L.n) { put(L.pos, pos, true); put(L.col, col, true); } }
   /* ribbons: thirteen numbers a corner (where it is, the points before and after it, which side, how far along, which thread) */
   function setRibbons(data) { ribbon.n = RB && data ? data.length / 13 : 0; if (ribbon.n) put(ribbon.buf, data, true); }
@@ -2774,9 +3113,9 @@ void main(){
     const at = (i, b, s) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, 0, 0); };
     at(0, B.from, 3); at(1, B.to, 3); at(2, B.cf, 3); at(3, B.ct, 3); at(4, B.meta, 4); at(5, B.lit, 1); at(6, B.wave, 1); at(7, B.date, 1);
   }
-  const unbind = k => { for (let i = k; i < 8; i++) gl.disableVertexAttribArray(i); };
-  function drawPoints(flat, fx, soft) {
-    const u = PT.u; gl.useProgram(PT.p); bindPoints();
+  const unbind = k => { for (let i = k; i < 13; i++) gl.disableVertexAttribArray(i); };
+  function drawPoints(flat, fx, soft, dust) {
+    const u = PT.u; gl.useProgram(PT.p); unbind(8); bindPoints(); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform1f(u.uDust, dust == null ? 1 : dust); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform3fv(u.uFg, U.fg); gl.uniform3fv(u.uBg, U.bg); gl.uniform2fv(u.uRange, U.range); gl.uniform2fv(u.uFog, U.fog); gl.uniform4fv(u.uFx, fx);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uScaf, U.scaffold); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uFlat, flat ? 1 : 0); gl.uniform1f(u.uSoft, soft || 0); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
     gl.drawArrays(gl.POINTS, 0, n);
@@ -2800,9 +3139,10 @@ void main(){
     /* the beats of a change */
     let ascii = false, slab = 0, flash = 0;
     if (fxOn && mix < 1) {
-      ascii = !!U.chars && ((mix >= 0.15 && mix < 0.27) || (mix >= 0.35 && mix < 0.56));
-      slab = (mix < 0.15 ? mix / 0.15 : mix < 0.62 ? 1 : Math.max(0, 1 - (mix - 0.62) / 0.12)) * 0.13;
-      flash = mix >= 0.56 ? Math.pow(1 - (mix - 0.56) / 0.44, 2.2) : mix >= 0.27 && mix < 0.35 ? 0.4 : 0;
+      const tear = U.tear == null ? 1 : U.tear;
+      ascii = !!U.chars && tear > 0.5 && ((mix >= 0.15 && mix < 0.27) || (mix >= 0.35 && mix < 0.56));
+      slab = (mix < 0.15 ? mix / 0.15 : mix < 0.62 ? 1 : Math.max(0, 1 - (mix - 0.62) / 0.12)) * 0.13 * tear;
+      flash = tear > 0.5 ? (mix >= 0.56 ? Math.pow(1 - (mix - 0.56) / 0.44, 2.2) : mix >= 0.27 && mix < 0.35 ? 0.4 : 0) : (mix > 0.72 ? Math.sin(Math.PI * (mix - 0.72) / 0.28) * 0.5 : 0);
       if (Math.floor(mix * 18) !== Math.floor((mix - dt / dur) * 18)) seedFx += 1.37;           // the torn bands jump, they do not slide
     }
     phase = mix < 1 ? (ascii ? 'ascii' : 'move') : 'still';
@@ -2821,13 +3161,18 @@ void main(){
     if (keep > 0.01) { gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); quad(FADE); gl.uniform4f(FADE.u.uCol, 0, 0, 0, keep); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }      // what was there thins toward nothing
     else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     first = false;
+    const strandsOn = !!FB && strand.n > 0 && U.strands > 0.5;
     if (slab > 0.02 && !U.ink) {                              // a few bands of the frame take a cold tint while they tear
       gl.enable(gl.SCISSOR_TEST); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE); quad(FADE);
       for (let b = 0; b < 3; b++) { const hsh = Math.abs(Math.sin((seedFx + b * 7.3) * 12.9898) * 43758.5453) % 1, y = Math.floor(hsh * Hh), hb = Math.floor((0.03 + 0.11 * ((hsh * 7.1) % 1)) * Hh); gl.scissor(0, y, W, hb); gl.uniform4f(FADE.u.uCol, 0.1, 0.16, 0.5, 0.06 * slab / 0.13); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       gl.disable(gl.SCISSOR_TEST);
     }
     const lineBlend = () => { if (U.ink) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE); };
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawPoints(false, fxv);
+    if (strandsOn) {                                          // the strands, solid first and then their soft edges; the dust between them is drawn faint and hidden by them
+      gl.depthMask(true); gl.clearDepth(1); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND); drawStrands(0, fxv, view);
+      gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawStrands(1, fxv, view);
+      drawPoints(false, fxv, 0, U.dust == null ? 0.25 : U.dust); gl.disable(gl.DEPTH_TEST);
+    } else { gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawPoints(false, fxv); }
     lineBlend(); drawLines(lines.link, U.links * settle, fxv); if (!U.ink) drawRibbons(0, (U.threads || 0) * settle, fxv);
     /* the glare: the picture blurred at five sizes and laid back over itself, so dense places burn and everything bright
        wears a halo. It swells for a moment as a new shape lands */
@@ -2841,7 +3186,7 @@ void main(){
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawRibbons(1, (U.threads || 0) * settle, fxv);
     lineBlend(); drawLines(lines.guide, U.guides * settle, fxv);      // guides go on last, sharp, outside the glare
   }
-  return { gl, U, resize, setModel, setTargets, setLit, setLines, setRibbons, render, posNow, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
+  return { gl, U, resize, setModel, setTargets, setLit, setLines, setRibbons, render, posNow, get strands() { return !!FB; }, get strandN() { return strand.n; }, setStrands, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
 }
 
 /* ---------- The agents: read, date, name, tag, file, thread ----------
@@ -3183,9 +3528,9 @@ if (!R) { // no WebGL: the page still reads, lists and files notes, it just cann
 }
 const U = R.U, FOV = 0.6;
 
-const DEF = { form: 'brain', mode: 'groups', a: 'space', ao: 'date', b: 'none', bo: 'count', blend: 1, order: 'group', figure: 'human', d3: true, scatter: false, boxes: true, scale: 'lin', smooth: 'none', win: 30, own: false, split: false, hideUn: false, counts: false, size: 'length', colorBy: 'space', palette: 'aurora', showN: true, showR: true, scope: [] };
+const DEF = { form: 'brain', mode: 'groups', a: 'space', ao: 'date', b: 'none', bo: 'count', blend: 1, order: 'group', figure: 'human', d3: true, scatter: false, boxes: true, scale: 'lin', smooth: 'none', win: 30, own: false, split: false, hideUn: false, counts: false, size: 'length', colorBy: 'space', palette: 'tract', showN: true, showR: true, scope: [] };
 let cur = Object.assign({}, DEF);
-const st = { open: false, app: false, turning: !REDUCED, speed: 1, limit: false, track: true, glare: 0.7, chars: true, links: 0.5, scaffold: 1, pointSize: 1, labels: 'auto', sel: -1, hov: -1, filter: { query: '', hi: [], set: null }, range: null, playing: false, theme: 'original', page: 'brain', lastForm: 'clusters' };
+const st = { trans: 'flow', strands: true, strandLen: 1, open: false, app: false, turning: !REDUCED, speed: 1, limit: false, track: true, glare: 0.7, chars: true, links: 0.5, scaffold: 1, pointSize: 1, labels: 'auto', sel: -1, hov: -1, filter: { query: '', hi: [], set: null }, range: null, playing: false, theme: 'original', page: 'brain', lastForm: 'clusters' };
 const theme = () => THEMES.find(t => t.id === st.theme) || THEMES[0];
 let lay = null, litE = new Uint8Array(0);
 const HI_COL = ['#b79cff', '#f2e491', '#7fe3ff', '#ff9ec4', '#9ff0c8', '#ffb27a'];
@@ -3206,9 +3551,24 @@ function layoutFor(v) {
   for (let i = 0; i < n3; i++) out[i] = A.pos[i] + (L.pos[i] - A.pos[i]) * k;
   out.set(near.pos.subarray(n3), n3);
   const mixB = (a, b) => a + (b - a) * k, ba = A.bounds, bl = L.bounds;
-  return Object.assign({}, near, { pos: out, labels: k > 0.7 ? L.labels : [], lines: k > 0.9 ? L.lines : { pos: new Float32Array(0), col: new Float32Array(0) }, seq: L.seq, vis: L.vis, flat: k > 0.9 && L.flat, scaf: 1 - k, slotOf: null, finding: L.finding,
+  return Object.assign({}, near, { _str: null, mixOf: [A, L, Object.assign({}, v, { form: 'brain' }), v, k], pos: out, labels: k > 0.7 ? L.labels : [], lines: k > 0.9 ? L.lines : { pos: new Float32Array(0), col: new Float32Array(0) }, seq: L.seq, vis: L.vis, flat: k > 0.9 && L.flat, scaf: 1 - k, slotOf: null, finding: L.finding,
     bounds: { c: [mixB(ba.c[0], bl.c[0]), mixB(ba.c[1], bl.c[1]), mixB(ba.c[2], bl.c[2])], w: mixB(ba.w, bl.w), h: mixB(ba.h, bl.h) } });
 }
+/* how a change of shape is played. Flow: the strands lift off one after another, travel in a slow turn about the middle
+   of the shape, drawn out along their own path, and settle; the camera draws back and comes in again around them.
+   Read-out: the older cut, torn and read out in characters. */
+function transFor(fx) {
+  const flow = st.trans === 'flow' && fx;
+  U.tear = st.trans === 'readout' ? 1 : 0; U.swirl = flow ? 1.25 : 0; U.streak = flow ? 1 : st.trans === 'readout' ? 0.25 : 0.5; U.span = flow ? 0.5 : 0.22; U.easeIO = flow ? 1 : 0; U.trailK = flow ? 0.86 : 0.76;
+  return { dur: flow ? 2.1 : 0.95, kick: flow ? 1 : 0.5 };
+}
+/* strands on or off, or fewer of them: the same picture, drawn the other way */
+function restrand() { if (!lay || R.stub || !R.setStrands) return; lay._str = null; R.setStrands(strandsFor(lay) || null, true); }
+function setStrandsOn(v) { st.strands = !!v; try { localStorage.setItem('wit.strands', v ? 'on' : 'off'); } catch (e) { /* kept for this visit only */ } restrand(); if (S.model) R.setTargets(null, Store.colours(cur, theme()), 0.5, null, false, null); propSig = ''; syncChrome(); }
+try { if (localStorage.getItem('wit.strands') === 'off') st.strands = false; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; } catch (e) { /* defaults */ }
+const TRANS = [['flow', 'Flow'], ['readout', 'Read-out'], ['plain', 'Plain']], setTrans = v => { st.trans = v; try { localStorage.setItem('wit.trans', v); } catch (e) { /* kept for this visit only */ } };
+/* the strands for a layout, when strands are what is drawn */
+function strandsFor(l) { return st.strands && R.strands && S.model ? Strands.of(l, cur) : false; }
 /* change what is on screen */
 function show(p, opt) {
   opt = opt || {};
@@ -3216,15 +3576,17 @@ function show(p, opt) {
   cur = next; if (cur.form !== 'brain') st.lastForm = cur.form;
   if (!posCh && !colCh && !lookCh) { syncChrome(); return; }
   if (posCh) lay = layoutFor(cur);
-  const fx = posCh && !REDUCED && st.open && !R.stub && (formCh || opt.fx) && opt.fx !== false;
-  if (posCh || colCh) R.setTargets(posCh ? lay.pos : null, colCh ? Store.colours(cur, theme()) : null, REDUCED ? 0.001 : opt.dur || (fx ? 0.95 : 0.7), posCh ? waveOf(lay) : null, fx);
+  const fx = posCh && !REDUCED && st.open && !R.stub && (formCh || opt.fx) && opt.fx !== false && st.trans !== 'plain';
+  const TR = transFor(fx); if (formCh && Cine.flying) Cine.flyStop();
+  if (posCh || colCh) R.setTargets(posCh ? lay.pos : null, colCh ? Store.colours(cur, theme()) : null, REDUCED ? 0.001 : opt.dur || (fx ? TR.dur : 0.7), posCh ? waveOf(lay) : null, fx, posCh ? strandsFor(lay) : null);
   if (posCh) { R.setLines('guide', lay.lines.pos, lay.lines.col); refit(formCh || opt.force); refilter(true); }
-  buildLabels(fx ? 950 : 0); if (fx) Hud.start(0.95);
+  buildLabels(fx ? TR.dur * 1000 : 0); if (fx) { Hud.start(TR.dur); if (formCh || opt.fx === true) Cine.kick(TR.kick); }
   if (posCh || colCh) { buildLinks(); buildTimeline(); }
   syncChrome();
 }
 /* everything around the sheet that says what is on it */
 function syncChrome() {
+  document.body.classList.toggle('fib', !!st.strands && !!R.strands);
   const an = ANSWER[cur.form];
   $('#viewTitle').textContent = formName(cur.form);
   $('#viewSub').textContent = cur.form === 'brain' ? (S.records && S.notes ? 'Notes on the brain, the record on the nerves and muscles' : 'The record, drawn on the figure') : cur.form === 'folders' ? (cur.boxes ? 'Boxes' : 'Tree') : cur.form === 'calendar' ? 'Every day' : Store.FIELD[cur.a].label + (cur.b !== 'none' ? ' × ' + Store.FIELD[cur.b].label : '');
@@ -3246,6 +3608,7 @@ function insets() {
   const navEl = $('#nav'), navEnd = navEl.offsetLeft + navEl.offsetWidth + (navEl.offsetParent ? navEl.offsetParent.getBoundingClientRect().left : 0), l = innerWidth > 820 && !document.body.classList.contains('side-off') ? Math.max(0, navEnd - w.left + 8) : 0, r = innerWidth > 1180 ? Math.max(0, w.right - pr.left + 8) : 0, t = Math.max(0, br.bottom - w.top + 4), b = tr.height ? Math.max(0, w.bottom - tr.top + 6) : insC.b;
   insC = { l, r, t, b }; const s = viewEl.style; s.setProperty('--il', l + 'px'); s.setProperty('--ir', r + 'px'); s.setProperty('--it', t + 'px'); s.setProperty('--ib', b + 'px'); return insC;
 }
+const restPitch = () => !lay || lay.flat ? 0 : lay.pitch == null ? 0.07 : lay.pitch;
 function refit(snap) {
   if (!lay) return;
   const ins = insets(), freeW = vw - ins.l - ins.r;
@@ -3255,9 +3618,9 @@ function refit(snap) {
   shiftGoal[0] = (l - r) / vw; shiftGoal[1] = (bt - t) / vh;
   const was = refit.mode, now = turnMode(); refit.mode = now;
   if (now === 'sway' && (snap || was !== 'sway')) { yawBase = lay.flat ? 0 : Math.round(cam.yaw / TAU) * TAU + 0.4; cam.yaw -= Math.round(cam.yaw / TAU) * TAU; goal.yaw = cam.yaw; swayOff = 0; swayPhase = 0; if (!lay.flat) yawBase = 0.4; }
-  goal.t = [b.c[0], b.c[1], b.c[2]]; goal.d = fitDist; goal.pitch = lay.flat ? 0 : 0.07;
+  goal.t = [b.c[0], b.c[1], b.c[2]]; goal.d = fitDist; goal.pitch = restPitch();
 }
-function flyTo(e) { const p = anchorPos(e); goal.t = [p[0], p[1], p[2]]; goal.d = Math.min(goal.d, fitDist * 0.4); lastTouch = perf() + 2.5; }
+function flyTo(e) { const p = anchorPos(e); goal.t = [p[0], p[1], p[2]]; if (turnMode() === 'spin' && !REDUCED) { goal.yaw += 0.45; goal.pitch = clamp(goal.pitch + 0.12, -1.3, 1.3); } goal.d = Math.min(goal.d, fitDist * 0.4); lastTouch = perf() + 2.5; }
 const _p = [0, 0, 0];
 function anchorPos(e) { const to = R.to, a = S.model.eStart[e] * 3; _p[0] = to[a]; _p[1] = to[a + 1]; _p[2] = to[a + 2]; return _p; }
 const _s = [0, 0, 0];
@@ -3281,6 +3644,60 @@ function pick(mx, my) {
   return best;
 }
 
+/* ---------- the camera's own motion ----------
+   The eye follows where it is sent on springs, so every move gathers and settles instead of starting at full speed.
+   When the shape changes the camera makes a move of its own: it draws back, rises and swings round while the strands
+   are in the air, and comes in again as they land. Fly through takes it on a journey: up the figure from the feet and
+   in over the brain, or across a form from one side to the other. */
+const Cine = (function () {
+  const v = { yaw: 0, pitch: 0, ld: 0, t: [0, 0, 0] }; let g = null, fly = null;
+  const step1 = (x, vel, to, w, dt) => { const j = x - to, e = Math.exp(-w * dt), n = (vel + w * j) * dt; return [to + (j + n) * e, (vel - w * n) * e]; };   // a critically damped spring, stepped exactly
+  /* the move made when the shape changes */
+  function kick(s) {
+    if (REDUCED || fly) return; s = s == null ? 1 : s; const spin = turnMode() === 'spin';
+    g = { t0: perf(), dur: 1.7, dol: 0.24 * s, pit: 0.22 * s, swing: spin ? 0 : 0.34 * s * (Math.random() < 0.5 ? -1 : 1) };
+    if (spin) goal.yaw += 1.05 * s;
+  }
+  function step(dt) {
+    let gy = goal.yaw, gp = goal.pitch, gd = goal.d;
+    if (fly) flyStep();
+    if (g) { const u = (perf() - g.t0) / g.dur; if (u >= 1) g = null; else { const out = Math.sin(Math.PI * Math.min(1, u * 1.7)), up = Math.sin(Math.PI * u); gd *= 1 + g.dol * out; gp += g.pit * up; gy += g.swing * up; } }
+    const w = dragging ? 16 : fly ? fly.w : 5.4, r1 = step1(cam.yaw, v.yaw, gy, w, dt), r2 = step1(cam.pitch, v.pitch, gp, w, dt), r3 = step1(Math.log(Math.max(cam.d, 1e-6)), v.ld, Math.log(Math.max(gd, 1e-6)), w, dt);
+    cam.yaw = r1[0]; v.yaw = r1[1]; cam.pitch = r2[0]; v.pitch = r2[1]; cam.d = Math.exp(r3[0]); v.ld = r3[1];
+    for (let i = 0; i < 3; i++) { const r = step1(cam.t[i], v.t[i], goal.t[i], w, dt); cam.t[i] = r[0]; v.t[i] = r[1]; }
+  }
+  const still = () => { v.yaw = v.pitch = v.ld = 0; v.t[0] = v.t[1] = v.t[2] = 0; };
+  /* ----- flying through ----- */
+  function route() {
+    const b = lay.bounds, c = b.c, y0 = cam.yaw, fit = fitDist, P = [];
+    if (cur.form === 'brain' && cur.figure === 'human') {
+      const f = Anatomy.feet;
+      P.push([[0.5, f + 1.5, 0.3], 8.5, 0.5, 0.03], [[0.45, f + 5.2, 0.1], 8, 1.35, 0.1], [[0.1, -5.6, 0], 10, 2.45, 0.12], [[0, -2.9, -0.1], 7.6, 3.6, 0.22], [[0, -0.5, 0], 5.2, 4.7, 0.1], [[0, 0.08, 0], 2.3, 5.7, 0.3], [[0, 0.16, 0.05], 1.25, 6.75, 0.6]);
+    } else if (lay.flat) {
+      P.push([[c[0] - b.w * 0.5, c[1] + b.h * 0.25, 0], fit * 0.34, -0.42, 0.2], [[c[0], c[1], 0], fit * 0.2, 0.1, 0.42], [[c[0] + b.w * 0.5, c[1] - b.h * 0.2, 0], fit * 0.3, 0.46, 0.14], [[c[0] + b.w * 0.1, c[1] + b.h * 0.3, 0], fit * 0.16, -0.12, -0.2]);
+      P.forEach(p => { p[2] -= y0; });                             // a sheet is looked at from the front: these are angles to either side of it
+    } else {
+      P.push([[c[0] - b.w * 0.4, c[1] + b.h * 0.2, c[2]], fit * 0.36, 0.7, 0.2], [[c[0], c[1], c[2]], fit * 0.2, 1.8, 0.5], [[c[0] + b.w * 0.4, c[1] - b.h * 0.2, c[2]], fit * 0.28, 2.9, 0.05], [[c[0], c[1] + b.h * 0.1, c[2]], fit * 0.12, 4.1, 0.3]);
+    }
+    return P.map(p => ({ t: p[0], d: p[1], yaw: y0 + p[2], pitch: p[3] }));
+  }
+  function flyStart() {
+    if (fly) { flyStop(); return; } if (!lay || !S.n || REDUCED) return;
+    if (typeof Tour === 'object' && Tour.on) Tour.stop(); if (st.sel >= 0) select(-1);
+    fly = { pts: route(), i: -1, next: 0, w: 1.7, yaw0: goal.yaw }; document.body.classList.add('flying'); chip(true); flyStep();
+  }
+  function flyStep() {
+    const now = perf(); if (now < fly.next) return;
+    fly.i++; if (fly.i >= fly.pts.length) { flyStop(true); return; }
+    const p = fly.pts[fly.i]; goal.t = p.t.slice(); goal.d = p.d; goal.yaw = p.yaw; goal.pitch = p.pitch; fly.next = now + (fly.i ? 2.9 : 2.4); lastTouch = now + 4;
+  }
+  function flyStop(done) {
+    if (!fly) return; fly = null; document.body.classList.remove('flying'); chip(false);
+    if (lay) { refit(false); if (turnMode() === 'spin') goal.yaw = cam.yaw + (done ? 0.8 : 0); goal.pitch = restPitch(); } lastTouch = perf() + 1;
+  }
+  function chip(on) { const el = $('#tourChip'); if (!el) return; el.textContent = ''; if (!on) { el.classList.remove('on'); return; } el.append(h('b', { text: 'Flying through' }), h('span', { text: cur.form === 'brain' ? 'Up the figure and in over the brain.' : 'Across ' + formName(cur.form) + '.' }), h('button', { type: 'button', text: 'Stop', title: 'Stop (Esc)', onclick: () => flyStop() })); el.classList.add('on'); }
+  return { step, kick, still, flyStart, flyStop, get flying() { return !!fly; } };
+})();
 /* ---------- labels ---------- */
 let labs = [], lockUntil = 0;
 const selKey = s => s ? s.f.join('+') + '=' + s.k.join('|') : '';
@@ -3451,24 +3868,26 @@ function frame(ms) {
   const t = ms / 1000, dt = Math.min(0.1, Math.max(0.001, t - lastT)); lastT = t;
   if (lay && S.n) {
     if (dt > 0.034) { slow++; fast = 0; } else if (dt < 0.02) { fast++; slow = Math.max(0, slow - 1); }
+    if (slow > 50 && st.strands && R.strandN && Strands.budget > 30000) { Strands.budget = Math.round(Strands.budget * 0.62); slow = 0; restrand(); }
     if (slow > 50 && scale > 0.55) { scale = Math.max(0.55, scale * 0.85); slow = 0; sizeCanvas(); }
     if (fast > 900 && scale < 1) { scale = Math.min(1, scale * 1.1); fast = 0; sizeCanvas(); }
     const turn = st.turning && !dragging && t > lastTouch + 1.2 && st.open;
-    if (turnMode() === 'spin') { if (turn) goal.yaw += dt * 0.11 * st.speed; }
+    if (Cine.flying) { /* the flight steers */ }
+    else if (turnMode() === 'spin') { if (turn) goal.yaw += dt * 0.11 * st.speed; }
     else { if (turn) swayPhase += dt * 0.22 * st.speed; goal.yaw = yawBase + swayOff + Math.sin(swayPhase) * (lay.flat ? 0.085 : 0.5); }
     const k = 1 - Math.exp(-dt * 4.6), ku = 1 - Math.exp(-dt * 3.2);
-    cam.yaw += (goal.yaw - cam.yaw) * k; cam.pitch += (goal.pitch - cam.pitch) * k; cam.d += (goal.d - cam.d) * k;
-    for (let i = 0; i < 3; i++) cam.t[i] += (goal.t[i] - cam.t[i]) * k;
+    Cine.step(dt);
     shift[0] += (shiftGoal[0] - shift[0]) * k; shift[1] += (shiftGoal[1] - shift[1]) * k;
     const pitch = clamp(cam.pitch, -1.45, 1.45), cp = Math.cos(pitch);
     U.eye[0] = cam.t[0] + Math.sin(cam.yaw) * cp * cam.d; U.eye[1] = cam.t[1] + Math.sin(pitch) * cam.d; U.eye[2] = cam.t[2] + Math.cos(cam.yaw) * cp * cam.d;
-    m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, 0.05, 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
+    m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
+    U.strands = st.strands ? 1 : 0; U.time = t; U.strandLen = st.strandLen; U.centre = lay.bounds.c; U.depth = [cam.d, lay.flat ? cam.d * 4 : clamp(cam.d * 0.13, 0.15, Math.min(lay.bounds.w, lay.bounds.h) * 0.5)]; U.sway = REDUCED ? 0 : 0.035;
     U.px += (st.pointSize * clamp(Math.sqrt(vw * vh) / 760, 0.9, 1.7) - U.px) * ku;
-    U.scaffold += (st.scaffold * (lay.scaf || 0) * 0.42 - U.scaffold) * ku;
+    U.scaffold += (st.scaffold * (lay.scaf || 0) * (st.strands && R.strandN ? 0.2 : 0.42) - U.scaffold) * ku;
     /* lines crowd together when the shape is small on screen, so they are drawn fainter from far off and stronger close up */
     U.links += ((st.sel >= 0 ? 1 : st.links * (cur.form === 'brain' ? 0.5 : lay.flat ? 0.4 : 0.3)) * clamp(Math.pow(fitDist / cam.d, 1.3), 0.5, 5) - U.links) * ku; U.guides = 1;
-    U.trail = R.mix < 1 && !REDUCED ? 0.76 : 0; U.glare += (st.glare - U.glare) * ku; U.chars = st.chars ? 1 : 0; U.hov = st.hov; U.dim = theme().ink ? 0.16 : 0.11;
+    U.trail = R.mix < 1 && !REDUCED ? (U.trailK || 0.76) : 0; U.glare += (st.glare * (st.strands && R.strandN ? 0.55 : 1) - U.glare) * ku; U.dust = 0.1; U.chars = st.trans === 'readout' ? 1 : 0; U.hov = st.hov; U.dim = theme().ink ? 0.16 : 0.11;
     if (st.playing) { playT += dt / playDur; U.range[0] = -1; U.range[1] = playT; if (playT >= 1.03) stopPlay(true); else if ((ms | 0) % 3 === 0) { drawTimeline(); playTick(); } }
     else U.grow += (0 - U.grow) * ku;
     R.render(t, dt, view, proj);
@@ -3486,7 +3905,7 @@ function frame(ms) {
   const pts = new Map(); let moved = 0, pinch = 0, panMode = false, last = [0, 0];
   const at = e => { const r = viewEl.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   canvas.addEventListener('pointerdown', e => {
-    if (!st.open) return;
+    if (!st.open) return; if (Cine.flying) Cine.flyStop();
     canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
     dragging = true; moved = 0; last = [e.clientX, e.clientY]; panMode = e.button === 2 || e.shiftKey;
     if (pts.size === 2) { const a = Array.from(pts.values()); pinch = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); }
@@ -3513,7 +3932,7 @@ function frame(ms) {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('dblclick', e => { if (!st.open) return; const p = at(e), hit = pick(p[0], p[1]); if (hit >= 0) flyTo(hit); else refit(false); });
   canvas.addEventListener('wheel', e => {
-    if (!st.open || (!st.app && !e.ctrlKey && !e.metaKey)) return; e.preventDefault();
+    if (!st.open || (!st.app && !e.ctrlKey && !e.metaKey)) return; e.preventDefault(); if (Cine.flying) Cine.flyStop();
     { const p = at(e); zoomAt(p[0], p[1], goal.d * Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))); } lastTouch = perf();
   }, { passive: false });
   let hovRaf = 0, hx = 0, hy = 0;
@@ -3598,7 +4017,9 @@ const VIEW_GLYPH = {
   spheres: 'M8 9.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M16.5 4.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6M17 14.5a2.2 2.2 0 1 0 0 4.4a2.2 2.2 0 1 0 0-4.4',
   shells: 'M3 19.5a9 9 0 0 1 18 0M7 19.5a5 5 0 0 1 10 0M10.5 19.5a1.5 1.5 0 0 1 3 0',
   clusters: 'M6 7h.01M8.5 9.5h.01M5 11h.01M16 5.5h.01M18.5 8h.01M15 9h.01M11 16h.01M14 18.5h.01M9.5 19h.01M13 14.2h.01',
-  folders: 'M3.5 7a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z'
+  folders: 'M3.5 7a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z',
+  vortex: 'M3.5 5c5 2.2 12 2.2 17 0M6 9.6c3.6 1.7 8.4 1.7 12 0M8.6 14c2.1 1.1 4.7 1.1 6.8 0M10.8 18.3c.8.4 1.6.4 2.4 0',
+  galaxy: 'M12 12c.2-1.6 2.6-1.5 2.7.6c.1 2.9-4.4 3.6-5.9.5c-1.7-3.6 2.2-7.3 6.2-5.9c4.6 1.6 5.6 7.6 2.2 11.1M12 12c-.2 1.6-2.6 1.5-2.7-.6'
 };
 function glyphSvg(id, size) {
   const d = VIEW_GLYPH[id], w = h('span', { class: 'gl' });
@@ -3606,7 +4027,7 @@ function glyphSvg(id, size) {
   else w.innerHTML = '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="' + (/h\.01/.test(d) ? 3.2 : 1.8) + '" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return w;
 }
-const SHAPE_SAYS = { brain: 'Notes on the brain, the record on the nerves and muscles.', grid: 'Entries laid out across and down.', ribbon: 'A ribbon of entries, across and down.', wheel: 'Wedges around a centre, in rings.', spheres: 'A sphere for each group, in bands.', shells: 'Sectors in shells around a centre.', clusters: 'Entries pulled into clusters, in 2D or 3D.', folders: 'Your folders, as boxes or a tree.' };
+const SHAPE_SAYS = { brain: 'Notes on the brain, the record on the nerves and muscles.', grid: 'Entries laid out across and down.', ribbon: 'A ribbon of entries, across and down.', wheel: 'Wedges around a centre, in rings.', spheres: 'A sphere for each group, in bands.', shells: 'Sectors in shells around a centre.', clusters: 'Entries pulled into clusters, in 2D or 3D.', folders: 'Your folders, as boxes or a tree.', vortex: 'Time climbing a funnel, a sector for each group.', galaxy: 'An arm for each group; time runs outward.' };
 /* a view as a ring with its drawing inside, the chosen one ringed in green */
 function ptiles(opts, val, on, cls) {
   const el = h('div', { class: 'tiles' + (cls ? ' ' + cls : '') });
@@ -3688,10 +4109,11 @@ function renderPropsNx(el) {
     sec('Motion');
     el.append(pcard(prow('Turning', ptoggle(st.turning, v => { st.turning = v; }, 'Turning')), prow('Speed', pslider(st.speed, 0.2, 3, 0.05, v => v.toFixed(2) + '×', v => { st.speed = v; })), prow('Limit rotation', ptoggle(st.limit, v => { st.limit = v; refit(true); }, 'Limit rotation'))));
     sec('While it changes');
-    el.append(pcard(prow('Tracking boxes', ptoggle(st.track, v => { st.track = v; if (!v) Hud.clear(); }, 'Tracking boxes')), prow('Read-out', ptoggle(st.chars, v => { st.chars = v; }, 'Characters while the shape changes'))));
+    el.append(pcard(prow('Tracking boxes', ptoggle(st.track, v => { st.track = v; if (!v) Hud.clear(); }, 'Tracking boxes')), prow('Transition', pselect(TRANS, st.trans, setTrans))));
     const tmp = h('div'); exploreProps(tmp, t => tmp.append(h('p', { class: 'sec', text: t })), 'drawn');
     const kids = Array.from(tmp.children), head = kids.filter(k => k.classList.contains('sec')), rows = kids.filter(k => k.classList.contains('prow')), notes = kids.filter(k => !k.classList.contains('sec') && !k.classList.contains('prow'));
     head.forEach(k => el.append(k)); if (rows.length) el.append(pcard(rows)); notes.forEach(k => el.append(k));
+    if (R.strands) { sec('Strands'); el.append(pcard(prow('Drawn as', pseg([[true, 'Strands'], [false, 'Points']], st.strands, setStrandsOn)), st.strands ? prow('Length', pslider(st.strandLen, 0.4, 2, 0.01, v => v.toFixed(1) + '×', v => { st.strandLen = v; })) : null)); }
     sec('Drawn');
     el.append(pcard(prow('Links', pslider(st.links, 0, 1, 0.01, v => Math.round(v * 100) + '%', v => { const was = st.links; st.links = v; if ((was < 0.01) !== (v < 0.01)) buildLinks(); })), prow('Scaffold', pslider(st.scaffold, 0, 2, 0.01, v => Math.round(v * 100) + '%', v => { st.scaffold = v; })), prow('Point size', pslider(st.pointSize, 0.5, 2.5, 0.01, v => v.toFixed(1) + '×', v => { st.pointSize = v; })), prow('Glare', pslider(st.glare, 0, 1.6, 0.01, v => Math.round(v * 100) + '%', v => { st.glare = v; }))));
     el.append(h('p', { class: 'fine', style: { marginTop: '16px' }, text: 'The figure is ' + fmtN(Anatomy.structures) + ' named structures of a real body (brain, nerves and muscles), from Z-Anatomy and BodyParts3D (CC BY-SA 4.0).' }));
@@ -3702,7 +4124,7 @@ function renderPropsNx(el) {
 let propSig = '';
 function renderProps() {
   const el = $('#propsBody'); if (!el || !S.rec) return;
-  const sig = JSON.stringify(Object.assign({}, cur, { blend: cur.blend >= 0.999 ? 1 : cur.blend <= 0.001 ? 0 : 0.5 })) + [st.turning, st.limit, st.track, st.chars, st.labels, st.theme, S.n].join() + exploreSig();
+  const sig = JSON.stringify(Object.assign({}, cur, { blend: cur.blend >= 0.999 ? 1 : cur.blend <= 0.001 ? 0 : 0.5 })) + [st.turning, st.limit, st.track, st.trans, st.strands, st.labels, st.theme, S.n].join() + exploreSig();
   if (sig === propSig) return; propSig = sig;
   const keep = el.scrollTop, an = ANSWER[cur.form], isBrain = cur.form === 'brain', isForm = !isBrain && !an, ax = an ? an.ax : FORM_AX[cur.form] || ['', ''];
   el.textContent = '';
@@ -3763,10 +4185,11 @@ function renderProps() {
   el.append(prow('Speed', pslider(st.speed, 0.2, 3, 0.05, v => v.toFixed(2), v => { st.speed = v; })));
   el.append(prow('Limit rotation', ptoggle(st.limit, v => { st.limit = v; refit(true); }, 'Limit rotation')));
   el.append(prow('Tracking', ptoggle(st.track, v => { st.track = v; if (!v) Hud.clear(); }, 'Tracking boxes')));
-  el.append(prow('Read-out', ptoggle(st.chars, v => { st.chars = v; }, 'Characters while the shape changes')));
+  el.append(prow('Transition', pselect(TRANS, st.trans, setTrans)));
 
   exploreProps(el, sec, 'drawn');
   sec('Drawn');
+  if (R.strands) { el.append(prow('Strands', ptoggle(st.strands, setStrandsOn, 'Strands'))); if (st.strands) el.append(prow('Strand length', pslider(st.strandLen, 0.4, 2, 0.01, v => v.toFixed(2), v => { st.strandLen = v; }))); }
   el.append(prow('Links', pslider(st.links, 0, 1, 0.01, v => v.toFixed(2), v => { const was = st.links; st.links = v; if ((was < 0.01) !== (v < 0.01)) buildLinks(); })));
   el.append(prow('Scaffold', pslider(st.scaffold, 0, 2, 0.01, v => v.toFixed(2), v => { st.scaffold = v; })));
   el.append(prow('Point size', pslider(st.pointSize, 0.5, 2.5, 0.01, v => v.toFixed(2), v => { st.pointSize = v; })));
@@ -4404,7 +4827,7 @@ function setRecord(rec, first) {
   if (!S.notes) cur.showR = true; if (!S.records) cur.showN = true;
   cur.scope = (cur.scope || []).filter(c => Store.FIELD[c.f] && Store.field(c.f).vals.some(v => v.label === c.k));   // a place dived into is kept only if the new record still has it
   lay = layoutFor(cur);
-  R.setModel({ n: M.N, meta: M.meta, date: M.date, pos: lay.pos, col: Store.colours(cur, theme()), wave: waveOf(lay) });
+  R.setModel({ n: M.N, meta: M.meta, date: M.date, pos: lay.pos, col: Store.colours(cur, theme()), wave: waveOf(lay), str: strandsFor(lay) || null });
   R.setLines('guide', lay.lines.pos, lay.lines.col);
   litE = new Uint8Array(S.n).fill(1); refilter(true);
   buildLabels(0); refit(true); buildLinks(); buildTimeline();
@@ -5344,13 +5767,13 @@ function renderHiBar() {
   el.append(h('button', { type: 'button', text: 'Clear', title: 'Let it go (Esc)', onclick: () => { clearFilters(); afterHi(); } }));
   el.classList.add('on');
 }
-function exploreEsc() { if (Tour.on) { Tour.stop(); return true; } if ((cur.scope || []).length) return climbTo(cur.scope.length - 1); return false; }
+function exploreEsc() { if (Cine.flying) { Cine.flyStop(); return true; } if (Tour.on) { Tour.stop(); return true; } if ((cur.scope || []).length) return climbTo(cur.scope.length - 1); return false; }
 function exploreChrome() { renderCrumbs(); renderHiBar(); }
 
 /* ----- titles, up close: the entries in front of you, named ----- */
 const Titles = (function () {
   const box = $('#titles'), pool = []; let last = 0;
-  if (box) for (let i = 0; i < 18; i++) { const el = h('button', { type: 'button', class: 'ttl', tabindex: '-1' }, h('i'), h('span')), slot = { el, e: -1, on: false }; el.addEventListener('click', ev => { ev.stopPropagation(); if (slot.e >= 0) select(slot.e); }); box.append(el); pool.push(slot); }
+  if (box) for (let i = 0; i < 18; i++) { const el = h('button', { type: 'button', class: 'ttl', tabindex: '-1' }, h('i'), h('em'), h('span')), slot = { el, e: -1, on: false }; el.addEventListener('click', ev => { ev.stopPropagation(); if (slot.e >= 0) select(slot.e); }); box.append(el); pool.push(slot); }
   function choose() {
     const out = []; if (!lay || R.stub || !S.n || st.page !== 'brain' || !st.open) return out;
     if (cam.d > fitDist * 0.52 || R.mix < 0.98 || st.labels === 'none' || (cur.a === 'entry' && cur.form !== 'brain')) return out;
@@ -5375,7 +5798,7 @@ const Titles = (function () {
       last = ms; const want = choose(), keep = new Set(want);
       for (const p of pool) if (p.e >= 0 && !keep.has(p.e)) p.e = -1;
       const have = new Set(pool.map(p => p.e)); let k = 0;
-      for (const e of want) { if (have.has(e)) continue; while (k < pool.length && pool[k].e >= 0) k++; if (k >= pool.length) break; pool[k].e = e; pool[k].el.lastChild.textContent = S.rec.entries[e].t; }
+      for (const e of want) { if (have.has(e)) continue; while (k < pool.length && pool[k].e >= 0) k++; if (k >= pool.length) break; pool[k].e = e; pool[k].el.lastChild.textContent = S.rec.entries[e].t; pool[k].el.children[1].textContent = 'r' + String(e + 1).padStart(5, '0'); }
     }
     for (const p of pool) {
       let on = false;
@@ -5536,14 +5959,16 @@ const Tour = (function () {
     [{ form: 'spheres', mode: 'table', a: 'space', ao: 'count', b: 'kind', bo: 'count', blend: 1, colorBy: 'kind' }, 'A sphere per space, banded by kind.'],
     [ans('waves'), 'When each topic was alive.'],
     [ans('clock'), 'Your hours, around a clock.'],
+    [{ form: 'vortex', mode: 'groups', a: 'space', ao: 'count', b: 'none', blend: 1, colorBy: 'space' }, 'Time, climbing a funnel.'],
+    [{ form: 'galaxy', mode: 'groups', a: 'space', ao: 'count', b: 'none', blend: 1, colorBy: 'space' }, 'An arm for every space.'],
     [{ form: 'folders', boxes: true, blend: 1, colorBy: 'space' }, 'Every folder, as boxes in boxes.'],
     [{ form: 'brain', blend: 1, colorBy: 'space' }, 'And back to the body.']
   ];
-  let i = -1, timer = 0, on = false;
+  let i = -1, timer = 0, on = false, push = 0;
   function chip(text) { const el = $('#tourChip'); if (!el) return; el.textContent = ''; if (!on) { el.classList.remove('on'); return; } el.append(h('b', { text: (i + 1) + ' / ' + STEPS.length }), h('span', { text: text }), h('button', { type: 'button', text: 'Stop', title: 'Stop the tour (Esc)', onclick: stop })); el.classList.add('on'); }
-  function step() { i++; if (!on) return; if (i >= STEPS.length) { stop(); return; } const s = STEPS[i]; show(Object.assign({ scope: [] }, s[0]), { fx: true }); refit(true); chip(s[1]); timer = setTimeout(step, REDUCED ? 5200 : 7800); }
+  function step() { i++; if (!on) return; if (i >= STEPS.length) { stop(); return; } const s = STEPS[i]; show(Object.assign({ scope: [] }, s[0]), { fx: true }); refit(true); chip(s[1]); clearTimeout(push); if (!REDUCED) push = setTimeout(() => { if (on && lay) { goal.d = fitDist * (lay.flat ? 0.78 : 0.62); if (!lay.flat) goal.pitch = 0.2; lastTouch = perf() - 2; } }, 3300); timer = setTimeout(step, REDUCED ? 5200 : 8600); }
   function start() { if (on) { stop(); return; } if (!S.n) return; goBrain(); if (st.sel >= 0) select(-1); clearFilters(); on = true; i = -1; document.body.classList.add('touring'); step(); }
-  function stop() { if (!on) return; on = false; clearTimeout(timer); document.body.classList.remove('touring'); chip(''); }
+  function stop() { if (!on) return; on = false; clearTimeout(timer); clearTimeout(push); document.body.classList.remove('touring'); chip(''); }
   return { start, stop, get on() { return on; } };
 })();
 
@@ -5622,7 +6047,8 @@ const Palette = (function () {
 function exploreBoot() {
   const zc = $('#zoomCtl');
   if (zc) { $('#zoomOut').addEventListener('click', () => zoomBy(1.6)); $('#zoomIn').addEventListener('click', () => zoomBy(1 / 1.6)); $('#zoomFit').addEventListener('click', () => { refit(false); lastTouch = perf() + 1; }); $('#zoomPct').addEventListener('click', () => { refit(false); lastTouch = perf() + 1; }); }
-  const tb = $('#tourBtn'); if (tb) tb.addEventListener('click', () => Tour.start());
+  const tb = $('#tourBtn'); if (tb) tb.addEventListener('click', () => { Cine.flyStop(); Tour.start(); });
+  const fb = $('#flyBtn'); if (fb) fb.addEventListener('click', () => Cine.flyStart());
   const sq = $('#q'); if (sq) sq.addEventListener('input', () => Threads.kick(0.45));   // typing lifts the threads, as it lifts the light in the Ask box
   const kb = $('#palBtn'); if (kb) kb.addEventListener('click', () => Palette.open());
   /* first in line for the keys it owns: the command bar's own Escape, and the shortcut that opens it */
@@ -5635,7 +6061,8 @@ function exploreBoot() {
     else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(1.6); }
     else if (e.key === '0') { e.preventDefault(); refit(false); }
     else if (e.key === 'z' || e.key === 'Z') { if (!zoomToLit()) refit(false); }
-    else if (e.key === 't' || e.key === 'T') Tour.start();
+    else if (e.key === 't' || e.key === 'T') { Cine.flyStop(); Tour.start(); }
+    else if (e.key === 'f' || e.key === 'F') Cine.flyStart();
     else if (e.key === 'Enter' && st.filter.hi.length === 1 && st.sel < 0) { e.preventDefault(); const s = st.filter.hi[0]; diveInto({ f: s.f, k: s.k }); }
   }, true);
   renderCrumbs();
@@ -5972,7 +6399,7 @@ async function boot() {
   try { rec = await Promise.race([Vault.load(), new Promise(r => setTimeout(() => r(null), 350))]); } catch (e) { rec = null; }
   if (rec) { rec.entries = rec.entries.filter(e => e && typeof e.t === 'string' && typeof e.d === 'number' && isFinite(e.d)); if (rec.entries.length) { rec.sample = false; rec.kept = true; rec.name = rec.name || 'Your record'; } else rec = null; }
   setRecord(rec || Sample.build(), true);
-  Object.assign(cam, { d: goal.d, pitch: goal.pitch, yaw: goal.yaw }); cam.t = goal.t.slice(); shift[0] = shiftGoal[0]; shift[1] = shiftGoal[1];
+  Object.assign(cam, { d: goal.d, pitch: goal.pitch, yaw: goal.yaw }); cam.t = goal.t.slice(); shift[0] = shiftGoal[0]; shift[1] = shiftGoal[1]; Cine.still();
   setPlayIcon();
   if (DESKTOP || location.hash === '#brain') enterApp();
   if (!VIB) Backdrop.set(true);
@@ -5986,7 +6413,7 @@ async function boot() {
 }
 boot();
 if (/[?&]debug/.test(location.search)) window.__nx = { Nx, Wave, toast, openLook, openAdd, toggleRecordMenu, sideSet, applyLook };
-if (/[?&]debug/.test(location.search)) window.__mf = { Hud, Stars, Anatomy, Store, Layouts, st, S, U, R, show, play, stopPlay, select, refilter, setRange, toggleHi, clearFilters, enterApp, leaveApp, openBrain, closeBrain, setPage, setTheme, setRecord, pick, anchorPos, project, cam, goal, Agents, randomView, get cur() { return cur; }, get lay() { return lay; }, get litE() { return litE; } };
+if (/[?&]debug/.test(location.search)) window.__mf = { ANSWER, FORMS, Hud, Stars, Anatomy, Store, Layouts, st, S, U, R, show, play, stopPlay, select, refilter, setRange, toggleHi, clearFilters, enterApp, leaveApp, openBrain, closeBrain, setPage, setTheme, setRecord, pick, anchorPos, project, cam, goal, Agents, randomView, get cur() { return cur; }, get lay() { return lay; }, get litE() { return litE; } };
 
 }); });
 </script>
