@@ -13,10 +13,12 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
   Thirteen preset charts (stream, chord, clock, calendar and others) answer specific questions about your notes.
 - **Zoom and dive.** Scroll zooms toward the pointer, two hundred times in on the figure, and nothing blurs. On the
   way in the groups say where on the body they live, then the folders, then every entry becomes a small world: a ball
-  of dots, larger the longer the entry is, with a moon for each link. The entry in the middle shows a card. Scrolling
-  past the closest view goes inside it: its space as a galaxy, its folder as a vortex, its year as spheres, each
-  level a different shape, down to a handful of entries drawn as worlds, each ringed by its own words. From there
-  scrolling follows links from entry to entry, and scrolling back out climbs the way you came.
+  of dots, larger the longer the entry is, with a moon for each link. The entry in the middle shows a card. Keep
+  scrolling and you go inside it, with no cut: what was round it flies outward and goes dark, and the space it is
+  filed in grows out of the entry itself, as a galaxy, until it fills the sheet. From an entry in that, its folder,
+  as a vortex; then its year, as spheres; each level another shape, down to a handful of entries drawn as worlds,
+  each ringed by its own words. From there scrolling follows links from entry to entry. Scroll the other way and all
+  of it runs backwards. The wheel leads the whole of it; left part-way, it finishes on its own.
   Up close, entries show their titles. Click a group to
   highlight it; click it twice to show only that group, broken down by folder, then by date, then by entry.
 - **Threads.** Summary notes are drawn as lines through the groups they draw from.

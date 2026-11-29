@@ -780,6 +780,10 @@ body.nx.jv.flying #flyBtn{background:#fff;color:#000}
 #titles,#thrNames{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .ttl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;max-width:230px;margin:-9px 0 0 -3px;height:18px;padding:0;color:var(--cvink);font:500 10.5px/1 var(--font);white-space:nowrap;opacity:0;pointer-events:none;will-change:transform;transition:opacity .25s}
 .ttl.on{opacity:1;pointer-events:auto}
+@keyframes passIn{from{opacity:0}to{opacity:1}}
+body.passing #answer,body.passing #spaces{opacity:0}
+body.passing #zoomPct{visibility:hidden}
+body:not(.passing) #answer,body:not(.passing) #spaces{animation:passIn .5s ease both}
 .dive{position:absolute;left:0;top:0;z-index:3;width:272px;margin:0;padding:11px 13px 12px;text-align:left;border:1px solid color-mix(in srgb,var(--cvink) 20%,transparent);border-radius:12px;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--cvink);font:400 11px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;opacity:0;pointer-events:none;transition:opacity .25s;will-change:transform;cursor:pointer}
 .dive.on{opacity:1;pointer-events:auto}
 .dive b{display:block;font-weight:500;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.62}
@@ -1236,6 +1240,44 @@ body.nx.jv #entryBody .lk{padding:10px 0;border-top:1px solid rgba(255,255,255,.
 body.nx.jv #entryBody .lk:hover{text-decoration:none;color:var(--ng)}
 body.nx.jv #entryBody details>.fine{padding-top:4px}
 body.nx.jv #entryBody .nav2{margin-top:14px}
+/* ---------- glass: in the Black look, what lies round the opening is clear glass over the sheet, which runs on beneath it ---------- */
+#glass{display:none}
+body.nx.jv.glass{--gt:rgba(20,20,26,.36);--gf:blur(28px) saturate(1.8) brightness(1.12)}
+body.nx.jv.glass #glass{display:block;position:absolute;inset:0;z-index:2;pointer-events:none}
+body.nx.jv.glass #glass i{position:absolute;background:var(--gt);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf);transition:left .44s var(--ne),right .44s var(--ne),width .44s var(--ne),height .44s var(--ne),bottom .44s var(--ne)}
+body.nx.jv.glass #glass i:nth-child(1){left:0;top:0;bottom:0;width:var(--pl)}
+body.nx.jv.glass #glass i:nth-child(2){right:0;top:0;bottom:0;width:var(--pr);background:rgba(16,16,21,.5)}
+body.nx.jv.glass #glass i:nth-child(3){left:var(--pl);right:var(--pr);top:0;height:var(--nt)}
+body.nx.jv.glass #glass i:nth-child(4){left:var(--pl);right:var(--pr);bottom:0;height:var(--nb)}
+/* the four corners of the opening, which is rounded where the panes are square */
+body.nx.jv.glass #glass i:nth-child(5){left:var(--pl);right:var(--pr);top:var(--nt);bottom:var(--nb);--c:var(--nr);-webkit-mask:radial-gradient(circle at 100% 100%,transparent calc(var(--c) - .5px),#000 var(--c)) 0 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--c) - .5px),#000 var(--c)) 100% 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 100% 0,transparent calc(var(--c) - .5px),#000 var(--c)) 0 100%/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 0,transparent calc(var(--c) - .5px),#000 var(--c)) 100% 100%/var(--c) var(--c) no-repeat;mask:radial-gradient(circle at 100% 100%,transparent calc(var(--c) - .5px),#000 var(--c)) 0 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 100%,transparent calc(var(--c) - .5px),#000 var(--c)) 100% 0/var(--c) var(--c) no-repeat,radial-gradient(circle at 100% 0,transparent calc(var(--c) - .5px),#000 var(--c)) 0 100%/var(--c) var(--c) no-repeat,radial-gradient(circle at 0 0,transparent calc(var(--c) - .5px),#000 var(--c)) 100% 100%/var(--c) var(--c) no-repeat}
+body.nx.jv.glass #frame{box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+body.nx.jv.glass #nav,body.nx.jv.glass #props{background:transparent}
+/* what stands on the glass is glass too: a little lighter than it, not a black plate */
+body.nx.jv.glass :is(#nav,#props,.bar,#time,#sideBtn){--n2:rgba(255,255,255,.09);--n3:rgba(255,255,255,.15);--n4:rgba(255,255,255,.22);--field:rgba(255,255,255,.09);--sel:rgba(255,255,255,.1);--card:rgba(255,255,255,.05);--hover:rgba(255,255,255,.08);--j-box:rgba(255,255,255,.09);--j-btn:rgba(255,255,255,.09);--j-btn2:rgba(255,255,255,.15);--j-sw:rgba(255,255,255,.15);--j-askbox:rgba(255,255,255,.09);--j-askbox2:rgba(255,255,255,.15)}
+/* the notches: tabs of the same glass let into the opening */
+body.nx.jv.glass :is(#zoomCtl,#hiBar,#tourChip,#spaces,#sampleBar,#sideTab,#propsTab){background:var(--gt);-webkit-backdrop-filter:var(--gf);backdrop-filter:var(--gf)}
+body.nx.jv.glass #sampleBar::before{background:radial-gradient(circle at 0 100%,transparent 15.5px,var(--gt) 16px)}
+body.nx.jv.glass #sampleBar::after{background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--gt) 16px)}
+body.nx.jv.glass :is(#zoomCtl,#hiBar,#tourChip)::before{background:radial-gradient(circle at 0 0,transparent 15.5px,var(--gt) 16px)}
+body.nx.jv.glass :is(#zoomCtl,#hiBar,#tourChip)::after{background:radial-gradient(circle at 100% 0,transparent 15.5px,var(--gt) 16px)}
+body.nx.jv.glass #spaces::before{background:radial-gradient(circle at 100% 0,transparent 15.5px,var(--gt) 16px)}
+body.nx.jv.glass #spaces::after{background:radial-gradient(circle at 100% 100%,transparent 15.5px,var(--gt) 16px)}
+/* ---------- the sidebar's lists: words alone; one plate lies under the page that is chosen and slides to the next ---------- */
+.navlist button .ni{display:none}
+#navsel{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:8px;background:var(--sel);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.32,.72,0,1),width .38s cubic-bezier(.32,.72,0,1),height .2s ease,opacity .2s ease}
+.navlist button{position:relative;z-index:1;transition:color .18s ease,background-color .18s ease,transform .2s cubic-bezier(.2,.7,.2,1)}
+.navlist button[aria-selected="true"],.navlist button[aria-selected="true"]:hover{background:none}
+.navlist button:active{transform:scale(.975)}
+body.nx.jv .navlist button{height:34px;padding:0 12px;border-radius:10px;gap:0;color:var(--ink2)}
+body.nx.jv .navlist button:hover{background:rgba(255,255,255,.045);color:#fff}
+body.nx.jv .navlist button[aria-selected="true"],body.nx.jv .navlist button[aria-selected="true"]:hover{background:none;color:#fff}
+body.nx.jv #navsel{border-radius:10px;background:rgba(255,255,255,.1)}
+body.nx.jv .navsec{padding:14px 12px 6px}
+/* a page comes up plainly: a short rise out of nothing */
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#page.arrive{animation:pageIn .3s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){ #page.arrive{animation:none} #navsel{transition:none} .navlist button{transition:none} }
 body.nx.jv .okmark{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ng) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.4 8.3l2.4 2.4 4.9-5.2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat;box-shadow:0 0 0 6px rgba(25,245,154,.14),0 0 40px rgba(25,245,154,.35);animation:pop .5s var(--ns)}
 
 </style>
@@ -1365,6 +1407,7 @@ body.nx.jv .okmark{display:grid;place-items:center;width:44px;height:44px;border
     <div id="view">
       <canvas id="specimen" aria-label="Your record, drawn as points"></canvas>
       <canvas id="hudc" aria-hidden="true"></canvas>
+      <div id="glass" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div id="frame" aria-hidden="true"></div>
       <div id="labels"></div>
       <div id="titles"></div>
@@ -2854,40 +2897,47 @@ void main(){
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
-uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap;
+uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP; uniform float uPass, uBirth, uSeed;
 varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
 ` + SLIP + `float ease(float x){ return mix(1. - pow(1. - x, 3.2), x*x*x*(x*(x*6. - 15.) + 10.), uIO); }
 ` + LT_PLACE + `void main(){
   float seed = aMeta.y, kind = aMeta.w;
-  float t = ease(clamp(uFx.x*(1. + uSpan + ${JIT.toFixed(2)}) - aWave*uSpan - seed*${JIT.toFixed(2)}, 0., 1.));
-  vec3 d = aTo - aFrom; float fly = sin(t*3.14159);
+  float mine = step(.5, kind)*step(kind, 1.5)*step(abs(aMeta.z - uFoc), .5)*step(1e-6, uBirth);       // the entry a passage goes in by: it stays, in the middle, until what comes out of it has taken its place
+  float lv = step(aLit, -.1)*step(-.5, aLit);                                    // left behind by a passage (see the dive): it stays where it was, and goes dark
+  float t = ease(clamp(uFx.x*(1. + uSpan + ${JIT.toFixed(2)}) - aWave*uSpan - seed*${JIT.toFixed(2)}, 0., 1.))*(1. - lv)*(1. - mine*step(.001, uSeed));
   vec3 rnd = vec3(hash(seed*13.1), hash(seed*31.7), hash(seed*71.3)) - .5;
-  float dl = length(d), far = smoothstep(.05, .8, dl); vec3 p = aFrom + d*t;
+  /* in a passage, what belongs to the inner shape does not travel there from where it lay: it goes dark where it was, and when its turn comes it sets out from the middle, from inside the entry that was gone into, so the shape grows out of that entry and nothing ever closes in */
+  float inn = step(1e-6, uBirth)*(1. - lv), born = inn*step(.0005, t); vec3 src = mix(aFrom, uC + normalize(rnd + 1e-4)*uBirth*sqrt(fract(seed*53.71)), born);
+  vec3 d = aTo - src; float fly = sin(t*3.14159);
+  float dl = length(d), far = smoothstep(.05, .8, dl); vec3 p = src + d*t;
   float ang = fly*uSwirl*(.5 + .9*fract(seed*97.31))*far, ca = cos(ang), sa = sin(ang); vec2 rel = p.xz - uC.xz; p.xz = uC.xz + vec2(rel.x*ca - rel.y*sa, rel.x*sa + rel.y*ca);
   p.y += fly*uSwirl*.3*min(dl, 4.)*(fract(seed*61.7) - .3)*far; p += rnd*(fly*dl*uBurst);
   vec3 dc = mix(aColFrom, aColTo, t); dc = mix(dc, dc*dc, .75);                 // the colours are kept as they look; light is added up as it is
   bool hide = aLit < -.5 || kind > 1.5 || aDate < uRange.x || aDate > uRange.y;
-  float k = clamp(aLit, 0., 1.), grow = smoothstep(uRange.y - .03, uRange.y, aDate)*uGrow;
+  float k = max(clamp(aLit, 0., 1.), lv), grow = smoothstep(uRange.y - .03, uRange.y, aDate)*uGrow;
   dc = mix(mix(dc, vec3(dot(dc, vec3(.333))), .6), dc, k);
-  float body = mix(uFig.x, uFig.y, t);
+  float body = mix(uFig.x, uFig.y, t)*(1. - born);                              // what has set out from the middle is no longer part of the figure
   vec3 Vd = normalize(uEye - p); float dist = length(uEye - p);
-  float c = floor(aNrm.w + .001), ex = fract(aNrm.w), nv = abs(dot(aNrm.xyz, Vd)), rim = pow(1. - nv, 2.4), scan = exp(-pow((p.y - uScanY)/.2, 2.));
+  vec3 pf = uNestA + (p - uNest.xyz)/uNest.w;                                   // where it is on the figure itself, while the figure is carried in another shape's space
+  float c = floor(aNrm.w + .001), ex = fract(aNrm.w), nv = abs(dot(aNrm.xyz, Vd)), rim = pow(1. - nv, 2.4), scan = exp(-pow((pf.y - uScanY)/.2, 2.));
   vec4 clip = slip(uVP*vec4(p, 1.), uFx);
-  float zk = uRefD/max(clip.w, .02), zd = max(zk/2.2, 1.), anch = step(.5, kind)*step(kind, 1.5), bst = min(pow(zd, .5), 6.);   // closer than about twice, a point burns brighter, since fewer of them share a pixel
+  float refp = mix(uRefP.x*pow(uRefP.y/uRefP.x, smoothstep(0., .4, t)), uRefP.y, born);                                 // what counts as close: the measure of the shape it set out from, turning into that of the shape it is going to
+  float zk = refp/max(clip.w, .02), zd = max(zk/2.2, 1.), anch = step(.5, kind)*step(kind, 1.5), bst = min(pow(zd, .5), 6.);   // closer than about twice, a point burns brighter, since fewer of them share a pixel
   vec3 cb; float sb;
   if (c < 2.5) {                                                                // on a nerve: a cool thread, and signals running up it to the brain
-    float path = max(0., -.5 - p.y) + .5*abs(p.x), ph = fract(path*.19 + uT*.3 + ex), pulse = exp(-ph*11.) + exp(-(1. - ph)*60.);
+    float path = max(0., -.5 - pf.y) + .5*abs(pf.x), ph = fract(path*.19 + uT*.3 + ex), pulse = exp(-ph*11.) + exp(-(1. - ph)*60.);
     cb = mix(vec3(.45, .78, 1.), dc, .45)*.045*bst + mix(vec3(1., .78, .42), dc, .3)*pulse*.6*min(bst, 2.) + vec3(.5, .85, 1.)*scan*.04; sb = .019 + .022*pulse/(1. + (zd - 1.)*.4);
   } else {                                                                      // on the brain: its own colour, strongest where the surface turns away, and only on the side that faces you
-    float tw = .7 + .3*sin(uT*(.8 + seed*2.2) + seed*40.), front = smoothstep(-.25, .35, dot(normalize(p - vec3(0., .02, -.08)), Vd));
+    float tw = .7 + .3*sin(uT*(.8 + seed*2.2) + seed*40.), front = smoothstep(-.25, .35, dot(normalize(pf - vec3(0., .02, -.08)), Vd));
     cb = dc*(.02 + rim*.2)*tw*mix(.07, 1., front)*bst; sb = .025;
     if (seed > .988) { cb = mix(dc, vec3(1.), .35)*.7*tw*min(bst, 2.); sb = .038; }
   }
   cb *= uFigGain; sb *= .72 + .56*seed;
-  float sf = max(aMeta.x, .3)*uPx*pow(clamp(uRef/max(dist, .001), .3, 2.2), .45)*1.4*pow(zd, mix(.3, .8, anch))*mix(1., uMark, anch);        // where only a handful of entries are left, each is drawn as a world from the start
+  float sf = max(aMeta.x, .3)*uPx*pow(clamp(refp/max(dist, .001), .3, 2.2), .45)*1.4*pow(zd, mix(.3, .8, anch))*mix(1., uMark, anch);        // where only a handful of entries are left, each is drawn as a world from the start
   /* closer than about twice, a point no longer grows as fast as the view closes in: it stays a point, and burns brighter, since fewer of them share a pixel. An entry's first point grows faster, until it is a mark that can be read */
-  float sfig = sb*uPxW/uRefD*min(zk, 2.2)*pow(zd, mix(.3, .8, anch));
+  float sfig = sb*uNest.w*uPxW/refp*min(zk, 2.2)*pow(zd, mix(.3, .8, anch));
   float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k);
+  float air = fly*uPass; s = min(s*(1. - .3*air), mix(1e3, 4.5*uDp, smoothstep(.1, .45, air))); float pk = mix(mix(1., mix(uLeave, smoothstep(0., .22, t), born), inn)*mix(1., uLeave, lv), uSeed, mine*(1. - born)); col *= 1. - .35*air;                                              // on its way through a passage a point is fine dust, so the way stays clear
   float hot = uHot*step(.5, k); col *= 1. + hot*5.*body + hot*.5; s *= 1. + hot*.6*body;                      // while only some are lit, those stand out of the body like lamps
   if (aLit > 1.5) { col = mix(col, vec3(1.), .5)*2.4 + .04; s = max(s, 1.4)*1.8; }
   col = mix(col, vec3(1.), grow*.7)*(1. + grow*2.); s *= 1. + grow*1.5;
@@ -2895,26 +2945,28 @@ varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
   col *= 1. + uFx.z*.5;
   float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit);
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
+  col *= pk;                                                                    // in a passage: going dark where it was, or coming up as it sets out
   if (hide) clip = vec4(2., 2., 2., 1.);
-  place(clip, min(s, mix(78., uCap, gl)), col, uOcc*(1. - body), mix(96., uCap, gl));          // a point stays a point; a world may grow as large as the screen's points go
+  place(clip, min(s, mix(78., uCap, gl)), col, uOcc*(1. - body)*pk, mix(96., uCap, gl));          // a point stays a point; a world may grow as large as the screen's points go
   vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd));
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
-uniform mat4 uVP; uniform vec3 uEye; uniform vec4 uFx; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD;
+uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD;
 varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
 ` + SLIP + LT_PLACE + `void main(){
   float c = floor(aNrm.w + .001), ex = fract(aNrm.w), seed = aSeed; vec3 p = aPos, col; float size;
   if (c > 4.5) p += vec3(sin(uT*.11 + seed*30.), sin(uT*.07 + seed*50.)*1.4, cos(uT*.09 + seed*70.))*.7;
-  vec3 Vd = normalize(uEye - p); float nv = abs(dot(aNrm.xyz, Vd)), rim = pow(1. - nv, 2.4), edge = pow(1. - nv, 4.5), scan = exp(-pow((p.y - uScanY)/.2, 2.));
+  vec3 pw = uNest.xyz + uNest.w*(p - uNestA);                                  // carried into another shape's space during a passage; the same place otherwise
+  vec3 Vd = normalize(uEye - pw); float nv = abs(dot(aNrm.xyz, Vd)), rim = pow(1. - nv, 2.4), edge = pow(1. - nv, 4.5), scan = exp(-pow((p.y - uScanY)/.2, 2.));
   if (c < .5) { col = vec3(.2, .52, 1.)*(edge*.42 + rim*.05 + .004) + vec3(.45, .85, 1.)*scan*(.05 + rim*.4); size = .024; }
   else if (c < 1.5) { col = vec3(1., .16, .3)*(rim*.11 + .012) + vec3(1., .45, .4)*scan*.05; size = .028; }
   else if (c < 2.5) { float path = max(0., -.5 - p.y) + .5*abs(p.x), ph = fract(path*.19 + uT*.3 + ex), pulse = exp(-ph*11.) + exp(-(1. - ph)*60.); col = vec3(.45, .78, 1.)*.02 + vec3(1., .78, .42)*pulse*.14; size = .019 + .014*pulse; }
   else if (c < 3.5) { float front = smoothstep(-.25, .35, dot(normalize(p - vec3(0., .02, -.08)), Vd)); col = vec3(.62, .72, 1.)*(.006 + rim*.04)*mix(.1, 1., front); size = .024; }
   else if (c < 4.5) { float kk = ex*8., a = atan(p.z, p.x), run = .5 + .5*sin(a*3. - uT*(.5 - kk*.05) + kk*1.7); col = vec3(.2, .55, 1.)*(.035 + .16*pow(run, 6.))/(1. + kk*.3); size = .03; }
   else { col = vec3(.45, .7, 1.)*.07*(.3 + seed); size = .03 + .03*seed; }
-  vec4 clip = slip(uVP*vec4(p, 1.), uFx);
+  vec4 clip = slip(uVP*vec4(pw, 1.), uFx);
   float zk = uRefD/max(clip.w, .02), zd = max(zk/2.2, 1.);
-  place(clip, size*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), col*uA*min(pow(zd, .45), 5.), 0., 96.);
+  place(clip, size*uNest.w*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), col*uA*min(pow(zd, .45), 5.), 0., 96.);
 }`;
   const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying float vT; uniform float uDq;
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
@@ -2980,14 +3032,14 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes;
   const FS_LCOMP = HP + `uniform sampler2D uScene, uBloom; uniform vec2 uRes, uSmear; uniform float uBloomK, uExpo, uT, uVig, uSmZoom, uSmK;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.); }
 void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
-  vec3 c = texture2D(uScene, uv).rgb + texture2D(uBloom, uv).rgb*uBloomK;
+  vec3 b0 = texture2D(uBloom, uv).rgb, c = texture2D(uScene, uv).rgb + b0*uBloomK;
   float n = fract(sin(dot(gl_FragCoord.xy + mod(uT, 10.)*61.7, vec2(12.9898, 78.233)))*43758.5453);
   /* what moves leaves its light behind it for a moment: the soft copy of the picture, drawn out along the way things are going, its red reaching furthest and its blue least, and grained. The sharp picture itself is never touched */
   vec2 sm = uSmear + (uv - .5)*uSmZoom;
-  if (uSmK > .003 && dot(sm, sm) > 2e-6) {
+  if (uSmK > .003 && dot(sm, sm) > 1e-9) {
     vec3 tr = vec3(0.); float tw = 0.;
     for (int k = 1; k <= 7; k++) { float f = (float(k) - .5 + (n - .5)*.9)/7., wk = 1. - f*.8; tr += vec3(texture2D(uBloom, uv + sm*f).r, texture2D(uBloom, uv + sm*f*.72).g, texture2D(uBloom, uv + sm*f*.46).b)*wk; tw += wk; }
-    c += tr/tw*uSmK*(.75 + .5*n);
+    c += (tr/tw - b0)*uSmK*(.75 + .5*n)*smoothstep(0., .004, length(sm));      // the soft copy is moved, not added to: nothing gets brighter for moving, and there is no edge where the moving stops
   }
   float v = uVig*smoothstep(.25, 1.05, length(q)); c *= 1. - v;
   c = max(c, 0.)*uExpo; float mx = max(c.r, max(c.g, c.b));                                   // the brightest places keep their colour and do not all burn to the same white
@@ -3076,10 +3128,10 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     fig0 = snap ? sh.fig : now; fig1 = sh.fig;
   }
   function setBody(which, data) { const b = body[which]; if (!LIGHT || !b) return; b.n = data.length / 8; put(b.buf, data); }
-  let ptMax = 0;
+  let ptMax = 0; const NEST0 = new Float32Array([0, 0, 0, 1]), NESTA0 = new Float32Array(3);
   function lightCommon(u, gainT) {
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform1f(u.uPxW, U.pxw || 800); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uFocus, U.focus || 9); gl.uniform1f(u.uAper, U.aper || 0);
-    gl.uniform1f(u.uScanY, U.scanY == null ? -1e3 : U.scanY); gl.uniform1f(u.uK, gainT); gl.uniform1f(u.uRefD, U.ref || 9);
+    gl.uniform1f(u.uScanY, U.scanY == null ? -1e3 : U.scanY); gl.uniform1f(u.uK, gainT); gl.uniform1f(u.uRefD, U.ref || 9); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
   }
   function drawBackdrop(gainT) {
     const k = (U.backdrop || 0) * gainT; if (!LBG || k < 0.004 || !U.bgTint) return; const u = LBG.u;
@@ -3091,7 +3143,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   function drawBody(b, a, fx, gainT) {
     if (!b.n || a < 0.004) return; const u = BD.u, lod = U.lod > 1 ? 2 : 1, st = 32 * lod; gl.useProgram(BD.p); unbind(3); gl.bindBuffer(gl.ARRAY_BUFFER, b.buf);      // when frames run slow every other point of the body is drawn, twice as bright
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, st, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, st, 28);
-    lightCommon(u, gainT); gl.uniform4fv(u.uFx, fx); gl.uniform1f(u.uA, a * lod * (1 - 0.55 * (U.hotK || 0)));
+    lightCommon(u, gainT); if (U.refP) gl.uniform1f(u.uRefD, U.refP[0]); gl.uniform4fv(u.uFx, fx); gl.uniform1f(u.uA, a * lod * (1 - 0.55 * (U.hotK || 0)));      // in a passage the body keeps the measure of the figure it belongs to
     gl.drawArrays(gl.POINTS, 0, Math.floor(b.n / lod));
   }
   function drawLight(fx, gainT) {
@@ -3099,7 +3151,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     lightCommon(u, gainT); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
-    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 172 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
+    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 172 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
   /* the lights, spread and brought to the screen */
@@ -3140,6 +3192,14 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     dur = Math.max(0.001, d || 1); mix = 0; fxOn = !!fx; seedFx = Math.random() * 40; span = U.span == null ? SPAN : U.span; io = U.easeIO || 0; sw = U.swirl || 0;
   }
   const setLit = lit => put(B.lit, lit, true);
+  /* for a passage. nestFrom: where the change sets out from is given outright (or is where things now stand), carried
+     into the space of where it ends: made s times as large about the point a, which lands on c. tune: how the points
+     travel. setFig: how much of where it sets out from is the figure. snap: the change is over. run: let it finish by the clock */
+  function nestFrom(src, col, c, s, a) { const P = src || from; for (let i = 0, m = from.length; i < m; i += 3) { from[i] = c[0] + s * (P[i] - a[0]); from[i + 1] = c[1] + s * (P[i + 1] - a[1]); from[i + 2] = c[2] + s * (P[i + 2] - a[2]); } put(B.from, from, true); if (col) { cf.set(col); put(B.cf, cf, true); } }
+  function tune(sp, e, s2) { span = sp; io = e; sw = s2; }
+  function setFig(sh) { if (!LIGHT || !sh) return; if (sh.nrm) put(B.nrm, sh.nrm, true); fig0 = sh.fig; }
+  function snap() { from.set(to); put(B.from, from, true); cf.set(ct); put(B.cf, cf, true); mix = 1; if (LIGHT) fig0 = fig1; }
+  function run(d) { dur = Math.max(0.001, d); }
   /* where a point is at this instant, part-way through a change included */
   function posNow(i, out) { return whereAt(i, mix < 1 ? tOf(i) : 1, out); }
   function setLines(name, pos, col) { const L = lines[name]; L.n = pos ? pos.length / 3 : 0; if (L.n) { put(L.pos, pos, true); put(L.col, col, true); } }
@@ -3177,7 +3237,8 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   let phase = 'still', settle = 1;
   function render(t, dt, view, proj) {
     if (!n) return;
-    if (U.hold != null) { mix = U.hold; fxOn = true; settle = 0; }      // a debugging aid: stand still part-way through a change
+    if (U.scrub != null) { mix = U.scrub; fxOn = false; settle = 0; }           // led by the wheel, forwards or back (the passage)
+    else if (U.hold != null) { mix = U.hold; fxOn = true; settle = 0; }      // a debugging aid: stand still part-way through a change
     else if (mix < 1) { mix = Math.min(1, mix + dt / dur); settle = 0; } else settle = Math.min(1, settle + dt * 2.2);
     m4mul(VP, proj, view);
     /* the beats of a change */
@@ -3229,7 +3290,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawRibbons(1, (U.threads || 0) * settle * (light ? 0.5 : 1), fxv);
     lineBlend(); drawLines(lines.guide, U.guides * settle, fxv);      // guides go on last, sharp, outside the glare
   }
-  return { gl, U, resize, setModel, setTargets, setLit, setLines, setRibbons, render, posNow, get light() { return LIGHT; }, setBody, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
+  return { gl, U, resize, setModel, setTargets, nestFrom, tune, setFig, snap, run, setLit, setLines, setRibbons, render, posNow, get light() { return LIGHT; }, setBody, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
 }
 
 /* ---------- The agents: read, date, name, tag, file, thread ----------
@@ -3605,12 +3666,14 @@ function transFor(fx) {
   U.tear = st.trans === 'readout' ? 1 : 0; U.swirl = flow ? 1.25 : 0; U.span = flow ? 0.5 : 0.22; U.easeIO = flow ? 1 : 0; U.trailK = flow ? 0.86 : 0.76;
   return { dur: flow ? 2.1 : 0.95, kick: flow ? 1 : 0.5 };
 }
-try { const dr = localStorage.getItem('wit.draw'); if (dr === 'light' || dr === 'points') st.draw = dr; const bk = parseFloat(localStorage.getItem('wit.backdrop')); if (bk >= 0 && bk <= 2) st.backdrop = bk; const tl = parseFloat(localStorage.getItem('wit.trails')); if (tl >= 0 && tl <= 2) st.trails = tl; const bl = parseFloat(localStorage.getItem('wit.blur')); if (bl >= 0 && bl <= 2) st.blur = bl; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; } catch (e) { /* defaults */ }
+try { const dr = localStorage.getItem('wit.draw'); if (dr === 'light' || dr === 'points') st.draw = dr; const bk = parseFloat(localStorage.getItem('wit.backdrop')); if (bk >= 0 && bk <= 2) st.backdrop = bk; const tl = parseFloat(localStorage.getItem('wit.trails')); if (tl >= 0 && tl <= 2) st.trails = tl; const bl = parseFloat(localStorage.getItem('wit.blur')); if (bl >= 0 && bl <= 2) st.blur = bl; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; if (localStorage.getItem('wit.glass') === '0') st.glass = false; } catch (e) { /* defaults */ }
+document.body.classList.toggle('glass', st.glass !== false);
 const TRANS = [['flow', 'Flow'], ['readout', 'Read-out'], ['plain', 'Plain']], setTrans = v => { st.trans = v; try { localStorage.setItem('wit.trans', v); } catch (e) { /* kept for this visit only */ } };
 /* Light or points. Light is every point as a small light, with the figure as a body of glass around them; it needs a
    dark sheet to shine on and a graphics card that can add lights up, and where either is missing the points are drawn */
 function lightOn() { return st.draw === 'light' && !!R.light && !theme().ink; }
 function setDraw(v) { st.draw = v === 'points' ? 'points' : 'light'; try { localStorage.setItem('wit.draw', st.draw); } catch (e) { /* kept for this visit only */ } if (S.rec) { layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); } propSig = ''; syncChrome(); }
+const setGlass = v => { st.glass = !!v; document.body.classList.toggle('glass', st.glass); try { localStorage.setItem('wit.glass', st.glass ? '1' : '0'); } catch (e) { /* kept for this visit only */ } };
 const setBackdrop = v => { st.backdrop = v; try { localStorage.setItem('wit.backdrop', String(v)); } catch (e) { /* kept for this visit only */ } };
 /* the three tints of the backdrop, from the theme's own colour: its hue, one a step toward the warm side and one a step toward the cool; a sheet with no hue of its own gets the blue of midnight */
 function backdropTints(bg) {
@@ -3638,7 +3701,8 @@ function canvasDrops(dk) {
   }
   U.srcN = n;
   /* the ways out of the entry in hand */
-  const f = on ? Dive.e : -1; if (f !== trFor) { trFor = f; trA = 0; } trA += ((f >= 0 ? 1 : 0) - trA) * 0.05; let m = 0;
+  const f = on ? Dive.e : -1; if (f !== trFor) { trFor = f; if (f >= 0) trA = 0; } trA += ((f >= 0 ? 1 : 0) - trA) * 0.05; let m = 0;
+  if (f < 0 && trA > 0.02 && U.trN) { for (let i = 0; i < U.trN; i++) U.tr[i * 3 + 2] *= 0.9; return; }      // let go: they fade where they were
   if (f >= 0) {
     const sf = project(anchorPos(f)), fc = ctxc.ecol(f);
     if (sf && fc) {
@@ -3650,17 +3714,19 @@ function canvasDrops(dk) {
   U.trN = m;
 }
 /* how things are moving on the sheet, for the light they leave behind: the shape sliding across it, the view closing in or drawing back, the figure turning; and, at rest, a breath of it behind the standing figure's back */
-const smPrev = { x: 0, y: 0, d: 0, yaw: 0, ok: false };
-function smearNow(mid, dk, dt) {
-  let tx = 0, ty = 0, tz = 0;
-  if (mid && smPrev.ok && !REDUCED) {
-    const e = 0.05; tx = clamp((mid[0] - smPrev.x) / vw / dt * e, -0.06, 0.06); ty = clamp(-(mid[1] - smPrev.y) / vh / dt * e, -0.06, 0.06);
+const smPrev = { w: [0, 0, 0], d: 0, yaw: 0, ok: false };
+function smearNow(dk, dt) {
+  let tx = 0, ty = 0, tz = 0; const was = smPrev.ok ? project(smPrev.w) : null;            // where the middle of the last frame is on the sheet now
+  if (was && !REDUCED) {
+    const e = 0.05, cx = vw * (0.5 + shift[0] * 0.5), cy = vh * (0.5 - shift[1] * 0.5); tx = clamp((was[0] - cx) / vw / dt * e, -0.06, 0.06); ty = clamp(-(was[1] - cy) / vh / dt * e, -0.06, 0.06);
     tz = clamp(Math.log(smPrev.d / Math.max(cam.d, 1e-6)) / dt * 0.07, -0.14, 0.14); tx += clamp((cam.yaw - smPrev.yaw) / dt * 0.02, -0.05, 0.05) * (1 - dk);
   }
   if (lay.scaf && cur.figure === 'human') tx += -Math.sin(cam.yaw) * 0.03 * (1 - dk);
-  if (mid) { smPrev.x = mid[0]; smPrev.y = mid[1]; smPrev.ok = true; } smPrev.d = cam.d; smPrev.yaw = cam.yaw;
+  smPrev.w[0] = cam.t[0]; smPrev.w[1] = cam.t[1]; smPrev.w[2] = cam.t[2]; smPrev.ok = true; smPrev.d = cam.d; smPrev.yaw = cam.yaw;
   const kq = 1 - Math.exp(-dt * 6); U.smear[0] += (tx - U.smear[0]) * kq; U.smear[1] += (ty - U.smear[1]) * kq; U.smZoom += (tz - U.smZoom) * kq; U.smK = st.trails * 0.9;
 }
+/* the picture is about to be carried into another space (a passage): what is remembered of where things were goes with it */
+function carry(fn) { smPrev.ok = false; for (const d of drops.values()) fn(d.p); }
 const setTrails = v => { st.trails = v; try { localStorage.setItem('wit.trails', String(v)); } catch (e) { /* kept for this visit only */ } };
 const setBlur = v => { st.blur = v; try { localStorage.setItem('wit.blur', String(v)); } catch (e) { /* kept for this visit only */ } };
 /* what the light look needs to know about a layout: how much of it is the figure, and what each point there sits on */
@@ -3982,22 +4048,23 @@ function frame(ms) {
     if (Cine.flying) { /* the flight steers */ }
     else if (turnMode() === 'spin') { if (turn) goal.yaw += dt * 0.11 * st.speed; }
     else { if (turn) swayPhase += dt * 0.22 * st.speed; goal.yaw = yawBase + swayOff + Math.sin(swayPhase) * (lay.flat ? 0.085 : 0.5); }
+    Dive.drive(dt);                                         // a passage under way leads the camera itself
     const k = 1 - Math.exp(-dt * 4.6), ku = 1 - Math.exp(-dt * 3.2);
     Cine.step(dt);
     shift[0] += (shiftGoal[0] - shift[0]) * k; shift[1] += (shiftGoal[1] - shift[1]) * k;
     const pitch = clamp(cam.pitch, -1.45, 1.45), cp = Math.cos(pitch);
     U.eye[0] = cam.t[0] + Math.sin(cam.yaw) * cp * cam.d; U.eye[1] = cam.t[1] + Math.sin(pitch) * cam.d; U.eye[2] = cam.t[2] + Math.cos(cam.yaw) * cp * cam.d;
-    m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
+    m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), U.far || 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
     const lt = lightOn(); U.light = lt ? 1 : 0; U.time = REDUCED ? 0 : t; U.centre = lay.bounds.c;
     if (lt) {
       const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0), dR = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5);
       const a0 = lay.flat ? 0.006 : 0.0043 * 2 * Math.tan(FOV / 2) * (fitDist + dR) / dR;
       const Zm = fitDist / Math.max(cam.d, 1e-6), deepK = smooth(3, 30, Zm);                // how far in: past about three times nothing is out of focus any more
-      U.pxw = vh * U.dpr / (2 * Math.tan(FOV / 2)); U.focus = cam.d; U.aper += (st.blur * a0 * clamp(cam.d / fitDist, 0.45, 1) * clamp(1.65 - Zm * 0.45, 0, 1) - U.aper) * ku;
+      U.pxw = vh * U.dpr / (2 * Math.tan(FOV / 2)); U.focus = cam.d; { const apk = Dive.ap(); U.aper += (st.blur * a0 * clamp(cam.d / fitDist, 0.45, 1) * clamp(1.65 - Zm * 0.45, 0, 1) * apk - U.aper) * (apk < 1 ? 1 : ku); }      // nothing is out of focus on the way through a passage
       { if (lay._nv == null) { let c = 0; for (let i = 0; i < S.n; i++) if (lay.vis[i]) c++; lay._nv = c; } U.mark += (((cur.scope || []).length && !lay.scaf ? clamp(380 / Math.max(1, lay._nv), 1, 22) : 1) - U.mark) * ku; }
       if (U.bgFor !== st.theme) { U.bgFor = st.theme; U.bgTint = backdropTints(theme().bg); }
-      { const mid = project(lay.bounds.c), zz = fitDist / Math.max(cam.d, 1e-6), dk = smooth(2.5, 28, zz); U.deep = dk; U.backdrop += (st.backdrop - U.backdrop) * ku; canvasDrops(dk); smearNow(mid, dk, dt); if (mid) { U.bgAt[0] += (mid[0] / vw - U.bgAt[0]) * ku; U.bgAt[1] += (1 - mid[1] / vh - U.bgAt[1]) * ku; } }
+      { const dv = Dive.bg(), m0 = project(dv.w || lay.bounds.c), mx = m0 ? m0[0] / vw : 0, my = m0 ? 1 - m0[1] / vh : 0, zz = fitDist / Math.max(cam.d, 1e-6), dk = smooth(2.5, 28, zz), kb = dv.cut ? 1 : ku; U.deep = dk; U.backdrop += (st.backdrop * dv.k - U.backdrop) * (dv.k < 1 ? 1 : ku); canvasDrops(dk); smearNow(dk, dt); if (m0) { U.bgAt[0] += (mx - U.bgAt[0]) * kb; U.bgAt[1] += (my - U.bgAt[1]) * kb; } }
       U.bodyH += ((human ? on : 0) - U.bodyH) * ku; U.bodyS += ((human ? 0 : on) - U.bodyS) * ku; if (on > 0) bodyFor(human);
       const lo = human ? Anatomy.feet : Anatomy.tail, sc = (t / 8.5) % 1; U.scanY = REDUCED || !lay.scaf ? -1e3 : lo - 1 + (Anatomy.crown - lo + 2.5) * Math.min(1, sc * 1.35);
       U.linkK = st.sel >= 0 ? 0.5 : 0.1 * (1 - deepK); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 1 : 0.42) * (1 - 0.72 * deepK) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
@@ -4009,7 +4076,7 @@ function frame(ms) {
     U.scaffold += (st.scaffold * (lay.scaf || 0) * 0.42 - U.scaffold) * ku;
     /* lines crowd together when the shape is small on screen, so they are drawn fainter from far off and stronger close up */
     U.links += ((st.sel >= 0 ? 1 : st.links * (cur.form === 'brain' ? 0.5 : lay.flat ? 0.4 : 0.3)) * clamp(Math.pow(fitDist / cam.d, 1.3), 0.5, 5) - U.links) * ku; U.guides = 1;
-    U.trail = R.mix < 1 && !REDUCED ? (U.trailK || 0.76) : 0; U.glare += (st.glare - U.glare) * ku; U.chars = st.trans === 'readout' ? 1 : 0; U.hov = st.hov; U.dim = theme().ink ? 0.16 : 0.11;
+    U.trail = R.mix < 1 && !REDUCED && U.scrub == null ? (U.trailK || 0.76) : 0; U.glare += (st.glare - U.glare) * ku; U.chars = st.trans === 'readout' ? 1 : 0; U.hov = st.hov; U.dim = theme().ink ? 0.16 : 0.11;
     if (st.playing) { playT += dt / playDur; U.range[0] = -1; U.range[1] = playT; if (playT >= 1.03) stopPlay(true); else if ((ms | 0) % 3 === 0) { drawTimeline(); playTick(); } }
     else U.grow += (0 - U.grow) * ku;
     R.render(t, dt, view, proj);
@@ -4860,7 +4927,7 @@ function setTheme(id, quiet) {
   if (!quiet && S.rec) { layCache.clear(); show({}, { force: true, fx: false, dur: 0.4 }); drawStars(); }
 }
 const GLASS_OPTS = [['clear', 'Clear', 'Your desktop shows through, softly blurred, with a very fine grain.'], ['frosted', 'Frosted', 'A denser blur, so less of the desktop comes through.'], ['solid', 'Solid', 'Nothing shows through. The theme fills the window.']];
-const LOOKS = [['black', 'Black', 'Pure black that grows out of the window’s edges: rings for amounts, popovers that point, and a liquid shimmer when something changes.'], ['flat', 'Flat', 'Black and flat in Apple’s colours, with Manrope type and a light that moves in the Ask box.'], ['classic', 'Classic', 'The original look. The theme fills the window.']];
+const LOOKS = [['black', 'Black', 'Black, with clear glass round the sheet: rings for amounts, popovers that point, and words alone in the sidebar.'], ['flat', 'Flat', 'Black and flat in Apple’s colours, with Manrope type and a light that moves in the Ask box.'], ['classic', 'Classic', 'The original look. The theme fills the window.']];
 /* a style saved before Black existed (when Flat was the default, and choosing it was the only way to say so) is set aside once, so everyone meets Black; a choice made after that sticks */
 function curLook() { const q = (location.search.match(/[?&]look=(black|flat|classic)/) || [])[1]; if (q) return q; try { if (localStorage.getItem('wit.lookv') !== '2') { localStorage.removeItem('wit.look'); localStorage.setItem('wit.lookv', '2'); } return localStorage.getItem('wit.look') || 'black'; } catch (e) { return 'black'; } }
 function applyLook(id) {
@@ -4873,17 +4940,30 @@ function applyLook(id) {
 function lookStyle() {
   let row = $('#styleRow'); if (!row) { row = h('div', { id: 'styleRow' }, h('div', { class: 'cap', text: 'Style' }), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Style' }), h('p', { class: 'gnote' })); $('#lookDlg .sub').after(row); }
   const cur = curLook(), seg = row.querySelector('.seg'); seg.textContent = '';
-  LOOKS.forEach(([id, name]) => seg.append(h('button', { type: 'button', 'aria-pressed': String(id === cur), text: name, onclick: () => { try { localStorage.setItem('wit.look', id); } catch (e) { /* kept for this visit only */ } applyLook(id); lookStyle(); if (st.page !== 'brain') setPage(st.page); } })));
+  LOOKS.forEach(([id, name]) => seg.append(h('button', { type: 'button', 'aria-pressed': String(id === cur), text: name, onclick: () => { try { localStorage.setItem('wit.look', id); } catch (e) { /* kept for this visit only */ } applyLook(id); lookStyle(); lookIcons(); if (st.page !== 'brain') setPage(st.page); } })));
   row.querySelector('.gnote').textContent = (LOOKS.find(o => o[0] === cur) || LOOKS[0])[2];
 }
-// the sidebar's icons: Colour (white symbols on coloured squares, as in System Settings) or Plain (outline symbols)
+/* the sidebar's one plate: it lies under whichever page is chosen, and slides to the next when another is */
+function navPlateInit() {
+  const nav = $('#nav'); if (!nav || $('#navsel')) return; const pl = h('i', { id: 'navsel', 'aria-hidden': 'true' }); nav.prepend(pl); let first = true;
+  const place = () => {
+    const b = nav.querySelector('.navlist button[aria-selected="true"]'); if (!b || !b.offsetHeight) { pl.style.opacity = '0'; return; }
+    if (first) pl.style.transition = 'none';
+    pl.style.opacity = '1'; pl.style.width = b.offsetWidth + 'px'; pl.style.height = b.offsetHeight + 'px'; pl.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
+    if (first) { void pl.offsetHeight; pl.style.transition = ''; first = false; }
+  };
+  new MutationObserver(place).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-selected', 'hidden'] });
+  addEventListener('resize', place); place(); setTimeout(place, 500); setTimeout(place, 1600);
+}
+// the sidebar's icons (no longer drawn; the setting is kept so nothing that reads it breaks)
 const ICON_LOOKS = [['colour', 'Colour'], ['plain', 'Plain']];
 function curIcons() { try { return localStorage.getItem('wit.icons') || 'colour'; } catch (e) { return 'colour'; } }
 function applyIcons(id) { document.body.classList.toggle('icons-plain', id === 'plain'); }
-function lookIcons() {
-  let row = $('#iconRow'); if (!row) { row = h('div', { id: 'iconRow' }, h('div', { class: 'cap', text: 'Sidebar icons' }), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Sidebar icons' })); $('#lookDlg .sub').after(row); }
-  const cur = curIcons(), seg = row.querySelector('.seg'); seg.textContent = '';
-  ICON_LOOKS.forEach(([id, name]) => seg.append(h('button', { type: 'button', 'aria-pressed': String(id === cur), text: name, onclick: () => { try { localStorage.setItem('wit.icons', id); } catch (e) { /* kept for this visit only */ } applyIcons(id); lookIcons(); } })));
+function lookIcons() {                                      // in the Black look: what lies round the sheet is glass, or solid black
+  let row = $('#iconRow'); if (!document.body.classList.contains('nx')) { if (row) row.remove(); return; }
+  if (!row) { row = h('div', { id: 'iconRow' }, h('div', { class: 'cap', text: 'Panels' }), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Panels' })); $('#lookDlg .sub').after(row); }
+  const seg = row.querySelector('.seg'); seg.textContent = '';
+  [[true, 'Glass'], [false, 'Solid']].forEach(([v, name]) => seg.append(h('button', { type: 'button', 'aria-pressed': String((st.glass !== false) === v), text: name, onclick: () => { setGlass(v); lookIcons(); } })));
 }
 // the sidebar can be put away (the button beside the traffic lights, or Control-Command-S, as in Apple's apps) and stays as left
 function sideSet(off, quiet) {
@@ -5801,16 +5881,16 @@ const viewMid = () => [insC.l + (vw - insC.l - insC.r) / 2, insC.t + (vh - insC.
 
 /* ----- the dive -----
    Far in, one entry is always in hand: the one nearest the middle of the sheet. A card beside it says what it is. The
-   wheel does not stop at the closest the view goes. Turned further it goes inside the entry in hand: the space it is
-   filed in is drawn alone, as a galaxy; from an entry in that, its folder, as a vortex; then its year, as spheres; each
-   level another shape, until so few entries are left that each is drawn as a world with its own words in a ring round
-   it. There the wheel follows links, from the world in hand to the next. Turned the other way, past the whole shape,
-   it climbs back out the way it came. */
+   wheel does not stop at the closest the view goes. Turned further it goes inside the entry in hand, and there is no
+   cut: the space it is filed in takes shape where the entry was, as a galaxy, and grows to fill the sheet as the wheel
+   turns (the passage, below); from an entry in that, its folder, as a vortex; then its year, as spheres; each level
+   another shape, until so few entries are left that each is drawn as a world with its own words in a ring round it.
+   There the wheel follows links, from the world in hand to the next. Turned the other way it all runs backwards. */
 const Dive = (function () {
   const host = $('#titles'), card = host ? h('button', { type: 'button', class: 'dive', tabindex: '-1' }, h('b'), h('strong'), h('small'), h('p'), h('u')) : null;
-  let e = -1, last = 0, push = 0, pull = 0, hold = 0, on = false, box = null, cardH = 170, side = 1, nextE = -1, into = null, links = new Set(), rank = null, back = 0, busy = 0; const trail = [], _a = [0, 0, 0], SHAPES = ['galaxy', 'vortex', 'spheres', 'clusters'];
+  let e = -1, last = 0, push = 0, hold = 0, on = false, box = null, cardH = 170, side = 1, pass = null, lastWheel = 0, nextE = -1, into = null, links = new Set(), rank = null, back0 = 0; const trail = [], _a = [0, 0, 0], SHAPES = ['galaxy', 'vortex', 'spheres', 'clusters'];
   if (card) { host.parentNode.insertBefore(card, host.nextSibling); card.addEventListener('click', ev => { ev.stopPropagation(); if (e >= 0) select(e); }); }
-  const deep = () => lightOn() && !!lay && !lay.mixOf && st.page === 'brain' && st.open && !R.stub && R.mix > 0.98 && (cam.d < fitDist / 24 || U.mark > 5);
+  const deep = () => lightOn() && !!lay && !lay.mixOf && st.page === 'brain' && st.open && !R.stub && R.mix > 0.98 && !pass && (cam.d < fitDist / 24 || U.mark > 5);
   const few = () => lightOn() && U.mark > 5, floor = () => fitDist * (few() ? 0.2 : ZMIN);          // how close the wheel goes before it starts to travel
   function nearest() {
     const m = viewMid(), vis = lay.vis; let best = -1, bd = 170 * 170, mine = 1e18;
@@ -5836,19 +5916,84 @@ const Dive = (function () {
     }
     return null;
   }
-  function enter() {
-    if (e < 0 || busy > perf()) return false; const en = e, tgt = inside(en); if (!tgt) return go();           // nothing smaller to go into: on along a link instead
-    const prev = { form: cur.form, mode: cur.mode, a: cur.a, ao: cur.ao, b: cur.b, bo: cur.bo, colorBy: cur.colorBy, d3: cur.d3, blend: cur.blend }, scope = (cur.scope || []).concat([{ f: tgt.f, k: tgt.k, prev }]);
-    const m = scopeMask(scope); let count = 0; for (let i = 0; i < S.n; i++) if (m[i]) count++;
-    const a = nextLevel(scope, m, count), form = a === 'entry' ? 'clusters' : SHAPES[(scope.length - 1) % SHAPES.length];
-    busy = perf() + 3.4; hold = perf() + 3.4; goal.d = floor() * 0.3;                                      // the world swells to meet you
-    setTimeout(() => {
-      st.filter.hi = []; if (st.sel >= 0) select(-1); e = -1; U.foc = -1; links = new Set();
-      show({ scope, form, mode: 'groups', a, ao: Store.FIELD[a].time ? 'date' : 'count', b: 'none', blend: 1, colorBy: a, d3: a === 'entry' || Store.FIELD[a].time ? false : cur.d3, scatter: false }, { fx: true }); refilter(); refit(true);
-      setTimeout(() => { if (lay && lay.vis[en] && cur.scope.length === scope.length) { const p = anchorPos(en); goal.t = [p[0], p[1], p[2]]; goal.d = fitDist * (a === 'entry' ? 0.85 : 0.34); st.hov = en; lastTouch = perf() + 4; setTimeout(() => { if (st.hov === en) st.hov = -1; }, 5200); } }, REDUCED ? 300 : 2300);    // and you come out looking at where the entry sits in it
-    }, REDUCED ? 0 : 330);
+  /* ----- the passage -----
+     Going in is not a cut and not a change played by the clock: the wheel leads it. The shape inside is laid out where
+     it belongs, and what was on the sheet is carried over into its space, made as large as it must be to look exactly
+     as it did, so nothing moves at the moment of the change. From there on, as the wheel turns, the camera keeps
+     closing in; what is not part of the new shape flies outward and goes dark; what is part of it comes in from all
+     round and takes its place, small at first, where the entry was, and growing until it fills the sheet. Turned back,
+     all of it runs backwards, and the way out of a shape is the same passage begun from its other end. */
+  const K_IN = 9, RATE = 0.0012 / Math.log(K_IN) * 1.15, copy3 = p => [p[0], p[1], p[2]];
+  function fitFor(L) { const b = L.bounds, tf = Math.tan(FOV / 2), tp = insC.t + (L.finding && !L.scaf ? 58 : 12), fw = Math.max(0.2, (vw - insC.l - insC.r) / vw * 0.96), fh = Math.max(0.2, (vh - tp - insC.b - 14) / vh * 0.95); return Math.max(b.h / (tf * fh), b.w / (tf * (vw / vh) * fw)); }
+  /* what the outer shape showed and the inner one does not is left where it was, to go dark there */
+  function mark(vis1) { const lp = Store.litPoints(litE, lay.vis, null), M = S.model, v2 = lay.vis; for (let i = 0; i < S.n; i++) if (vis1[i] && !v2[i]) for (let j = 0, p = M.eStart[i]; j < M.eCount[i]; j++, p++) lp[p] = -0.25; R.setLit(lp); }
+  function arm(P) { pass = P; P.cur = cur; P.side = P.t < 0.3 ? 0 : 1; document.body.classList.add('passing'); U.far = 4e5; U.nest = new Float32Array([P.C[0], P.C[1], P.C[2], P.s]); U.nestA = new Float32Array(P.A); R.tune(0.34, 1, 0.5); e = -1; U.foc = P.en; links = new Set(); st.hov = -1; drive(0); }
+  function disarm() { pass = null; document.body.classList.remove('passing'); U.scrub = null; U.far = null; U.nest = null; U.nestA = null; U.leave = 1; U.refP = null; U.birth = 0; U.seed = 0; U.foc = -1; }
+  /* for the backdrop: where the pool of light lies (with the outer shape for the first part of the way, then with the inner one, and dark while it changes over) */
+  const BG1 = { w: null, k: 1, cut: false }, BGP = { w: null, k: 1, cut: false };
+  function bg() { const P = pass; if (!P) return BG1; const t = P.t, sd = t < 0.3 ? 0 : 1; BGP.cut = sd !== P.side; P.side = sd; BGP.w = sd ? null : P.M0; BGP.k = Math.max(1 - smooth(0.1, 0.26, t), smooth(0.36, 0.62, t)); return BGP; }
+  /* in: from the closest view of the entry in hand */
+  function begin(en, tgt) {
+    const L1 = lay, parent = Object.assign({}, cur), prev = { form: cur.form, mode: cur.mode, a: cur.a, ao: cur.ao, b: cur.b, bo: cur.bo, colorBy: cur.colorBy, d3: cur.d3, blend: cur.blend };
+    const scope = (cur.scope || []).concat([{ f: tgt.f, k: tgt.k, prev, e: en }]), m = scopeMask(scope); let count = 0; for (let i = 0; i < S.n; i++) if (m[i]) count++;
+    const a = nextLevel(scope, m, count), form = a === 'entry' ? 'clusters' : SHAPES[(scope.length - 1) % SHAPES.length], A = copy3(anchorPos(en)), T1 = copy3(cam.t), d0 = cam.d, fit1 = fitDist, sh0 = [shift[0], shift[1]];
+    st.filter.hi = []; if (st.sel >= 0) select(-1);
+    show({ scope, form, mode: 'groups', a, ao: Store.FIELD[a].time ? 'date' : 'count', b: 'none', blend: 1, colorBy: a, d3: a === 'entry' || Store.FIELD[a].time ? false : cur.d3, scatter: false }, { fx: false, dur: 1e6 });
+    if (!lay || lay === L1) return false;
+    refit(false); const fit2 = fitDist, C = copy3(lay.bounds.c), s = K_IN * fit2 / d0, b1 = L1.bounds.c;
+    R.nestFrom(null, null, C, s, A); mark(L1.vis); carry(p => { p[0] = C[0] + s * (p[0] - A[0]); p[1] = C[1] + s * (p[1] - A[1]); p[2] = C[2] + s * (p[2] - A[2]); });
+    arm({ t: 0.0005, tg: 0.004, parent, en, s, A, C, T0: [C[0] + s * (T1[0] - A[0]), C[1] + s * (T1[1] - A[1]), C[2] + s * (T1[2] - A[2])], T1: C, dA: s * d0, d1: fit2, d0, fit1s: fit1 * s, fit2, set: null, sh0, sh1: [shiftGoal[0], shiftGoal[1]], yaw0: cam.yaw, pit0: cam.pitch, M0: [C[0] + s * (b1[0] - A[0]), C[1] + s * (b1[1] - A[1]), C[2] + s * (b1[2] - A[2])] });
     return true;
   }
+  /* out: from the whole of a shape that was gone into, back to the entry it was entered by, in what it lies in */
+  function leave() {
+    const sc = cur.scope || []; if (!sc.length || R.mix < 0.98 || !lay || lay.mixOf) return false; const top = sc[sc.length - 1], L2 = lay;
+    const parent = Object.assign({}, cur, top.prev || {}, { scope: sc.slice(0, -1) }), L1 = layoutFor(parent); if (!L1 || !L1.pos || L1 === L2) return false;
+    let en = top.e, nv = 0; if (en == null || !L1.vis[en] || !L2.vis[en]) { en = -1; for (let i = 0; i < S.n; i++) if (L2.vis[i] && L1.vis[i]) { en = i; break; } } if (en < 0) return false;
+    for (let i = 0; i < S.n; i++) if (L1.vis[i]) nv++;
+    const fit2 = fitDist, C = copy3(L2.bounds.c), fit1 = fitFor(L1), few1 = parent.scope.length && !L1.scaf && 380 / Math.max(1, nv) > 5, d0 = fit1 * (few1 ? 0.2 : ZMIN), s = K_IN * fit2 / d0, o = S.model.eStart[en] * 3, A = [L1.pos[o], L1.pos[o + 1], L1.pos[o + 2]];
+    st.filter.hi = []; if (st.sel >= 0) select(-1);
+    const b1 = L1.bounds.c; R.nestFrom(L1.pos, Store.colours(parent, theme()), C, s, A); R.setFig(shadeFor(L1)); mark(L1.vis); carry(() => { });
+    arm({ t: 0.9995, tg: 0.996, parent, en, s, A, C, T0: C, T1: copy3(cam.t), dA: s * d0, d1: cam.d, d0, fit1s: fit1 * s, fit2, set: null, sh0: [shiftGoal[0], shiftGoal[1]], sh1: [shiftGoal[0], shiftGoal[1]], yaw0: cam.yaw, pit0: cam.pitch, M0: [C[0] + s * (b1[0] - A[0]), C[1] + s * (b1[1] - A[1]), C[2] + s * (b1[2] - A[2])] });
+    return true;
+  }
+  /* every frame of a passage: the wheel has said how far along it is, and everything else follows from that */
+  function drive(dt) {
+    const P = pass; if (!P) return;
+    if (cur !== P.cur || !st.open || st.page !== 'brain' || !lightOn()) { disarm(); R.run(0.5); refilter(true); refit(true); return; }        // something else changed the view under way
+    if (P.set != null && fitDist !== P.set) P.fit2 = fitDist;                                                                              // the window was resized under way
+    const now = perf();
+    if (P.auto) { P.tg = clamp(P.tg + dt * 0.4 * P.auto, 0, 1); lastWheel = now; }
+    else if (now - lastWheel > 1.3 && P.tg > 0 && P.tg < 1) P.tg = clamp(P.tg + (P.tg >= 0.5 ? 1 : -1) * dt * 0.3, 0, 1);              // left part-way, it finishes on its own, slowly, the way it was nearer to
+    P.t += (P.tg - P.t) * (1 - Math.exp(-dt * 9)); if (Math.abs(P.tg - P.t) < 0.002) P.t = P.tg;
+    if (P.t >= 1) return land(); if (P.t <= 0) return back();
+    const t = P.t, c = smooth(0, 0.5, t), lf = Math.log(P.fit1s);
+    cam.d = goal.d = P.dA * Math.pow(P.d1 / P.dA, t);
+    for (let k = 0; k < 3; k++) cam.t[k] = goal.t[k] = P.T0[k] + (P.T1[k] - P.T0[k]) * c;
+    fitDist = P.set = Math.exp(lf + (Math.log(P.fit2) - lf) * smooth(0, 0.6, t));                 // what counts as close changes over from the outer shape's measure to the inner one's
+    /* the view keeps the way it faced, and where it sat on the sheet, until what it was looking at has gone; then it comes round to how the inner shape is best seen */
+    const r = smooth(0.35, 0.9, t), r2 = smooth(0.15, 0.8, t), gp = restPitch(); let dyaw = goal.yaw - P.yaw0; dyaw -= Math.round(dyaw / TAU) * TAU;
+    cam.yaw = goal.yaw = P.yaw0 + dyaw * r; cam.pitch = goal.pitch = P.pit0 + (gp - P.pit0) * r;
+    for (let k = 0; k < 2; k++) shift[k] = shiftGoal[k] = P.sh0[k] + (P.sh1[k] - P.sh0[k]) * r2;
+    U.scrub = smooth(0.2, 0.9, t); U.leave = 1 - smooth(0.03, 0.45, t); U.refP = [P.fit1s, P.fit2]; U.birth = 30 * P.dA * (U.dpr || 1) / (U.pxw || 800); U.seed = 1 - smooth(0.42, 0.68, t); U.foc = P.en;
+  }
+  /* through: the inner shape fills the sheet, and is simply the shape now */
+  function land() {
+    const P = pass, en = P.en; disarm(); smPrev.ok = false; R.snap(); fitDist = P.fit2; cam.d = goal.d = P.d1; for (let k = 0; k < 3; k++) cam.t[k] = goal.t[k] = P.T1[k];
+    refilter(true); buildLinks(); hold = perf() + 0.6;
+    if (lay.vis[en] && !few()) { st.hov = en; setTimeout(() => { if (st.hov === en) st.hov = -1; }, 3200); }          // where the entry that was the way in sits in it
+  }
+  /* back out: the outer shape again, at its closest view of the entry, which is in hand */
+  function back() {
+    const P = pass, ct = copy3(cam.t); disarm();
+    show(P.parent, { fx: false }); R.snap(); refit(false); carry(p => { p[0] = P.A[0] + (p[0] - P.C[0]) / P.s; p[1] = P.A[1] + (p[1] - P.C[1]) / P.s; p[2] = P.A[2] + (p[2] - P.C[2]) / P.s; }); if (!lay.vis[P.en]) { refit(true); return; }
+    const A = anchorPos(P.en); for (let k = 0; k < 3; k++) cam.t[k] = goal.t[k] = A[k] + (ct[k] - P.C[k]) / P.s; cam.d = goal.d = P.d0;
+    goal.pitch = cam.pitch; if (turnMode() === 'sway') swayOff = cam.yaw - yawBase - Math.sin(swayPhase) * (lay.flat ? 0.085 : 0.5); else goal.yaw = cam.yaw;      // and it faces the way it was facing
+    e = P.en; U.foc = e; hold = perf() + 1.2; fill();
+  }
+  /* for a key, or a test: go in, or out, without the wheel */
+  function enter() { if (pass) { pass.auto = 1; return true; } if (e < 0) return false; const tgt = inside(e); if (!tgt) return go(); if (!begin(e, tgt)) return false; pass.auto = 1; return true; }
+  function out() { if (pass) { pass.auto = -1; return true; } if (!leave()) return false; pass.auto = -1; return true; }
   /* which side of its world the card goes: where few worlds are in view, the side with none in the way */
   function pickSide() {
     if (!few() || e < 0) return 1; const s0 = project(anchorPos(e)); if (!s0) return 1; const x0 = s0[0], y0 = s0[1], vis = lay.vis; let r = 0, l = 0;
@@ -5866,28 +6011,32 @@ const Dive = (function () {
   function go() {
     if (e < 0 || nextE < 0) return false; const from = anchorPos(e); _a[0] = from[0]; _a[1] = from[1]; _a[2] = from[2];
     trail.push(e); if (trail.length > 200) trail.splice(0, 100); const to = anchorPos(nextE), hop = Math.hypot(to[0] - _a[0], to[1] - _a[1], to[2] - _a[2]), d0 = goal.d;
-    goal.t = [to[0], to[1], to[2]]; goal.d = clamp(hop * 1.15, d0, Math.max(d0, fitDist * 0.16)); back = hop > d0 * 2 ? perf() + 0.75 : 0;      // a long way off: draw back to see the way, then come in again
+    goal.t = [to[0], to[1], to[2]]; goal.d = clamp(hop * 1.15, d0, Math.max(d0, fitDist * 0.16)); back0 = hop > d0 * 2 ? perf() + 0.75 : 0;      // a long way off: draw back to see the way, then come in again
     e = nextE; hold = perf() + 1.6; U.foc = e; fill(); return true;
   }
   function wheel(dy) {
-    if (busy > perf()) return true;
-    if (dy > 0) {                                            // drawing back past the whole shape climbs out of what was gone into
-      if (!lightOn() || !(cur.scope || []).length || goal.d < fitDist * 0.97) { pull = 0; return false; }
-      pull += dy; if (pull > 360) { pull = 0; busy = perf() + 1; climbTo(cur.scope.length - 1); } return true;
+    lastWheel = perf();
+    if (pass) { pass.auto = 0; pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true; }
+    if (dy > 0) {                                            // drawing back past the whole of a shape that was gone into: the way out
+      if (!lightOn() || R.stub || st.page !== 'brain' || !(cur.scope || []).length || goal.d < fitDist * 0.985 || !leave()) return false;
+      pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true;
     }
     if (!deep() || e < 0 || goal.d > floor() * 1.06) { push = 0; return false; }
-    push -= dy; if (push > 280) { push = 0; enter(); } return true;
+    const tgt = inside(e);
+    if (tgt) { if (begin(e, tgt)) pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true; }
+    push -= dy; if (push > 280) { push = 0; go(); } return true;                    // nothing smaller to go into: on along a link
   }
   function tick(ms) {
     if (!card) return; const t = perf();
-    if (back && t > back) { back = 0; goal.d = floor(); }
+    if (pass) { if (e >= 0) { e = -1; links = new Set(); } }
+    if (back0 && t > back0) { back0 = 0; goal.d = floor(); }
     if (ms - last > 170) { last = ms; const was = e; if (!deep() && !(hold > t && e >= 0 && lay && lightOn())) e = -1; else if (t > hold) e = nearest(); if (e !== was) { U.foc = e; if (e >= 0) { fill(); cardH = card.offsetHeight || cardH; } else links = new Set(); } if (e >= 0) side = pickSide(); }
     let show = false;
     if (e >= 0 && e < S.n && lay && lay.vis[e]) { const s = project(anchorPos(e)); if (s) { const Z = fitDist / Math.max(cam.d, 1e-6), off = Math.max(54, Math.min(86, 2.2 * Math.pow(Math.min(Z, 2.2), 0.45) * Math.pow(Math.max(Z / 2.2, 1), 0.8) * U.mark) + 18), w = 272, x = (side < 0 || s[0] + off + w > vw - insC.r - 8) && s[0] - off - w > insC.l + 8 ? s[0] - off - w : s[0] + off, y = clamp(s[1] - 34, insC.t + 8, vh - insC.b - 190); card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; show = true; box = [x - 6, y - 6, x + w + 6, y + cardH + 6]; } }
     if (!show) box = null;
     if (show !== on) { on = show; card.classList.toggle('on', show); }
   }
-  return { tick, wheel, go, enter, box: () => box, linked: j => links.has(j), get e() { return e; }, get next() { return nextE; }, get depth() { return trail.length; } };
+  return { tick, wheel, go, enter, out, drive, bg, ap: () => pass ? smooth(0.86, 1, pass.t) : 1, get passing() { return !!pass; }, get at() { return pass ? pass.t : -1; }, box: () => box, linked: j => links.has(j), get e() { return e; }, get next() { return nextE; }, get depth() { return trail.length; } };
 })();
 
 /* ----- zoom ----- */
@@ -6009,7 +6158,7 @@ const Titles = (function () {
   function tick(ms) {
     if (!pool.length) return;
     if (ms - last > 260) {                                   // who is named changes a few times a second; a name already up keeps its place
-      last = ms; const want = choose(), keep = new Set(want);
+      last = ms; const want = Dive.passing ? [] : choose(), keep = new Set(want);
       for (const p of pool) if (p.e >= 0 && !keep.has(p.e)) p.e = -1;
       const have = new Set(pool.map(p => p.e)); let k = 0;
       for (const e of want) { if (have.has(e)) continue; while (k < pool.length && pool[k].e >= 0) k++; if (k >= pool.length) break; pool[k].e = e; pool[k].el.lastChild.textContent = S.rec.entries[e].t; pool[k].el.children[1].textContent = 'r' + String(e + 1).padStart(5, '0'); }
@@ -6533,7 +6682,7 @@ var Nx = (function () {
   const mo = new MutationObserver(ms => { ms.forEach(m => { const o = m.target; if (!o.hidden && on()) { const d = o.querySelector('.dlg'); if (d) Wave.enter(d, { parts: d.children, amp: 40 }); } }); });
   $$('.overlay').forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['hidden'] }));
 
-  const sp0 = setPage; setPage = function (id) { const prev = st.page, r = sp0.apply(this, arguments); if (on() && id !== prev && id !== 'brain') Wave.enter($('#page'), { amp: 18, dur: 720 }); return r; };
+  const sp0 = setPage; setPage = function (id) { const prev = st.page, r = sp0.apply(this, arguments); if (id !== prev && id !== 'brain') { const pg = $('#page'); pg.classList.remove('arrive'); void pg.offsetWidth; pg.classList.add('arrive'); } return r; };
 
   /* ----- switching the look on or off ----- */
   function look(yes) {
@@ -6548,7 +6697,7 @@ var Nx = (function () {
 /* ---------- the window: full screen or set in the page ---------- */
 /* in the desktop app on macOS the window itself is see-through and the system blurs the desktop behind it, so the page draws no backdrop of its own */
 const VIB = /[?&]vibrancy/.test(location.search); if (VIB) { document.documentElement.style.background = 'transparent'; document.body.classList.add('vib'); document.body.dataset.glass = (location.search.match(/[?&]glass=(clear|frosted|solid)/) || [])[1] || 'clear'; document.body.prepend(h('div', { id: 'dragbar', 'aria-hidden': 'true' })); }
-applyLook(curLook()); applyIcons(curIcons()); sideInit(); exploreBoot();
+applyLook(curLook()); applyIcons(curIcons()); sideInit(); navPlateInit(); exploreBoot();
 const DESKTOP = location.protocol === 'file:' && !/[?&]site/.test(location.search);
 function enterApp() { st.app = true; document.body.classList.add('app'); Welcome.sync(); window.scrollTo(0, 0); requestAnimationFrame(() => { sizeCanvas(); refit(false); drawTimeline(); }); if (!DESKTOP && location.hash !== '#brain') try { history.replaceState(null, '', '#brain'); } catch (e) { /* a sandboxed frame may refuse; the page works without the hash */ } }
 function leaveApp() { if (DESKTOP) return; st.app = false; document.body.classList.remove('app'); Welcome.sync(); Backdrop.set(true); requestAnimationFrame(() => { sizeCanvas(); refit(false); drawTimeline(); }); if (location.hash === '#brain') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* as above */ } }
