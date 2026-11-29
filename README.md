@@ -7,7 +7,9 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
 
 ## Features
 
-- **Views.** The record drawn on a human figure, or as clusters, a grid, a wheel, spheres, shells or a folder tree.
+- **Views.** The record drawn on a human figure made of light: skin and muscle as glass, your notes lighting the
+  brain, your AI chats running down the cord and the nerves. Or as clusters, a grid, a wheel, spheres, shells, a
+  vortex, a galaxy or a folder tree.
   Thirteen preset charts (stream, chord, clock, calendar and others) answer specific questions about your notes.
 - **Zoom and dive.** Scroll zooms toward the pointer. Up close, entries show their titles. Click a group to
   highlight it; click it twice to show only that group, broken down by folder, then by date, then by entry.
