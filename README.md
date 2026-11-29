@@ -11,12 +11,13 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
   brain, your AI chats running down the cord and the nerves. Or as clusters, a grid, a wheel, spheres, shells, a
   vortex, a galaxy or a folder tree.
   Thirteen preset charts (stream, chord, clock, calendar and others) answer specific questions about your notes.
-- **Zoom and dive.** Scroll zooms toward the pointer, two hundred times in on the figure, and nothing blurs. On the
-  way in the groups say where on the body they live, then the folders, then every entry becomes a small world: a ball
-  of dots, larger the longer the entry is, with a moon for each link. The entry in the middle shows a card. Keep
+- **Zoom and dive.** Scroll zooms toward the pointer, five hundred times in on the figure, and nothing blurs. On the
+  way in the groups say where on the body they live, then the folders, then every entry becomes a seed
+  head: dots set the way a sunflower sets its seeds, more of them the longer the entry is, one lit white for each link,
+  and no two alike. The entry in the middle shows a card. Keep
   scrolling and you go inside it, with no cut: what was round it flies outward and goes dark, and the space it is
   filed in grows out of the entry itself, as a galaxy, until it fills the sheet. From an entry in that, its folder,
-  as a vortex; then its year, as spheres; each level another shape, down to a handful of entries drawn as worlds,
+  as a vortex; then its year, as spheres; each level another shape, down to a handful of entries drawn large,
   each ringed by its own words. From there scrolling follows links from entry to entry. Scroll the other way and all
   of it runs backwards. The wheel leads the whole of it; left part-way, it finishes on its own.
   Up close, entries show their titles. Click a group to

@@ -2049,7 +2049,7 @@ const THEMES = [
   { id: 'cobalt', name: 'Cobalt', bg: '#131c78', fg: '#eef1ff', ink: 0, areas: ['#ffffff', '#9fb4ff', '#ffd9f0', '#7fe3ff', '#ffe6a8', '#c7b6ff', '#d8e2ff', '#ff9fc0', '#9ff0d6', '#b3c4ff', '#e9d2ff', '#a8f0ff'] }
 ];
 const SPECTRUM = ['#ff4b5c', '#ff9838', '#ffd640', '#62e06a', '#35d3c3', '#4a98ff', '#8c79ff', '#e274ff', '#ff78b6', '#b5ee4a', '#57c6ff', '#ffb18a'];
-const PALETTES = [['tract', 'Tract'], ['aurora', 'Aurora'], ['spectrum', 'Spectrum'], ['areas', 'Areas'], ['quiet', 'Quiet']];
+const PALETTES = [['opal', 'Opal'], ['tract', 'Tract'], ['aurora', 'Aurora'], ['spectrum', 'Spectrum'], ['areas', 'Areas'], ['quiet', 'Quiet']];
 /* the band of colour the light in the Ask box is made of (boxfx.js), as a palette: a group takes a place on the band,
    and its points run a little way along it and pale toward its edge, so a group is a soft gradient and not one flat colour */
 const AUR = [[0.10, 0.70, 0.60], [0.50, 0.63, 0.82], [0.62, 0.53, 0.82], [0.78, 0.44, 0.74], [0.82, 0.38, 0.40], [0.88, 0.58, 0.30], [0.38, 0.68, 0.40]];
@@ -2057,7 +2057,10 @@ const AURV = [[0.14, 0.72, 0.60], [0.36, 0.54, 0.66], [0.55, 0.43, 0.66], [0.66,
 /* the colours fibre maps of the brain are drawn in: yellow through orange and red to violet. On paper, the same run deepened */
 const TRA = [[1.0, 0.82, 0.14], [1.0, 0.55, 0.07], [1.0, 0.25, 0.11], [0.95, 0.12, 0.42], [0.74, 0.17, 0.95], [0.40, 0.25, 1.0], [0.98, 0.56, 0.62]];
 const TRAV = [[0.72, 0.52, 0.0], [0.78, 0.36, 0.0], [0.74, 0.14, 0.05], [0.66, 0.06, 0.28], [0.46, 0.1, 0.62], [0.24, 0.14, 0.66], [0.6, 0.3, 0.36]];
-function tract(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = veil ? TRAV : TRA, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+/* Opal: the colours light takes on a thin film (ice, azure, iris, orchid, rose, apricot, champagne): all of one lightness, none of them loud */
+const OPL = [[0.36, 0.90, 1.0], [0.34, 0.60, 1.0], [0.56, 0.48, 1.0], [0.84, 0.46, 1.0], [1.0, 0.48, 0.72], [1.0, 0.64, 0.40], [1.0, 0.87, 0.54]];
+const OPLV = [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]];
+function tract(s, veil, opal) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = opal ? (veil ? OPLV : OPL) : veil ? TRAV : TRA, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 function aurora(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = veil ? AURV : AUR, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 
 const YEAR_RAMP = ['#4a38ff', '#8f3bff', '#e3249c', '#ff2a3c', '#ff7a18', '#ffc21c', '#fff2a8'].map(hex);
@@ -2172,9 +2175,9 @@ const Store = (function () {
     const key = id + '|' + theme.id + '|' + pal; if (cacheC.has(key)) return cacheC.get(key);
     const fd = field(id), F = fd.F, fg = hex(theme.fg), out = new Array(fd.vals.length);
     const list = pal === 'spectrum' ? SPECTRUM : theme.areas, rank = fd.vals.map((v, i) => i).sort((a, b) => fd.vals[b].pts - fd.vals[a].pts);
-    if (pal === 'aurora' || pal === 'tract') {
-      const band = new Float32Array(fd.vals.length).fill(-1), dk = theme.ink, tr = pal === 'tract', span = tr ? 5.6 : 4.3;
-      const at = (vi, s, r) => { band[vi] = s; const c = tr ? tract(s, dk) : aurora(s, dk), k = dk && !tr ? 0.7 : 1, l = dk || tr ? 0 : (r % 2 ? 0.2 : 0.06); out[vi] = [lerp(c[0], 1, l) * k, lerp(c[1], 1, l) * k, lerp(c[2], 1, l) * k]; };
+    if (pal === 'aurora' || pal === 'tract' || pal === 'opal') {
+      const band = new Float32Array(fd.vals.length).fill(-1), dk = theme.ink, tr = pal === 'tract' || pal === 'opal', span = tr ? 5.6 : 4.3;
+      const at = (vi, s, r) => { band[vi] = s; const c = tr ? tract(s, dk, pal === 'opal') : aurora(s, dk), k = dk && !tr ? 0.7 : 1, l = dk || tr ? 0 : (r % 2 ? 0.2 : 0.06); out[vi] = [lerp(c[0], 1, l) * k, lerp(c[1], 1, l) * k, lerp(c[2], 1, l) * k]; };
       if (id === 'none') at(0, 1.3, 0);
       else if (F.cyc) fd.vals.forEach((v, i) => at(i, 7 * v.ord / F.cyc, 0));                                       // round a clock, round the band
       else if (F.time) { const a = fd.vals[0].ord, b = fd.vals[fd.vals.length - 1].ord; fd.vals.forEach((v, i) => at(i, b === a ? 2 : tr ? 5.5 * (1 - (v.ord - a) / (b - a)) : 5.2 * (v.ord - a) / (b - a), 0)); }   // through time: cool to warm, never round into green
@@ -2192,9 +2195,9 @@ const Store = (function () {
   function colours(v, theme) {
     const M = S.model, fd = field(v.colorBy), gc = fieldColours(v.colorBy, theme, v.palette), col = new Float32Array(M.N * 3), R = mulberry(31), fg = hex(theme.fg), bg = hex(theme.bg);
     const under = v.form === 'brain' && S.notes && S.records;    // on the figure the record hangs dimmer beneath the notes
-    const tr = v.palette === 'tract', fibre = typeof lightOn === 'function' && lightOn();
+    const tr = v.palette === 'tract' || v.palette === 'opal', fibre = typeof lightOn === 'function' && lightOn();
     const aur = (v.palette === 'aurora' || tr) && gc.band ? gc.band : null, reach = tr ? 0.55 : v.form === 'brain' ? 0.4 : 0.75, dk = theme.ink;
-    const aurAt = (s, p, flat) => { if (s < 0) return flat; const sj = s + (M.r1[p] - 0.5) * reach + (M.r2[p] - 0.5) * 0.3, q = tr ? tract(Math.max(0, sj), dk) : aurora(sj, dk), pale = dk || tr ? 0 : (fibre ? 0.12 : 0.03 + 0.3) * M.r3[p] * M.r3[p], k = dk && !tr ? 0.7 : 1; return [lerp(q[0], 1, pale) * k, lerp(q[1], 1, pale) * k, lerp(q[2], 1, pale) * k]; };
+    const aurAt = (s, p, flat) => { if (s < 0) return flat; const sj = s + (M.r1[p] - 0.5) * reach + (M.r2[p] - 0.5) * 0.3, q = tr ? tract(Math.max(0, sj), dk, v.palette === 'opal') : aurora(sj, dk), pale = dk || tr ? 0 : (fibre ? 0.12 : 0.03 + 0.3) * M.r3[p] * M.r3[p], k = dk && !tr ? 0.7 : 1; return [lerp(q[0], 1, pale) * k, lerp(q[1], 1, pale) * k, lerp(q[2], 1, pale) * k]; };
     for (let p = 0; p < M.P; p++) {
       const e = M.pEntry[p], c = aur ? aurAt(aur[fd.of[e]], p, gc[fd.of[e]]) : gc[fd.of[e]], anchor = M.meta[p * 4 + 3] > 0.5, q = R(), dimmed = under && S.layer[e];
       let w = q < (dimmed ? 0.1 : 0.2) ? 0.55 + 0.4 * R() : anchor ? 0.28 : 0.05 * R(), b = anchor ? 1 : 0.62 + 0.38 * R();
@@ -2436,7 +2439,7 @@ const Layouts = (function () {
       if (solo) {                                           // a dotted ring, tilted the way the world's own orbit is; a short entry has an arc of it, a long one several rings
         if (!k) { set(p, K.cx[c], K.cy[c], 0); return; }
         const rg = rings[c] || ringsOf(c, M.eCount[e] - 1); let i = 0, q = k - 1; while (i < rg.caps.length - 1 && q >= rg.caps[i]) { q -= rg.caps[i]; i++; }
-        const R1 = rg.r0 + i * rStep, an = Math.PI / 2 - (q + (i % 2) * 0.5) / Math.max(1, rg.caps[i]) * TAU, len = clamp(Math.sqrt((E[e].w || 60) / 1200), 0, 1), nl = Math.min(12, S.adj[e].length), f = len * 7.31 + nl * 0.377, tl = -0.55 + 1.1 * (f - Math.floor(f)), ct = Math.cos(tl), st2 = Math.sin(tl), a = R1 * Math.cos(an), b = R1 * 0.46 * Math.sin(an);
+        const R1 = rg.r0 + i * rStep, an = Math.PI / 2 - (q + (i % 2) * 0.5) / Math.max(1, rg.caps[i]) * TAU, len = clamp(Math.sqrt((E[e].w || 60) / 1200), 0, 1), nl = Math.min(12, S.adj[e].length), f = len * 7.31 + nl * 0.377, flat = typeof st !== 'undefined' && st.mark !== 'world', tl = flat ? 0 : -0.55 + 1.1 * (f - Math.floor(f)), ct = Math.cos(tl), st2 = Math.sin(tl), a = R1 * Math.cos(an), b = R1 * (flat ? 1 : 0.46) * Math.sin(an);        // round a world the ring lies tilted as its orbit does; round any other mark it is a plain circle
         set(p, K.cx[c] + a * ct - b * st2, K.cy[c] + a * st2 + b * ct, 0); return;
       }
       if (sc) { const s = r * 0.52; x = M.g1[p] * s; y = M.g2[p] * s; z = d3 ? M.g3[p] * s : M.g3[p] * 0.01; }
@@ -2444,9 +2447,9 @@ const Layouts = (function () {
       else { const rr = r * Math.sqrt(M.r1[p]), an = M.r2[p] * TAU; x = rr * Math.cos(an); y = rr * Math.sin(an); z = M.g3[p] * 0.01; }
       set(p, K.cx[c] + x, K.cy[c] + y, z); if (!sc) hub(p, K.cx[c], K.cy[c], 0);
     });
-    K.ids.forEach((c, i) => { if (i < 160) lab(cname(T, (c / nB) | 0, c % nB), K.cx[c], K.cy[c] - (solo ? Math.max(rOut[c], rMin) * 0.72 + 0.05 : K.cr[c] + 0.02), 0, 'chip', { w: T.cell[c], sel: csel(T, (c / nB) | 0, c % nB), col: T.colB(c % nB) || T.colA((c / nB) | 0), n: 0, r: K.cr[c] }); });
+    K.ids.forEach((c, i) => { if (i < 160) lab(cname(T, (c / nB) | 0, c % nB), K.cx[c], K.cy[c] - (solo ? Math.max(rOut[c], rMin) * 1.02 + 0.05 : K.cr[c] + 0.02), 0, 'chip', { w: T.cell[c], sel: csel(T, (c / nB) | 0, c % nB), col: T.colB(c % nB) || T.colA((c / nB) | 0), n: 0, r: K.cr[c] }); });
     const c0 = K.ids[0];
-    if (solo && K.ids.length) return { flat: 1, cellOf: T.cellOf, finding: (K.ids.length === 1 ? 'One entry' : K.ids.length + ' entries') + (typeof lightOn === 'function' && lightOn() ? ', each a world. The dotted ring round one is how long it is, and its moons are its links. The longest is ' : '. The dotted ring round each is how long it is. The longest is ') + cname(T, (c0 / nB) | 0, c0 % nB) + '.' };
+    if (solo && K.ids.length) return { flat: 1, cellOf: T.cellOf, finding: (K.ids.length === 1 ? 'One entry' : K.ids.length + ' entries') + '. The dotted ring round each is how long it is. The longest is ' + cname(T, (c0 / nB) | 0, c0 % nB) + '.' };
     return { flat: d3 ? 0 : 1, cellOf: T.cellOf, finding: K.ids.length ? plural(K.ids.length, 'cluster') + '. The largest is ' + cname(T, (c0 / nB) | 0, c0 % nB) + ', ' + Math.round(T.cell[c0] / T.tot * 100) + '% of what is shown.' : '' };
   }
   /* ----- Spheres: one for every value across; its bands, top to bottom, are the second field ----- */
@@ -2893,12 +2896,12 @@ void main(){
   float z = max(clip.w, .02), coc = abs(z - uFocus)/z*uAper*uPxW, d = s + coc, dd = max(d, 1.35), se = max(s, 1.);
   gl_Position = clip; gl_PointSize = min(dd, cap);
   float e = pow(min(1., s), 1.6)*(se*se)/(dd*dd)*uK;
-  vBk = vec3(clamp(coc/(d + .001)*1.5 - .3, 0., 1.), occ*min(1., e), mix(3.6, 6.2, min(1., occ*4.))); vCol = col*e; vG = vec4(gl_PointSize, 0., 0., 0.); vT = uT; }
+  vBk = vec3(clamp(coc/(d + .001)*1.5 - .3, 0., 1.), occ*min(1., e), mix(3.6, 6.2, min(1., occ*4.))); vCol = col*e; vG = vec4(gl_PointSize, 0., 0., 0.); vT = vec2(uT, 0.); }
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
 uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP; uniform float uPass, uBirth, uSeed;
-varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
+varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 ` + SLIP + `float ease(float x){ return mix(1. - pow(1. - x, 3.2), x*x*x*(x*(x*6. - 15.) + 10.), uIO); }
 ` + LT_PLACE + `void main(){
   float seed = aMeta.y, kind = aMeta.w;
@@ -2947,12 +2950,12 @@ varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
   col *= pk;                                                                    // in a passage: going dark where it was, or coming up as it sets out
   if (hide) clip = vec4(2., 2., 2., 1.);
-  place(clip, min(s, mix(78., uCap, gl)), col, uOcc*(1. - body)*pk, mix(96., uCap, gl));          // a point stays a point; a world may grow as large as the screen's points go
+  place(clip, min(s, mix(78., uCap, gl)), col, uOcc*(1. - body)*pk, mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
   vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd));
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
 uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD;
-varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
+varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 ` + SLIP + LT_PLACE + `void main(){
   float c = floor(aNrm.w + .001), ex = fract(aNrm.w), seed = aSeed; vec3 p = aPos, col; float size;
   if (c > 4.5) p += vec3(sin(uT*.11 + seed*30.), sin(uT*.07 + seed*50.)*1.4, cos(uT*.09 + seed*70.))*.7;
@@ -2968,51 +2971,93 @@ varying vec3 vCol, vBk; varying vec4 vG; varying float vT;
   float zk = uRefD/max(clip.w, .02), zd = max(zk/2.2, 1.);
   place(clip, size*uNest.w*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), col*uA*min(pow(zd, .45), 5.), 0., 96.);
 }`;
-  const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying float vT; uniform float uDq;
+  const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT; uniform float uDq, uGlyph, uPlate;
+float hs(float n){ return fract(sin(n*12.9898)*43758.5453); }
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
-  float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x);
-  if (vG.y > .01) {                              // an entry, near enough to read, is a small world, kin to the globe in the sidebar: a ball of fine dots, turning, the larger the longer the entry is; and a moon on one clean orbit for every entry it is linked to
-    float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), rs = .34 + .2*vG.z, px = r*R, m = 0.;
-    float tl = -.55 + 1.1*fract(vG.z*7.31 + vG.w*.377), ct = cos(tl), st = sin(tl);
-    vec2 p = vec2(q.x, -q.y), o = vec2(p.x*ct + p.y*st, p.y*ct - p.x*st);                 // its orbit lies tilted, each its own way
-    float ax = .92, ay = .2 + .16*fract(vG.z*3.7 + vG.w*.61), el = length(o/vec2(ax, ay)), back = step(0., o.y), under = step(length(p), rs + 1.6/R);
-    float orbit = smoothstep(.95, .15, abs(el - 1.)*ay*R*mix(1., uDq, .5))*(1. - back*under)*.2*step(.5, vG.w);
-    for (int j = 0; j < 8; j++) { if (float(j) >= vG.w) break; float a = 6.2831853*float(j)/min(vG.w, 8.) + vT*.3; vec2 mp = vec2(cos(a)*ax, sin(a)*ay); m += smoothstep(1.9, .9, length(o - mp)*R)*(1. - step(0., mp.y)*step(length(vec2(mp.x*ct - mp.y*st, mp.y*ct + mp.x*st)), rs)); }
-    float ball = 0., rr = dot(p, p)/(rs*rs);
-    if (rr < 1.) {
-      vec3 nn = vec3(p/rs, sqrt(1. - rr)); float a = vT*.22 + vG.w*1.3 + vG.z*5., ca = cos(a), sa = sin(a);
-      vec3 mm = vec3(nn.x*ca + nn.z*sa, nn.y*.92 - (-nn.x*sa + nn.z*ca)*.39, nn.y*.39 + (-nn.x*sa + nn.z*ca)*.92), am = abs(mm);
-      vec2 g = am.x >= am.y && am.x >= am.z ? mm.yz/am.x : (am.y >= am.z ? mm.xz/am.y : mm.xy/am.z); g = atan(g)*1.2732;
-      float K = clamp(floor(R*rs/mix(2.1, 2.9, smoothstep(34., 76., R))), 3., 15.), face = am.x >= am.y && am.x >= am.z ? 1. : (am.y >= am.z ? 2. : 3.); vec2 gc = g*K*.5 + .5, id = floor(gc) + face*17.;
-      float h1 = fract(sin(dot(id, vec2(127.1, 311.7)))*43758.5453), h3 = fract(h1*57.31), h4 = fract(h1*113.7);             // motes, not a lattice: each a little off its place, some brighter, some missing
-      float dots = smoothstep(.34, .16, length(fract(gc) - .5 - (vec2(h3, h4) - .5)*.36))*step(.2, h1)*(.4 + .6*h3);
-      float lit = .14 + .86*clamp(dot(nn, vec3(-.5, .46, .73)), 0., 1.), edge = clamp((rs*R - px)/1.2, 0., 1.);
-      ball = (dots*lit*1.25 + .05 + pow(1. - nn.z, 3.)*.42)*edge;
+  float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
+  if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
+    float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
+    vec2 p = vec2(q.x, -q.y);
+    if (uGlyph < .5) {                           // a world: a ball of fine dots, turning, with a moon on one clean orbit for every link
+      float rs = .34 + .2*vG.z, m = 0.;
+      float tl = -.55 + 1.1*fract(vG.z*7.31 + vG.w*.377), ct = cos(tl), st = sin(tl);
+      vec2 o = vec2(p.x*ct + p.y*st, p.y*ct - p.x*st);                 // its orbit lies tilted, each its own way
+      float ax = .92, ay = .2 + .16*fract(vG.z*3.7 + vG.w*.61), el = length(o/vec2(ax, ay)), back = step(0., o.y), under = step(length(p), rs + 1.6/R);
+      float orbit = smoothstep(.95, .15, abs(el - 1.)*ay*R*mix(1., uDq, .5))*(1. - back*under)*.2*step(.5, vG.w);
+      for (int j = 0; j < 8; j++) { if (float(j) >= vG.w) break; float a = 6.2831853*float(j)/min(vG.w, 8.) + tm*.3; vec2 mp = vec2(cos(a)*ax, sin(a)*ay); m += smoothstep(1.9, .9, length(o - mp)*R)*(1. - step(0., mp.y)*step(length(vec2(mp.x*ct - mp.y*st, mp.y*ct + mp.x*st)), rs)); }
+      float ball = 0., rr = dot(p, p)/(rs*rs);
+      if (rr < 1.) {
+        vec3 nn = vec3(p/rs, sqrt(1. - rr)); float a = tm*.22 + vG.w*1.3 + vG.z*5., ca = cos(a), sa = sin(a);
+        vec3 mm = vec3(nn.x*ca + nn.z*sa, nn.y*.92 - (-nn.x*sa + nn.z*ca)*.39, nn.y*.39 + (-nn.x*sa + nn.z*ca)*.92), am = abs(mm);
+        vec2 g = am.x >= am.y && am.x >= am.z ? mm.yz/am.x : (am.y >= am.z ? mm.xz/am.y : mm.xy/am.z); g = atan(g)*1.2732;
+        float K = clamp(floor(R*rs/mix(2.1, 2.9, smoothstep(34., 76., R))), 3., 15.), face = am.x >= am.y && am.x >= am.z ? 1. : (am.y >= am.z ? 2. : 3.); vec2 gc = g*K*.5 + .5, id = floor(gc) + face*17.;
+        float h1 = fract(sin(dot(id, vec2(127.1, 311.7)))*43758.5453), h3 = fract(h1*57.31), h4 = fract(h1*113.7);             // motes, not a lattice: each a little off its place, some brighter, some missing
+        float dots = smoothstep(.34, .16, length(fract(gc) - .5 - (vec2(h3, h4) - .5)*.36))*step(.2, h1)*(.4 + .6*h3);
+        float lit = .14 + .86*clamp(dot(nn, vec3(-.5, .46, .73)), 0., 1.), edge = clamp((rs*R - px)/1.2, 0., 1.);
+        ball = (dots*lit*1.25 + .05 + pow(1. - nn.z, 3.)*.42)*edge;
+      }
+        mk = ball + orbit + m*.9;
+    } else if (uGlyph < 1.5) {                   // a seed head: florets set at the golden angle, as a sunflower sets them; the longer the entry the more of them, each entry with its own slight turn of the angle and so its own spirals; for every link one of the outermost florets is lit white
+      float a0 = tm*.04*(hh > .5 ? 1. : -1.) + hh*6.2832, ca = cos(a0), sa = sin(a0); vec2 pr = vec2(p.x*ca + p.y*sa, p.y*ca - p.x*sa);
+      float rad = .86, N = floor(mix(22., 120., len)*clamp(R/38., .4, 1.) + mix(10., 110., len)*smoothstep(60., 170., R)), ga = 2.399963 + (hh - .5)*.014, rn = length(pr)/rad, n0 = rn*rn*N;
+      if (rn < 1.08) for (int k = 0; k < 27; k++) { float i = floor(n0) + float(k) - 13.; if (i < 0. || i >= N) continue;
+        float u = (i + .5)/N, th = i*ga, out2 = step(N - 2.*lk - .5, i)*step(.5, mod(N - i, 2.)), sz = mix(.95, 2.1, u)*clamp(R/46., .7, 1.9)*(1. + .35*out2), d = length(pr - sqrt(u)*rad*vec2(cos(th), sin(th)))*R, b = hs(i + hh*91.), f = smoothstep(sz, sz*.45, d);
+        mk = max(mk, f*(.62 + .38*b)); hl = max(hl, f*max(out2, step(.9, b)*.6)); }
+    } else if (uGlyph < 2.5) {                   // a braided ring, cut the way a rose engine cuts a watch dial: one fine line, waved, laid down again and again a step further round, so the strands weave. Two waves more for every link; a strand more the longer the entry
+      float kp = 6. + 2.*min(lk, 10.), M = floor(mix(4., 11., len)*clamp(R/44., .45, 1.) + .5), rho = length(p), th = atan(p.y, p.x) + hh*6.2832 + tm*.02*(hh - .5), amp = mix(.07, .13, fract(hh*7.13)), q2 = 1. + floor(fract(hh*3.7)*3.), acc = 0.;
+      for (int j = 0; j < 11; j++) { if (float(j) >= M) break; float fj = float(j)/M, ph = 6.2832*fj*q2 + tm*.05*(mod(float(j), 2.)*2. - 1.), rc = .66 + amp*cos(kp*th + ph) + (fj - .5)*.1, drc = amp*kp*sin(kp*th + ph);
+        acc += smoothstep(.95, .25, abs(rho - rc)*rho/sqrt(rho*rho + drc*drc + 1e-5)*R)*.62; }
+      mk = min(acc, 1.4) + smoothstep(1.8, .7, rho*R)*.8; hl = smoothstep(1., 1.7, acc);
+    } else {                                     // a figure of sound: the lines along which a plate stays still when it rings (Chladni's figures), on a round medal. Which note it rings at comes from the entry, and it drifts very slowly between the two figures that note has
+      float a0 = (hh - .5)*1.2, ca = cos(a0), sa = sin(a0); vec2 w = vec2(p.x*ca + p.y*sa, p.y*ca - p.x*sa)/.88; float sq = length(w);
+      if (sq < 1.03) { float nn = 1. + floor(len*2.99) + floor(hh*2.), mm = nn + 1. + mod(lk, 3.), sg = cos(tm*.11 + hh*6.2832); vec2 a = 3.14159265*w*.78;
+        float f = cos(nn*a.x)*cos(mm*a.y) + sg*cos(mm*a.x)*cos(nn*a.y);
+        vec2 gr = 3.14159265*.78*vec2(nn*sin(nn*a.x)*cos(mm*a.y) + sg*mm*sin(mm*a.x)*cos(nn*a.y), mm*cos(nn*a.x)*sin(mm*a.y) + sg*nn*cos(mm*a.x)*sin(nn*a.y));
+        float d = abs(f)/(length(gr) + .4)*.88*R, e2 = smoothstep(.99, .9, sq);
+        mk = smoothstep(1.1, .3, d)*e2*.9 + smoothstep(1., .3, abs(sq - 1.)*.88*R)*.3; hl = smoothstep(.7, .15, d)*e2*.4; }
     }
     float ret = foc*smoothstep(1., .3, abs(px - R*.96))*.5*(1. - smoothstep(26., 44., R));          // a ring round the one in hand, while it is small enough to need one
-    sh = mix(sh, ball + orbit + m*.9 + ret, amt);
+    sh = mix(sh, mk + ret, amt); cc = mix(vCol, vec3(dot(vCol, vec3(.3, .5, .2)))*1.35 + .04, min(hl, 1.)*amt*.8);        // where it catches the light it pales toward white
   }
-  gl_FragColor = vec4(vCol*sh, vBk.y*sh); }`;
+  gl_FragColor = vec4(cc*sh, max(vBk.y*sh, vG.y > .01 && uGlyph > .5 ? min(vG.y, 1.)*uPlate*.5*smoothstep(1., .45, r) : 0.)); }`;
   /* what the lights stand in front of. Nothing is drawn here that is not there: one soft pool of the theme's light behind
      whatever is being looked at; the air round every entry and group that is named, tinted its colour; and, from the
      entry in hand, light running out along each of its links toward the entry at the other end, turning from this
      entry's colour to that one's on the way. All of it soft, and grained like film. */
-  const FS_LBG = HP + `uniform vec2 uRes, uAt, uF; uniform float uT, uK, uDeep, uN, uNT; uniform vec3 uA, uB, uFCol; uniform vec3 uSrc[10]; uniform vec3 uSrcCol[10]; uniform vec3 uTr[6]; uniform vec3 uTrCol[6];
+  const FS_LBG = HP + `uniform vec2 uRes, uAt, uF; uniform float uT, uK, uDeep, uN, uNT; uniform vec3 uA, uB, uFCol; uniform vec3 uSrc[10]; uniform vec3 uSrcCol[10]; uniform vec3 uTr[6]; uniform vec3 uTrCol[6]; uniform sampler2D uInk; uniform float uWhirl, uWz, uEye; uniform vec3 uWA, uWB; uniform vec2 uWAt;
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+/* noise that closes on itself going round (every P steps), so it can be laid round a centre without a seam */
+float hw(vec2 i, float P){ i.y = mod(i.y, P); return fract(sin(dot(i, vec2(127.1, 311.7)))*43758.5453); }
+float nw(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hw(i, P), hw(i + vec2(1., 0.), P), f.x), mix(hw(i + vec2(0., 1.), P), hw(i + vec2(1., 1.), P), f.x), f.y); }
+float fw(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 5; k++) { s += a*nw(p, P); p *= 2.; P *= 2.; a *= .5; } return s; }
 void main(){
   vec2 uv = gl_FragCoord.xy/uRes; float asp = uRes.x/uRes.y; vec2 q = uv*vec2(asp, 1.);
   float dd = length((uv - uAt)*vec2(asp, 1.));
-  vec3 col = mix(uA, uB, smoothstep(-.35, .45, uv.y - uAt.y))*exp(-dd*dd*2.3)*(1. - .7*uDeep);
+  vec3 col = mix(uA, uB, smoothstep(-.35, .45, uv.y - uAt.y))*exp(-dd*dd*2.3)*(1. - .92*uDeep)*.8;
   for (int i = 0; i < 10; i++) { if (float(i) >= uN) break; vec3 s = uSrc[i]; float d = length((uv - s.xy)*vec2(asp, 1.))/s.z; col += uSrcCol[i]*exp(-d*d*1.9); }
   vec2 F = uF*vec2(asp, 1.);
   for (int j = 0; j < 6; j++) {
     if (float(j) >= uNT) break;
     vec2 ab = uTr[j].xy*vec2(asp, 1.) - F; float L = max(length(ab), 1e-4); vec2 dir = ab/L, pq = q - F; float h = dot(pq, dir), pr = dot(pq, vec2(-dir.y, dir.x)), al = clamp(h/L, 0., 1.);
-    float w = mix(.01, .034, al), side = pr/w, body = exp(-side*side)*smoothstep(.02, .07, h)*(1. - smoothstep(L*.8, L, h));
-    float run = pow(.5 + .5*sin(h*30. - uT*2.6 + float(j)*1.9), 3.);                              // the light goes out along it
+    float w = 1.25/uRes.y, side = pr/w, body = exp(-side*side)*smoothstep(.02, .05, h)*(1. - smoothstep(L*.9, L, h));
+    float run = smoothstep(.1, .5, sin(h*uRes.y*.36 - uT*3.2 + float(j)*1.9));                              // the light goes out along it
     vec3 c = mix(uFCol, uTrCol[j], smoothstep(.05, .85, al));
-    c = mix(c, c.bgr*.6 + vec3(.25, .1, .0)*dot(c, vec3(.4)), smoothstep(.5, 1.7, side)*.5); c = mix(c, c*vec3(.55, .7, 1.5), smoothstep(.5, 1.7, -side)*.5);   // its two edges lean apart, one warm, one cold, as light does when it is smeared
-    col += c*body*(.4 + .6*run)*uTr[j].z;
+    col += c*body*(.16 + .84*run)*uTr[j].z*2.2;
+  }
+  /* the whirl: inside what has been gone into, the whole sheet is one plane seen at a slant, with everything on it winding in toward an eye at the middle. It is drawn along the logarithm of the distance from the eye, so going in (uWz) is simply going along it, and there is no end to it. The record's own writing lies on the same plane */
+  if (uWhirl > .004) {
+    vec2 d = (uv - uWAt)*vec2(asp, 1.); float pz = 1./max(.3, 1. - d.y*.5), wk = uWhirl, gr = 1. - wk; vec2 pl = vec2(d.x*pz, d.y*pz*1.9);
+    float r = length(pl) + 1e-4, lr = log(r), th = atan(pl.y, pl.x), r0 = .055*uEye*smoothstep(.25, 1., wk);
+    float sw = (th + 2.4*lr)/6.2832 + uT*.006, rho = lr*1.5 + uWz*1.5 + uT*.012; vec2 q1 = vec2(rho*1.6, sw*6.);
+    float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);
+    float ridg = pow(1. - abs(2.*fil - 1.), 3.), arms = smoothstep(.36 + gr*.3, .74 + gr*.16, n)*smoothstep(gr*1.6, gr*.5 + .001, r*.5), hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5., sw*3. + wv), 3.));
+    float eye = smoothstep(r0, r0*1.7, r), rim = exp(-pow((r - r0*1.45)/(r0*.42), 2.)), fall = 1./(1. + r*r*.9);
+    vec3 wc = mix(uWA, uWB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));
+    col *= mix(1., eye, wk);
+    col += wc*((arms*(.08 + .5*ridg) + .02*wk)*(.2 + .8*fall) + rim*.42*(.5 + .5*ridg)*wk)*eye*smoothstep(0., .25, wk)*.62;      // it forms from the middle outward: thin threads first, then the arms fill
+    float zf = fract(uWz*.7), fade = eye*smoothstep(2.6, .6, r)*uWhirl; vec2 ip = pl*.36;
+    float ink = texture2D(uInk, ip/exp2(zf) + .13).r*(1. - zf) + texture2D(uInk, ip/exp2(zf - 1.) + .13).r*zf;
+    col += mix(vec3(.75, .86, 1.), wc, .25)*ink*.17*fade*smoothstep(.3, 1., wk);
   }
   col *= .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);
   gl_FragColor = vec4(col*uK, 0.); }`;
@@ -3133,11 +3178,16 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform1f(u.uPxW, U.pxw || 800); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uFocus, U.focus || 9); gl.uniform1f(u.uAper, U.aper || 0);
     gl.uniform1f(u.uScanY, U.scanY == null ? -1e3 : U.scanY); gl.uniform1f(u.uK, gainT); gl.uniform1f(u.uRefD, U.ref || 9); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
   }
+  let inkTex = null, inkNone = null;
+  /* the writing that lies on the whirl: a picture of the record's own titles, dates and rules, repeated across the plane */
+  function setInk(cv) { if (!LIGHT) return; if (!inkTex) inkTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }
   function drawBackdrop(gainT) {
     const k = (U.backdrop || 0) * gainT; if (!LBG || k < 0.004 || !U.bgTint) return; const u = LBG.u;
     gl.blendFunc(gl.ONE, gl.ONE); quad(LBG); gl.uniform2f(u.uRes, W, Hh); gl.uniform2fv(u.uAt, U.bgAt); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, k);
     gl.uniform3fv(u.uA, U.bgTint[0]); gl.uniform3fv(u.uB, U.bgTint[1]); gl.uniform1f(u.uDeep, U.deep || 0); gl.uniform1f(u.uN, U.srcN || 0); if (U.srcN) { gl.uniform3fv(u.uSrc, U.src); gl.uniform3fv(u.uSrcCol, U.srcCol); }
     gl.uniform1f(u.uNT, U.trN || 0); if (U.trN) { gl.uniform2fv(u.uF, U.trF); gl.uniform3fv(u.uFCol, U.trFC); gl.uniform3fv(u.uTr, U.tr); gl.uniform3fv(u.uTrCol, U.trCol); }
+    if (!inkNone) { inkNone = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkNone); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); }
+    const wh = inkTex ? U.whirl || 0 : 0; gl.uniform1f(u.uWhirl, wh); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkTex || inkNone); gl.uniform1i(u.uInk, 0); if (wh > 0.004) { gl.uniform2f(u.uWAt, 0.5 + (U.wAt ? U.wAt[0] : 0), 0.5 + (U.wAt ? U.wAt[1] : 0)); gl.uniform1f(u.uWz, U.wz || 0); gl.uniform1f(u.uEye, U.eyeW || 1); gl.uniform3fv(u.uWA, U.whirlA); gl.uniform3fv(u.uWB, U.whirlB); }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function drawBody(b, a, fx, gainT) {
@@ -3151,7 +3201,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     lightCommon(u, gainT); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
-    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 172 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
+    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.whirl || 0); gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
   /* the lights, spread and brought to the screen */
@@ -3290,7 +3340,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawRibbons(1, (U.threads || 0) * settle * (light ? 0.5 : 1), fxv);
     lineBlend(); drawLines(lines.guide, U.guides * settle, fxv);      // guides go on last, sharp, outside the glare
   }
-  return { gl, U, resize, setModel, setTargets, nestFrom, tune, setFig, snap, run, setLit, setLines, setRibbons, render, posNow, get light() { return LIGHT; }, setBody, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
+  return { gl, U, resize, setModel, setTargets, nestFrom, tune, setFig, snap, run, setInk, setLit, setLines, setRibbons, render, posNow, get light() { return LIGHT; }, setBody, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
 }
 
 /* ---------- The agents: read, date, name, tag, file, thread ----------
@@ -3632,9 +3682,9 @@ if (!R) { // no WebGL: the page still reads, lists and files notes, it just cann
 }
 const U = R.U, FOV = 0.6;
 
-const DEF = { form: 'brain', mode: 'groups', a: 'space', ao: 'date', b: 'none', bo: 'count', blend: 1, order: 'group', figure: 'human', d3: true, scatter: false, boxes: true, scale: 'lin', smooth: 'none', win: 30, own: false, split: false, hideUn: false, counts: false, size: 'length', colorBy: 'space', palette: 'tract', showN: true, showR: true, scope: [] };
+const DEF = { form: 'brain', mode: 'groups', a: 'space', ao: 'date', b: 'none', bo: 'count', blend: 1, order: 'group', figure: 'human', d3: true, scatter: false, boxes: true, scale: 'lin', smooth: 'none', win: 30, own: false, split: false, hideUn: false, counts: false, size: 'length', colorBy: 'space', palette: 'opal', showN: true, showR: true, scope: [] };
 let cur = Object.assign({}, DEF);
-const st = { trans: 'flow', draw: 'light', blur: 1, backdrop: 1, trails: 1, open: false, app: false, turning: !REDUCED, speed: 1, limit: false, track: true, glare: 0.7, chars: true, links: 0.5, scaffold: 1, pointSize: 1, labels: 'auto', sel: -1, hov: -1, filter: { query: '', hi: [], set: null }, range: null, playing: false, theme: 'original', page: 'brain', lastForm: 'clusters' };
+const st = { trans: 'flow', draw: 'light', blur: 1, backdrop: 1, trails: 1, mark: 'seed', open: false, app: false, turning: !REDUCED, speed: 1, limit: false, track: true, glare: 0.7, chars: true, links: 0.5, scaffold: 1, pointSize: 1, labels: 'auto', sel: -1, hov: -1, filter: { query: '', hi: [], set: null }, range: null, playing: false, theme: 'original', page: 'brain', lastForm: 'clusters' };
 const theme = () => THEMES.find(t => t.id === st.theme) || THEMES[0];
 let lay = null, litE = new Uint8Array(0);
 const HI_COL = ['#b79cff', '#f2e491', '#7fe3ff', '#ff9ec4', '#9ff0c8', '#ffb27a'];
@@ -3666,7 +3716,9 @@ function transFor(fx) {
   U.tear = st.trans === 'readout' ? 1 : 0; U.swirl = flow ? 1.25 : 0; U.span = flow ? 0.5 : 0.22; U.easeIO = flow ? 1 : 0; U.trailK = flow ? 0.86 : 0.76;
   return { dur: flow ? 2.1 : 0.95, kick: flow ? 1 : 0.5 };
 }
-try { const dr = localStorage.getItem('wit.draw'); if (dr === 'light' || dr === 'points') st.draw = dr; const bk = parseFloat(localStorage.getItem('wit.backdrop')); if (bk >= 0 && bk <= 2) st.backdrop = bk; const tl = parseFloat(localStorage.getItem('wit.trails')); if (tl >= 0 && tl <= 2) st.trails = tl; const bl = parseFloat(localStorage.getItem('wit.blur')); if (bl >= 0 && bl <= 2) st.blur = bl; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; if (localStorage.getItem('wit.glass') === '0') st.glass = false; } catch (e) { /* defaults */ }
+const MARKS = [['seed', 'Seed heads'], ['rosette', 'Rings'], ['figure', 'Figures'], ['world', 'Worlds']], MARKN = { world: 0, seed: 1, rosette: 2, figure: 3 };
+const setMark = v => { st.mark = MARKN[v] == null ? 'seed' : v; try { localStorage.setItem('wit.mark', st.mark); } catch (e) { /* kept for this visit only */ } };
+try { const dr = localStorage.getItem('wit.draw'); if (dr === 'light' || dr === 'points') st.draw = dr; const bk = parseFloat(localStorage.getItem('wit.backdrop')); if (bk >= 0 && bk <= 2) st.backdrop = bk; const tl = parseFloat(localStorage.getItem('wit.trails')); if (tl >= 0 && tl <= 2) st.trails = tl; const bl = parseFloat(localStorage.getItem('wit.blur')); if (bl >= 0 && bl <= 2) st.blur = bl; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; if (localStorage.getItem('wit.glass') === '0') st.glass = false; const mk0 = localStorage.getItem('wit.mark'); if (mk0 && MARKN[mk0] != null) st.mark = mk0; } catch (e) { /* defaults */ }
 document.body.classList.toggle('glass', st.glass !== false);
 const TRANS = [['flow', 'Flow'], ['readout', 'Read-out'], ['plain', 'Plain']], setTrans = v => { st.trans = v; try { localStorage.setItem('wit.trans', v); } catch (e) { /* kept for this visit only */ } };
 /* Light or points. Light is every point as a small light, with the figure as a body of glass around them; it needs a
@@ -3688,15 +3740,13 @@ function canvasDrops(dk) {
   if (!U.src) { U.src = new Float32Array(30); U.srcCol = new Float32Array(30); U.tr = new Float32Array(18); U.trCol = new Float32Array(18); U.trF = new Float32Array(2); U.trFC = new Float32Array(3); }
   const want = new Map(), ctxc = ctxOf(cur), add = (key, p, col, r) => { if (want.size < 10 && !want.has(key) && col) want.set(key, [p[0], p[1], p[2], col, r]); }, on = st.page === 'brain' && R.mix > 0.9;
   if (on) {
-    if (Dive.e >= 0) add('e' + Dive.e, anchorPos(Dive.e), ctxc.ecol(Dive.e), 0.2);
-    for (const e of Titles.shown()) add('e' + e, anchorPos(e), ctxc.ecol(e), 0.085);
     for (const lb of labs) if (lb.on && lb.L.kind === 'call' && lb.L.col) add('g' + lb.L.text + lb.L.p[1].toFixed(2), lb.L.p, lb.L.col, lb.L.small ? 0.13 : 0.22);
   }
   for (const [k, w] of want) { const d = drops.get(k); if (d) { d.p = w; d.goal = 1; } else if (drops.size < 16) drops.set(k, { p: w, a: 0, goal: 1 }); }
   let n = 0;
   for (const [k, d] of drops) {
     if (!want.has(k)) d.goal = 0; d.a += (d.goal - d.a) * 0.06; if (d.goal === 0 && d.a < 0.01) { drops.delete(k); continue; }
-    const s = project(d.p); if (!s || n >= 10) continue; const c = d.p[3], o = n * 3, g = 0.034 * d.a * (0.4 + 0.6 * dk);
+    const s = project(d.p); if (!s || n >= 10) continue; const c = d.p[3], o = n * 3, g = 0.014 * d.a * (0.4 + 0.6 * dk);
     U.src[o] = s[0] / vw; U.src[o + 1] = 1 - s[1] / vh; U.src[o + 2] = d.p[4]; U.srcCol[o] = c[0] * c[0] * g; U.srcCol[o + 1] = c[1] * c[1] * g; U.srcCol[o + 2] = c[2] * c[2] * g; n++;
   }
   U.srcN = n;
@@ -3722,8 +3772,23 @@ function smearNow(dk, dt) {
     tz = clamp(Math.log(smPrev.d / Math.max(cam.d, 1e-6)) / dt * 0.07, -0.14, 0.14); tx += clamp((cam.yaw - smPrev.yaw) / dt * 0.02, -0.05, 0.05) * (1 - dk);
   }
   if (lay.scaf && cur.figure === 'human') tx += -Math.sin(cam.yaw) * 0.03 * (1 - dk);
+  if (smPrev.ok) U.wz = (U.wz || 0) + Math.log(smPrev.d / Math.max(cam.d, 1e-9));           // how far in the view has gone, added up: the whirl is drawn along it
   smPrev.w[0] = cam.t[0]; smPrev.w[1] = cam.t[1]; smPrev.w[2] = cam.t[2]; smPrev.ok = true; smPrev.d = cam.d; smPrev.yaw = cam.yaw;
   const kq = 1 - Math.exp(-dt * 6); U.smear[0] += (tx - U.smear[0]) * kq; U.smear[1] += (ty - U.smear[1]) * kq; U.smZoom += (tz - U.smZoom) * kq; U.smK = st.trails * 0.9;
+}
+/* the writing on the whirl: titles, ids and dates from the record itself, set in rules and frames the way a worked page is, on one square that repeats */
+function makeInk() {
+  const N = 2048, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), E = S.rec.entries, F = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"; g.fillStyle = '#000'; g.fillRect(0, 0, N, N);
+  let sd = 20261129; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, each = fn => { for (const ox of [0, -N]) for (const oy of [0, -N]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } };
+  g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 1.6;
+  for (let k = 0; k < 10; k++) { const x = rnd() * N, y = rnd() * N, w = 220 + rnd() * 520, hh = 110 + rnd() * 330, cols = 2 + (rnd() * 5 | 0), rows = 2 + (rnd() * 4 | 0), a = 0.28 + rnd() * 0.3;
+    each(() => { g.globalAlpha = a; g.strokeRect(x, y, w, hh); g.globalAlpha = a * 0.6; g.beginPath(); for (let i = 1; i < cols; i++) { g.moveTo(x + w * i / cols, y); g.lineTo(x + w * i / cols, y + hh); } for (let i = 1; i < rows; i++) { g.moveTo(x, y + hh * i / rows); g.lineTo(x + w, y + hh * i / rows); } g.stroke(); }); }
+  for (let k = 0; k < 7; k++) { const x = rnd() * N, y = rnd() * N, L = 500 + rnd() * 900, a = 0.3 + rnd() * 0.3, v = rnd() < 0.3;
+    each(() => { g.globalAlpha = a; g.beginPath(); if (v) { g.moveTo(x, y); g.lineTo(x, y + L); for (let i = 0; i < L; i += 26) { g.moveTo(x, y + i); g.lineTo(x + (i % 130 ? 7 : 15), y + i); } } else { g.moveTo(x, y); g.lineTo(x + L, y); for (let i = 0; i < L; i += 26) { g.moveTo(x + i, y); g.lineTo(x + i, y - (i % 130 ? 7 : 15)); } } g.stroke(); }); }
+  for (let k = 0; k < 5; k++) { const x = rnd() * N, y = rnd() * N, r = 120 + rnd() * 260, a0 = rnd() * 6.28, a1 = a0 + 1 + rnd() * 3, a = 0.25 + rnd() * 0.25; each(() => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.beginPath(); g.arc(x, y, r * 0.72, a0 + 0.4, a1 - 0.2); g.stroke(); }); }
+  for (let k = 0; k < 120; k++) { const e = E[(rnd() * S.n) | 0] || {}, big = rnd() < 0.07, sz = big ? 30 + rnd() * 22 : 14 + rnd() * 12, x = rnd() * N, y = rnd() * N, rot = (rnd() < 0.16 ? -Math.PI / 2 : 0) + (rnd() - 0.5) * 0.1, a = big ? 0.85 : 0.4 + rnd() * 0.45, txt = big ? String(e.id || '').slice(0, 12) : String(e.t || '').slice(0, 44), sub = big ? '' : (e.id || '') + '  ' + fmtDate(e.d) + '  ' + (e.w || 0) + ' w';
+    each(() => { g.globalAlpha = a; g.save(); g.translate(x, y); g.rotate(rot); g.font = (big ? '600 ' : '400 ') + sz.toFixed(0) + 'px ' + F; g.fillText(txt, 0, 0); if (sub) { g.globalAlpha = a * 0.6; g.font = '400 ' + (sz * 0.62).toFixed(0) + 'px ' + F; g.fillText(sub, 0, sz * 1.15); } g.restore(); }); }
+  return c;
 }
 /* the picture is about to be carried into another space (a passage): what is remembered of where things were goes with it */
 function carry(fn) { smPrev.ok = false; for (const d of drops.values()) fn(d.p); }
@@ -3926,7 +3991,7 @@ const Hud = (function () {
   const alphaOf = (it, now) => { const a = now - it.t0; return a < 0 || a > it.life ? 0 : Math.min(1, a / 0.22, (it.life - a) / 0.32); };
   function place(it) {
     if (it.L) { const L = it.L, r = L.r; _w[0] = L.p[0]; _w[1] = L.p[1] + r; _w[2] = L.p[2]; const s = project(_w); if (!s) return false; const cx = s[0], cy = s[1]; _w[0] = L.p[0] + r; const s2 = project(_w); it.x = cx; it.y = cy; it.sz = s2 ? clamp(Math.abs(s2[0] - cx) * 2.08, 14, 260) : 14; return true; }
-    R.posNow(S.model.eStart[it.e], _w); const s = project(_w); if (!s) return false; const Zt = fitDist / Math.max(cam.d, 1e-6), wr = lightOn() ? 1.67 * Math.pow(Math.min(Zt, 2.2), 0.45) * Math.pow(Math.max(Zt / 2.2, 1), 0.8) * (U.mark || 1) : 0; it.x = s[0] + (wr > 11 ? Math.min(wr, 86) * 0.56 : 0); it.y = s[1]; it.sz = it.s; return s[0] > -40 && s[0] < vw + 40 && s[1] > -40 && s[1] < vh + 40;
+    R.posNow(S.model.eStart[it.e], _w); const s = project(_w); if (!s) return false; const Zt = fitDist / Math.max(cam.d, 1e-6), wr = lightOn() ? 1.67 * Math.pow(Math.min(Zt, 2.2), 0.45) * Math.pow(Math.max(Zt / 2.2, 1), 0.8) * (U.mark || 1) : 0; it.x = s[0] + (wr > 11 ? Math.min(wr, 190) * 0.5 : 0); it.y = s[1]; it.sz = it.s; return s[0] > -40 && s[0] < vw + 40 && s[1] > -40 && s[1] < vh + 40;
   }
   function draw(now) {
     if (!x) return;
@@ -4056,18 +4121,19 @@ function frame(ms) {
     U.eye[0] = cam.t[0] + Math.sin(cam.yaw) * cp * cam.d; U.eye[1] = cam.t[1] + Math.sin(pitch) * cam.d; U.eye[2] = cam.t[2] + Math.cos(cam.yaw) * cp * cam.d;
     m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), U.far || 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
-    const lt = lightOn(); U.light = lt ? 1 : 0; U.time = REDUCED ? 0 : t; U.centre = lay.bounds.c;
+    const lt = lightOn(); U.light = lt ? 1 : 0; U.glyph = MARKN[st.mark];
+    { const pw = Dive.whirl(); U.whirl = (U.whirl || 0) + (pw.k - (U.whirl || 0)) * (pw.lead ? 1 : ku); U.eyeW = pw.eye; U.wAt = [shift[0] * 0.5, shift[1] * 0.5]; if (!U.whirlA) { U.whirlA = new Float32Array([0.07, 0.36, 0.6]); U.whirlB = new Float32Array([0.95, 0.34, 0.3]); } if (lt && !U.ink && S.n && pw.k > 0) { U.ink = 1; R.setInk(makeInk()); } } U.time = REDUCED ? 0 : t; U.centre = lay.bounds.c;
     if (lt) {
       const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0), dR = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5);
       const a0 = lay.flat ? 0.006 : 0.0043 * 2 * Math.tan(FOV / 2) * (fitDist + dR) / dR;
       const Zm = fitDist / Math.max(cam.d, 1e-6), deepK = smooth(3, 30, Zm);                // how far in: past about three times nothing is out of focus any more
       U.pxw = vh * U.dpr / (2 * Math.tan(FOV / 2)); U.focus = cam.d; { const apk = Dive.ap(); U.aper += (st.blur * a0 * clamp(cam.d / fitDist, 0.45, 1) * clamp(1.65 - Zm * 0.45, 0, 1) * apk - U.aper) * (apk < 1 ? 1 : ku); }      // nothing is out of focus on the way through a passage
-      { if (lay._nv == null) { let c = 0; for (let i = 0; i < S.n; i++) if (lay.vis[i]) c++; lay._nv = c; } U.mark += (((cur.scope || []).length && !lay.scaf ? clamp(380 / Math.max(1, lay._nv), 1, 22) : 1) - U.mark) * ku; }
+      { if (lay._nv == null) { let c = 0; for (let i = 0; i < S.n; i++) if (lay.vis[i]) c++; lay._nv = c; } U.mark += (((cur.scope || []).length && !lay.scaf ? clamp(520 / Math.max(1, lay._nv), 1, 32) : 1) - U.mark) * ku; }
       if (U.bgFor !== st.theme) { U.bgFor = st.theme; U.bgTint = backdropTints(theme().bg); }
       { const dv = Dive.bg(), m0 = project(dv.w || lay.bounds.c), mx = m0 ? m0[0] / vw : 0, my = m0 ? 1 - m0[1] / vh : 0, zz = fitDist / Math.max(cam.d, 1e-6), dk = smooth(2.5, 28, zz), kb = dv.cut ? 1 : ku; U.deep = dk; U.backdrop += (st.backdrop * dv.k - U.backdrop) * (dv.k < 1 ? 1 : ku); canvasDrops(dk); smearNow(dk, dt); if (m0) { U.bgAt[0] += (mx - U.bgAt[0]) * kb; U.bgAt[1] += (my - U.bgAt[1]) * kb; } }
       U.bodyH += ((human ? on : 0) - U.bodyH) * ku; U.bodyS += ((human ? 0 : on) - U.bodyS) * ku; if (on > 0) bodyFor(human);
       const lo = human ? Anatomy.feet : Anatomy.tail, sc = (t / 8.5) % 1; U.scanY = REDUCED || !lay.scaf ? -1e3 : lo - 1 + (Anatomy.crown - lo + 2.5) * Math.min(1, sc * 1.35);
-      U.linkK = st.sel >= 0 ? 0.5 : 0.1 * (1 - deepK); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 1 : 0.42) * (1 - 0.72 * deepK) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
+      U.linkK = st.sel >= 0 ? 0.5 : 0.1 * (1 - deepK); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
       if (slow > 50 && scale <= 0.72 && !(U.lod > 1)) { U.lod = 2; slow = 0; }
       /* a card that still cannot keep up is given the points instead, for this visit */
       if (slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
@@ -4303,7 +4369,7 @@ function renderPropsNx(el) {
     const tmp = h('div'); exploreProps(tmp, t => tmp.append(h('p', { class: 'sec', text: t })), 'drawn');
     const kids = Array.from(tmp.children), head = kids.filter(k => k.classList.contains('sec')), rows = kids.filter(k => k.classList.contains('prow')), notes = kids.filter(k => !k.classList.contains('sec') && !k.classList.contains('prow'));
     head.forEach(k => el.append(k)); if (rows.length) el.append(pcard(rows)); notes.forEach(k => el.append(k));
-    if (R.light) { sec('Light'); el.append(pcard(prow('Drawn as', pseg([['light', 'Light'], ['points', 'Points']], lightOn() ? 'light' : 'points', setDraw)), lightOn() ? prow('Depth blur', pslider(st.blur, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBlur)) : null, lightOn() ? prow('Backdrop', pslider(st.backdrop, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBackdrop)) : null, lightOn() ? prow('Trails', pslider(st.trails, 0, 2, 0.01, v => Math.round(v * 100) + '%', setTrails)) : null)); if (st.draw === 'light' && theme().ink) el.append(h('p', { class: 'fine', text: 'Light needs a dark sheet to shine on. On this theme the points are drawn.' })); }
+    if (R.light) { sec('Light'); el.append(pcard(prow('Drawn as', pseg([['light', 'Light'], ['points', 'Points']], lightOn() ? 'light' : 'points', setDraw)), lightOn() ? prow('Entries as', pseg(MARKS, st.mark, setMark)) : null, lightOn() ? prow('Depth blur', pslider(st.blur, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBlur)) : null, lightOn() ? prow('Backdrop', pslider(st.backdrop, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBackdrop)) : null, lightOn() ? prow('Trails', pslider(st.trails, 0, 2, 0.01, v => Math.round(v * 100) + '%', setTrails)) : null)); if (st.draw === 'light' && theme().ink) el.append(h('p', { class: 'fine', text: 'Light needs a dark sheet to shine on. On this theme the points are drawn.' })); }
     sec('Drawn');
     el.append(pcard(prow('Links', pslider(st.links, 0, 1, 0.01, v => Math.round(v * 100) + '%', v => { const was = st.links; st.links = v; if ((was < 0.01) !== (v < 0.01)) buildLinks(); })), prow('Scaffold', pslider(st.scaffold, 0, 2, 0.01, v => Math.round(v * 100) + '%', v => { st.scaffold = v; })), prow('Point size', pslider(st.pointSize, 0.5, 2.5, 0.01, v => v.toFixed(1) + '×', v => { st.pointSize = v; })), prow('Glare', pslider(st.glare, 0, 1.6, 0.01, v => Math.round(v * 100) + '%', v => { st.glare = v; }))));
     el.append(h('p', { class: 'fine', style: { marginTop: '16px' }, text: 'The figure is ' + fmtN(Anatomy.structures) + ' named structures of a real body (brain, nerves and muscles), from Z-Anatomy and BodyParts3D (CC BY-SA 4.0).' }));
@@ -4994,7 +5060,7 @@ function openLook() {
     for (let i = 0; i < 520; i++) { const a = Rn() * TAU, r = Math.sqrt(Rn()) * 44, q = Rn(); x.fillStyle = q < 0.25 ? t.fg : t.areas[(i % 3)]; x.globalAlpha = 0.5 + 0.5 * Rn(); const s = q > 0.96 ? 3 : 1.6; x.fillRect(110 + Math.cos(a) * r * 1.5, 54 + Math.sin(a) * r, s, s); }
     tl.append(b);
   });
-  PALETTES.forEach(([id, name]) => { const list = id === 'aurora' ? Array.from({ length: 12 }, (_, i) => cssCol(aurora(i * 4.3 / 11, theme().ink))) : id === 'spectrum' ? SPECTRUM : id === 'areas' ? theme().areas : ['#ffffff', '#d0d0d0', '#a0a0a0', '#787878', '#bcbcbc', '#e4e4e4'].map(c => theme().ink ? '#' + c.slice(1).replace(/../g, hx => (255 - parseInt(hx, 16)).toString(16).padStart(2, '0')) : c), sw = h('i');
+  PALETTES.forEach(([id, name]) => { const list = id === 'opal' ? Array.from({ length: 12 }, (_, i) => cssCol(tract(i * 5.6 / 11, theme().ink, true))) : id === 'aurora' ? Array.from({ length: 12 }, (_, i) => cssCol(aurora(i * 4.3 / 11, theme().ink))) : id === 'spectrum' ? SPECTRUM : id === 'areas' ? theme().areas : ['#ffffff', '#d0d0d0', '#a0a0a0', '#787878', '#bcbcbc', '#e4e4e4'].map(c => theme().ink ? '#' + c.slice(1).replace(/../g, hx => (255 - parseInt(hx, 16)).toString(16).padStart(2, '0')) : c), sw = h('i');
     sw.style.background = 'linear-gradient(90deg,' + list.map((c, i) => c + ' ' + (i / list.length * 100).toFixed(1) + '% ' + ((i + 1) / list.length * 100).toFixed(1) + '%').join(',') + ')';
     pl.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(id === cur.palette), onclick: () => { show({ palette: id }); drawStars(); openLook(); } }, name, sw)); });
 }
@@ -5874,7 +5940,7 @@ window.WitFx = { attach: fxAttach, base: fxBase, kick: fxKick };
    Threads draw each living file as a line of light through everything it draws on, with its name travelling along it.
    A command bar reaches every view, page, space and entry by name. A view can be saved and come back to. A tour
    plays the views one after another. */
-const ZMIN = 0.005;                                       // how close the wheel goes: two hundred times the fitted view. Past that, on the figure, the wheel travels (see the dive)
+const ZMIN = 0.002;                                       // how close the wheel goes: five hundred times the fitted view. Past that, on the figure, the wheel travels (see the dive)
 st.threads = true; st.threadNames = true;
 const goBrain = () => { if (st.page !== 'brain') setPage('brain'); if (!st.open) openBrain(true); };
 const viewMid = () => [insC.l + (vw - insC.l - insC.r) / 2, insC.t + (vh - insC.t - insC.b) / 2];
@@ -5931,6 +5997,10 @@ const Dive = (function () {
   function disarm() { pass = null; document.body.classList.remove('passing'); U.scrub = null; U.far = null; U.nest = null; U.nestA = null; U.leave = 1; U.refP = null; U.birth = 0; U.seed = 0; U.foc = -1; }
   /* for the backdrop: where the pool of light lies (with the outer shape for the first part of the way, then with the inner one, and dark while it changes over) */
   const BG1 = { w: null, k: 1, cut: false }, BGP = { w: null, k: 1, cut: false };
+  const WH = { k: 0, eye: 1, lead: false };
+  function whirl() { const P = pass, on = lightOn() && st.page === 'brain' && lay && !lay.scaf && !lay.mixOf; WH.lead = !!P; WH.eye = 1;
+    if (!P) { const fig = lightOn() && st.page === 'brain' && lay && lay.scaf && !lay.mixOf; WH.lead = !!fig; WH.k = fig ? smooth(1.5, 10, fitDist / Math.max(cam.d, 1e-6)) : on && (cur.scope || []).length ? 1 : 0; return WH; }
+    const k0 = 1, sn = Math.sin(Math.PI * P.t); WH.k = k0 + (1 - k0) * smooth(0.05, 0.5, P.t); WH.eye = 1 + 2.6 * sn * sn; return WH; }      // going through, the eye opens wide, and what comes next comes out of it
   function bg() { const P = pass; if (!P) return BG1; const t = P.t, sd = t < 0.3 ? 0 : 1; BGP.cut = sd !== P.side; P.side = sd; BGP.w = sd ? null : P.M0; BGP.k = Math.max(1 - smooth(0.1, 0.26, t), smooth(0.36, 0.62, t)); return BGP; }
   /* in: from the closest view of the entry in hand */
   function begin(en, tgt) {
@@ -6032,11 +6102,11 @@ const Dive = (function () {
     if (back0 && t > back0) { back0 = 0; goal.d = floor(); }
     if (ms - last > 170) { last = ms; const was = e; if (!deep() && !(hold > t && e >= 0 && lay && lightOn())) e = -1; else if (t > hold) e = nearest(); if (e !== was) { U.foc = e; if (e >= 0) { fill(); cardH = card.offsetHeight || cardH; } else links = new Set(); } if (e >= 0) side = pickSide(); }
     let show = false;
-    if (e >= 0 && e < S.n && lay && lay.vis[e]) { const s = project(anchorPos(e)); if (s) { const Z = fitDist / Math.max(cam.d, 1e-6), off = Math.max(54, Math.min(86, 2.2 * Math.pow(Math.min(Z, 2.2), 0.45) * Math.pow(Math.max(Z / 2.2, 1), 0.8) * U.mark) + 18), w = 272, x = (side < 0 || s[0] + off + w > vw - insC.r - 8) && s[0] - off - w > insC.l + 8 ? s[0] - off - w : s[0] + off, y = clamp(s[1] - 34, insC.t + 8, vh - insC.b - 190); card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; show = true; box = [x - 6, y - 6, x + w + 6, y + cardH + 6]; } }
+    if (e >= 0 && e < S.n && lay && lay.vis[e]) { const s = project(anchorPos(e)); if (s) { const Z = fitDist / Math.max(cam.d, 1e-6), off = Math.max(54, Math.min(190, 2.2 * Math.pow(Math.min(Z, 2.2), 0.45) * Math.pow(Math.max(Z / 2.2, 1), 0.8) * U.mark) + 18), w = 272, x = (side < 0 || s[0] + off + w > vw - insC.r - 8) && s[0] - off - w > insC.l + 8 ? s[0] - off - w : s[0] + off, y = clamp(s[1] - 34, insC.t + 8, vh - insC.b - 190); card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; show = true; box = [x - 6, y - 6, x + w + 6, y + cardH + 6]; } }
     if (!show) box = null;
     if (show !== on) { on = show; card.classList.toggle('on', show); }
   }
-  return { tick, wheel, go, enter, out, drive, bg, ap: () => pass ? smooth(0.86, 1, pass.t) : 1, get passing() { return !!pass; }, get at() { return pass ? pass.t : -1; }, box: () => box, linked: j => links.has(j), get e() { return e; }, get next() { return nextE; }, get depth() { return trail.length; } };
+  return { tick, wheel, go, enter, out, drive, bg, whirl, ap: () => pass ? smooth(0.86, 1, pass.t) : 1, get passing() { return !!pass; }, get at() { return pass ? pass.t : -1; }, box: () => box, linked: j => links.has(j), get e() { return e; }, get next() { return nextE; }, get depth() { return trail.length; } };
 })();
 
 /* ----- zoom ----- */
