@@ -11,7 +11,13 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
   brain, your AI chats running down the cord and the nerves. Or as clusters, a grid, a wheel, spheres, shells, a
   vortex, a galaxy or a folder tree.
   Thirteen preset charts (stream, chord, clock, calendar and others) answer specific questions about your notes.
-- **Zoom and dive.** Scroll zooms toward the pointer. Up close, entries show their titles. Click a group to
+- **Zoom and dive.** Scroll zooms toward the pointer, two hundred times in on the figure, and nothing blurs. On the
+  way in the groups say where on the body they live, then the folders, then every entry becomes a small world: a ball
+  of dots, larger the longer the entry is, with a moon for each link. The entry in the middle shows a card. Scrolling
+  past the closest view goes inside it: its space as a galaxy, its folder as a vortex, its year as spheres, each
+  level a different shape, down to a handful of entries drawn as worlds, each ringed by its own words. From there
+  scrolling follows links from entry to entry, and scrolling back out climbs the way you came.
+  Up close, entries show their titles. Click a group to
   highlight it; click it twice to show only that group, broken down by folder, then by date, then by entry.
 - **Threads.** Summary notes are drawn as lines through the groups they draw from.
 - **Search and command bar.** `/` searches. `Cmd-K` (`Ctrl-K`) jumps to any view, page, space, theme or entry.
