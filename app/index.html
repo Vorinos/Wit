@@ -1145,15 +1145,13 @@ body.nx.jv #welfx{display:block;position:absolute;inset:0;width:100%;height:100%
 body.nx.jv #welcome .in{position:relative;width:min(860px,100%);gap:16px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
 body.nx.jv #welcome .in::before{content:"";position:absolute;z-index:-1;left:50%;top:-40px;width:min(760px,120%);height:330px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,.4) 60%,transparent);pointer-events:none}
 body.nx.jv #welcome .mk{display:none}
-body.nx.jv #welcome .in h1{position:relative;font-weight:300;font-size:clamp(44px,5.4vw,74px);line-height:1.02;letter-spacing:-.045em;margin:0 0 20px}
-body.nx.jv #welcome h1 .w{display:inline-block;white-space:nowrap}
-body.nx.jv #welcome h1 .l{display:inline-block;animation:welFocus 1.5s cubic-bezier(.2,.65,.15,1) both;animation-delay:calc(.25s + var(--i)*48ms)}
-body.nx.jv #welcome h1::after{content:attr(data-t);position:absolute;inset:0;color:transparent;pointer-events:none;background:linear-gradient(100deg,#fff 0%,#ffe0c2 14%,#ffc9e2 30%,#dcd0ff 46%,#c4e2ff 62%,#cff3ea 78%,#fff 92%);background-size:280% 100%;-webkit-background-clip:text;background-clip:text;mix-blend-mode:multiply;opacity:0;animation:welTint 3s ease 1.6s forwards,welDrift 46s ease-in-out 1.6s infinite alternate}
-@keyframes welFocus{0%{opacity:0;filter:blur(13px);transform:scale(1.05);text-shadow:0 0 .5em rgba(255,228,200,.95)}55%{opacity:1}100%{opacity:1;filter:blur(0);transform:none;text-shadow:0 0 0 rgba(255,228,200,0)}}
-@keyframes welTint{to{opacity:.72}}
-@keyframes welDrift{from{background-position:0% 0}to{background-position:100% 0}}
+body.nx.jv #welcome .in h1{position:relative;isolation:isolate;font-weight:300;font-size:clamp(44px,5.4vw,74px);line-height:1.02;letter-spacing:-.045em;margin:0 0 22px;color:#fff}
+body.nx.jv #welcome .in h1::before,body.nx.jv #welcome .in h1::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;color:transparent;background:linear-gradient(100deg,#ff9d63 0%,#ffd27a 12%,#9ef0bf 25%,#72d2ff 38%,#8a86ff 51%,#e38bff 64%,#ff86b8 77%,#ff9d63 90%,#ffd27a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;mix-blend-mode:screen;animation:welLight 38s linear infinite}
+body.nx.jv #welcome .in h1::before{z-index:-1;filter:blur(18px);opacity:.82;transform:translateY(2px)}
+body.nx.jv #welcome .in h1::after{filter:blur(2.6px);opacity:.5}
+@keyframes welLight{from{background-position:0% 0}to{background-position:-300% 0}}
 body.nx.jv #welcome .in .lede{max-width:470px;font-size:15px;line-height:1.65;color:rgba(255,255,255,.58)}
-@media (prefers-reduced-motion:reduce){body.nx.jv #welcome h1 .l{animation:none}body.nx.jv #welcome h1::after{animation:none;opacity:.72}}
+@media (prefers-reduced-motion:reduce){body.nx.jv #welcome .in h1::before,body.nx.jv #welcome .in h1::after{animation:none;background-position:-40% 0}}
 body.nx.jv #welcome h1{font-size:clamp(30px,3.5vw,44px);line-height:1.04;font-weight:700;letter-spacing:-.04em}
 body.nx.jv #welcome .lede{max-width:560px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.72)}
 body.nx.jv #welcome .ways{gap:14px;margin-top:22px}
@@ -5447,9 +5445,7 @@ async function removeMine() {
    three panes of glass blur it further. Thirty times a second, only while this screen is up; with motion reduced, one
    still picture. */
 document.querySelectorAll('#welcome .way').forEach(w => w.addEventListener('pointermove', e => { const r = w.getBoundingClientRect(); w.style.setProperty('--mx', (e.clientX - r.left) + 'px'); w.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true }));
-(() => { const h = document.getElementById('welTitle'); if (!h || h.dataset.t) return; const t = h.textContent.trim(); let i = 0;      // the title, a letter at a time (read as one by screen readers)
-  h.dataset.t = t; h.setAttribute('aria-label', t);
-  h.innerHTML = t.split(' ').map(w => '<span class="w" aria-hidden="true">' + [...w].map(c => '<span class="l" style="--i:' + (i++) + '">' + c + '</span>').join('') + '</span>').join(' '); })();
+(() => { const h = document.getElementById('welTitle'); if (h) h.dataset.t = h.textContent.trim(); })();      // the title's light layers draw the same words
 const WelFx = (function () {
   const cv = $('#welfx'); let gl = null, prog = null, U = null, raf = 0, on = false, last = 0, t0 = 0, dead = false;
   const FS = 'precision highp float; uniform vec2 uRes; uniform float uT; uniform vec3 uCam;\n' +
