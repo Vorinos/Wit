@@ -5454,12 +5454,12 @@ const WelFx = (function () {
     '  float tf = .2, ax = tf*uRes.x/uRes.y, sp = sin(uCam.y), cp = cos(uCam.y);\n' +
     '  vec3 E = vec3(0., sp, cp)*uCam.x, rd = normalize(vec3(0., -sp, -cp) + vec3(1., 0., 0.)*nd.x*ax + vec3(0., cp, -sp)*nd.y*tf); vec3 col = vec3(0.);\n' +
     '  if (rd.y < -.01) {\n' +
-    '    vec2 hp = (E + rd*(-E.y/rd.y)).xz; float q = max(length(hp), 1e-3), R = 3.6, rr = q/R, lr = log(rr), th = atan(hp.y, hp.x), Wd = 2.55, sw = fract((th - Wd*lr)/6.2831853);\n' +
-    '    float rho = lr*1.5; vec2 q1 = vec2(rho*1.6, sw*6.);\n' +
+    '    vec2 hp = (E + rd*(-E.y/rd.y)).xz; float q = max(length(hp), 1e-3), R = 3.6, rr = q/R, lr = log(rr), th = atan(hp.y, hp.x) + uT*.008, Wd = 2.55, sw = fract((th - Wd*lr)/6.2831853);\n' +
+    '    float rho = lr*1.5 + uT*.014; vec2 q1 = vec2(rho*1.6, sw*6.);\n' +
     '    float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);\n' +
     '    float ridg = pow(1. - abs(2.*fil - 1.), 3.), arms = smoothstep(.36, .74, n);\n' +
     '    float ck = fl(vec2(rho*.7 + 3.1, sw*3.), 3.), ck2 = fl(vec2(rho*.9 + 8.3, sw*5.), 5.);\n' +
-    '    vec2 dr = vec2(mix(sin(uT*.23), sin(uT*.14 + 2.), smoothstep(.3, .7, ck)), mix(cos(uT*.19 + 4.), cos(uT*.11 + 1.), smoothstep(.3, .7, ck2)));\n' +
+    '    vec2 dr = vec2(mix(sin(uT*.5), sin(uT*.31 + 2.), smoothstep(.3, .7, ck)), mix(cos(uT*.42 + 4.), cos(uT*.24 + 1.), smoothstep(.3, .7, ck2)));\n' +
     '    float hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5. + .2*dr.x, sw*3. + wv + .16*dr.y), 3.));\n' +
     '    float hB = fl(vec2(rho*1.2 + 9. + .26*dr.y, sw*6. + wv*.6 - .2*dr.x), 6.), hC = fl(vec2(rho*1.7 + 14. - .24*dr.x, sw*4. + wv*.8 + .22*dr.y), 4.);\n' +
     '    vec3 wa = vec3(.07, .36, .6), wb = vec3(.95, .34, .3);\n' +
@@ -5467,13 +5467,13 @@ const WelFx = (function () {
     '    vec3 cB = mix(wb, vec3(.92, .28, .58), smoothstep(.46, .64, hC)); cB = mix(cB, vec3(1., .74, .4), smoothstep(.48, .7, hB)*smoothstep(1.1, .3, rr));\n' +
     '    float lum = max(.45, 1. + .5*dr.x*smoothstep(.35, .65, ck2) + .35*dr.y*smoothstep(.65, .35, ck));\n' +
     '    float kf = fw(vec2(rho*6. + wv*2.2, sw*36. + wv*1.6), 36.), knot = smoothstep(.64, .84, kf)*arms*smoothstep(1.6, 2.8, q)*smoothstep(1.25, .8, rr);\n' +
-    '    float kt = .5 + .5*sin(uT*.55 + 18.85*fl(vec2(rho*2.3 + 1.7, sw*12.), 12.)), sg = signalAt(log(q/1.25), sw, uT);\n' +
+    '    float kt = .5 + .5*sin(uT*.16 + 18.85*fl(vec2(rho*2.3 + 1.7, sw*12.), 12.)), sg = signalAt(log(q/1.25), sw, uT*.3);\n' +
     '    float eye = smoothstep(1., 1.7, q), rim = exp(-sq((q - 1.45)/.42)), fall = 1./(1. + rr*rr*.9), edge = smoothstep(2.7, 1.5, rr);\n' +
     '    vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.16*fall, 0., 1.));\n' +
     '    col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum*1.5 + rim*.34*(.5 + .5*ridg))*eye;\n' +
     '    col += vec3(exp(-sq((q - 1.05)/.03)), exp(-sq((q - 1.04)/.03)), exp(-sq((q - 1.03)/.03)))*.36;\n' +
-    '    col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg);\n' +
-    '    col += vec3(1., .8, .46)*sg*(arms*(.2 + .95*ridg) + .03)*eye + vec3(1.)*sg*sg*arms*ridg*.3*eye;\n' +
+    '    col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 1.3*kt*kt*kt)*(.12 + .5*ridg);\n' +
+    '    col += (vec3(1., .8, .46)*sg*(arms*(.2 + .95*ridg) + .03)*eye + vec3(1.)*sg*sg*arms*ridg*.2*eye)*.4;\n' +
     '    col *= edge;\n' +
     '    /* a few stars: none of them yours yet */\n' +
     '    vec2 sc = gl_FragCoord.xy/2.6, si = floor(sc), sf = fract(sc) - .5; float sh = h2(si + 3.), sb = step(.955, sh)*pow(h2(si + 11.), 5.);\n' +
