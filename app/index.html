@@ -1137,10 +1137,30 @@ body.nx.jv .agent.done::before{box-shadow:none;background:var(--ng) url("data:im
 body.nx.jv .problems{background:rgba(255,90,80,.12);border-radius:14px}
 body.nx.jv #themeList button,body.nx.jv #paletteList button{border:0;background:var(--n2);border-radius:16px}
 body.nx.jv #themeList button[aria-checked="true"],body.nx.jv #paletteList button[aria-checked="true"]{background:var(--n3);box-shadow:inset 0 0 0 2px #fff}
-body.nx.jv #welcome{background:rgba(0,0,0,.88);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);animation:none}
-body.nx.jv #welcome h1{font-weight:700;letter-spacing:-.035em}
-body.nx.jv #welcome .way{position:relative;border:0;border-radius:24px;background:var(--n1);padding:20px;transition:background .2s,transform .3s var(--ns)}
-body.nx.jv #welcome .way:hover{background:var(--n2);transform:translateY(-2px)}
+/* the first screen. Behind it, the whirl seen far out of focus (#welfx, drawn by WelFx): lights as a lens draws them, round a dark eye where the words stand. The three ways in are panes of glass over that light */
+#welfx{display:none}
+body.nx.jv #welcome{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;padding:56px 24px}
+body.nx.jv #welfx{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:welin 1.4s ease both}
+@keyframes welin{from{opacity:0}}
+body.nx.jv #welcome .in{position:relative;width:min(860px,100%);gap:16px;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+body.nx.jv #welcome .in::before{content:"";position:absolute;z-index:-1;left:50%;top:-40px;width:min(760px,120%);height:330px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,.4) 60%,transparent);pointer-events:none}
+body.nx.jv #welcome .mk{width:50px;height:50px;margin-bottom:4px}
+body.nx.jv #welcome h1{font-size:clamp(30px,3.5vw,44px);line-height:1.04;font-weight:700;letter-spacing:-.04em}
+body.nx.jv #welcome .lede{max-width:560px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.72)}
+body.nx.jv #welcome .ways{gap:14px;margin-top:22px}
+body.nx.jv #welcome .way{position:relative;border:0;border-radius:26px;padding:22px 22px 20px;gap:9px;background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.35);transition:background .25s,transform .35s var(--ns)}
+body.nx.jv #welcome .way:hover{background:rgba(255,255,255,.095);transform:translateY(-3px)}
+body.nx.jv #welcome .way b{font-size:16px;letter-spacing:-.012em}
+body.nx.jv #welcome .way p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.68)}
+body.nx.jv #welcome .way a{color:#fff;text-decoration-color:rgba(255,255,255,.4)}
+body.nx.jv #welcome .way .pill{height:38px;padding:0 17px;margin-top:8px;font-size:14px}
+body.nx.jv #welcome .way .pill:not(.solid){background:rgba(255,255,255,.1);color:#fff;transition:background .2s}
+body.nx.jv #welcome .way .pill:not(.solid):hover{background:rgba(255,255,255,.18)}
+body.nx.jv #welcome :is(.pill,.linkbtn,a):focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:3px}
+body.nx.jv #welcome .fine{margin-top:10px;color:rgba(255,255,255,.46);font-size:12.5px;line-height:1.5}
+body.nx.jv #welcome .linkbtn{margin-top:2px;height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:rgba(255,255,255,.86);font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
+body.nx.jv #welcome .linkbtn:hover{background:rgba(255,255,255,.14);color:#fff}
+@media (max-width:820px){ body.nx.jv #welcome{padding:36px 16px} body.nx.jv #welcome .way{padding:18px} }
 body.nx.jv .palbox{background:var(--n1);border:0;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 30px 100px rgba(0,0,0,.7);animation:npin .3s var(--ne) both}
 body.nx.jv .palin{border-bottom-color:rgba(255,255,255,.07)}
 body.nx.jv #palList button{border-radius:12px}
@@ -1486,6 +1506,7 @@ body.nx.jv .okmark{display:grid;place-items:center;width:44px;height:44px;border
 </div>
 
 <section id="welcome" aria-labelledby="welTitle" hidden>
+  <canvas id="welfx" aria-hidden="true"></canvas>
   <div class="in">
     <svg class="mk" aria-hidden="true"><use href="#mark"/></svg>
     <h1 id="welTitle">Bring in your notes</h1>
@@ -4297,7 +4318,7 @@ function camSettling() {
 }
 function frameGap(ms) {
   if (!lay || !S.n) return 0;
-  if (!viewSeen) return 250;
+  if (!viewSeen || WelFx.on) return 250;
   if (st.page !== 'brain') return 100;
   if (ms - lastInput < 1800 || dragging || R.mix < 1 || Dive.passing || Cine.flying || st.playing || camSettling()) return 0;
   return 33;
@@ -5403,11 +5424,96 @@ async function removeMine() {
 /* ---------- First run. Until there is a record of your own, Wit opens on the screen above rather than on the invented
    sample (the owner's call, 2026-11-27: "it's like a demo with other thoughts and stuff, make it actually working").
    The sample is still there behind it, for anyone who wants to look around first, and says what it is. ---------- */
+/* Behind the first screen: the whirl itself, with nothing in it yet. The same cloud as inside the head (the same noise
+   wound along the same flow, the mind's colours drifting each in its own time, bright knots along the arms, the fine
+   ring, and the signal going out from the eye along some of the arms), seen from above and to one side, round a dark
+   eye where the words stand. It is a flat sheet here, worked out for every dot of the screen from where a ray from
+   the eye meets it, and drawn at half size, so it is a little soft, as a thing is that is not quite in focus; the
+   three panes of glass blur it further. Thirty times a second, only while this screen is up; with motion reduced, one
+   still picture. */
+const WelFx = (function () {
+  const cv = $('#welfx'); let gl = null, prog = null, U = null, raf = 0, on = false, last = 0, t0 = 0, dead = false;
+  const FS = 'precision highp float; uniform vec2 uRes; uniform float uT; uniform vec3 uCam;\n' +
+    'float h2(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }\n' +
+    'float hw(vec2 i, float P){ i.y = mod(i.y, P); return fract(sin(dot(i, vec2(127.1, 311.7)))*43758.5453); }\n' +
+    'float nw(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hw(i, P), hw(i + vec2(1., 0.), P), f.x), mix(hw(i + vec2(0., 1.), P), hw(i + vec2(1., 1.), P), f.x), f.y); }\n' +
+    'float fw(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 5; k++) { s += a*nw(p, P); p *= 2.; P *= 2.; a *= .5; } return s; }\n' +
+    'float fl(vec2 p, float P){ return .65*nw(p, P) + .35*nw(p*2., P*2.); }\n' +
+    'float sq(float x){ return x*x; }\n' +
+    'vec3 aces(vec3 x){ return clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.); }\n' +
+    'float sgh(float i, float j){ return fract(sin(i*127.1 + j*311.7)*43758.5453); }\n' +
+    'float sgn(float x, float j){ float i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return mix(sgh(mod(i, 7.), j), sgh(mod(i + 1., 7.), j), f); }\n' +
+    'float signalAt(float u, float sw, float T){ float s = 0.;\n' +
+    '  for (int k = 0; k < 3; k++) { float fk = float(k), cyc = T*.3 + fk*.371 + .13*fk*fk, a = fract(cyc)/.3, id = floor(cyc);\n' +
+    '    float F = a < .6 ? mix(-1.9, 0., a/.6) : (a - .6)*.74, sel = u < .05 ? 1. : smoothstep(.4, .58, sgn(sw*7., id*3.1 + fk*17.));\n' +
+    '    float w = u < F ? exp(-(F - u)*5.5) : exp(-(u - F)*(u - F)/.004);\n' +
+    '    s += w*sel*step(.34, sgh(id, fk*5.3 + 2.))*(1. - smoothstep(1.7, 2.02, F)); }\n' +
+    '  return s*step(1e-4, T); }\n' +
+    'void main(){\n' +
+    '  vec2 nd = gl_FragCoord.xy/uRes*2. - 1.; nd.y -= uCam.z;\n' +
+    '  float tf = .2, ax = tf*uRes.x/uRes.y, sp = sin(uCam.y), cp = cos(uCam.y);\n' +
+    '  vec3 E = vec3(0., sp, cp)*uCam.x, rd = normalize(vec3(0., -sp, -cp) + vec3(1., 0., 0.)*nd.x*ax + vec3(0., cp, -sp)*nd.y*tf); vec3 col = vec3(0.);\n' +
+    '  if (rd.y < -.01) {\n' +
+    '    vec2 hp = (E + rd*(-E.y/rd.y)).xz; float q = max(length(hp), 1e-3), R = 3.6, rr = q/R, lr = log(rr), th = atan(hp.y, hp.x), Wd = 2.55, sw = fract((th - Wd*lr)/6.2831853);\n' +
+    '    float rho = lr*1.5; vec2 q1 = vec2(rho*1.6, sw*6.);\n' +
+    '    float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);\n' +
+    '    float ridg = pow(1. - abs(2.*fil - 1.), 3.), arms = smoothstep(.36, .74, n);\n' +
+    '    float ck = fl(vec2(rho*.7 + 3.1, sw*3.), 3.), ck2 = fl(vec2(rho*.9 + 8.3, sw*5.), 5.);\n' +
+    '    vec2 dr = vec2(mix(sin(uT*.23), sin(uT*.14 + 2.), smoothstep(.3, .7, ck)), mix(cos(uT*.19 + 4.), cos(uT*.11 + 1.), smoothstep(.3, .7, ck2)));\n' +
+    '    float hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5. + .2*dr.x, sw*3. + wv + .16*dr.y), 3.));\n' +
+    '    float hB = fl(vec2(rho*1.2 + 9. + .26*dr.y, sw*6. + wv*.6 - .2*dr.x), 6.), hC = fl(vec2(rho*1.7 + 14. - .24*dr.x, sw*4. + wv*.8 + .22*dr.y), 4.);\n' +
+    '    vec3 wa = vec3(.07, .36, .6), wb = vec3(.95, .34, .3);\n' +
+    '    vec3 cA = mix(wa, vec3(.07, .58, .7), smoothstep(.42, .62, hB)); cA = mix(cA, vec3(.42, .3, .9), smoothstep(.5, .68, hC));\n' +
+    '    vec3 cB = mix(wb, vec3(.92, .28, .58), smoothstep(.46, .64, hC)); cB = mix(cB, vec3(1., .74, .4), smoothstep(.48, .7, hB)*smoothstep(1.1, .3, rr));\n' +
+    '    float lum = max(.45, 1. + .5*dr.x*smoothstep(.35, .65, ck2) + .35*dr.y*smoothstep(.65, .35, ck));\n' +
+    '    float kf = fw(vec2(rho*6. + wv*2.2, sw*36. + wv*1.6), 36.), knot = smoothstep(.64, .84, kf)*arms*smoothstep(1.6, 2.8, q)*smoothstep(1.25, .8, rr);\n' +
+    '    float kt = .5 + .5*sin(uT*.55 + 18.85*fl(vec2(rho*2.3 + 1.7, sw*12.), 12.)), sg = signalAt(log(q/1.25), sw, uT);\n' +
+    '    float eye = smoothstep(1., 1.7, q), rim = exp(-sq((q - 1.45)/.42)), fall = 1./(1. + rr*rr*.9), edge = smoothstep(2.7, 1.5, rr);\n' +
+    '    vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));\n' +
+    '    col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum*1.5 + rim*.34*(.5 + .5*ridg))*eye;\n' +
+    '    col += vec3(exp(-sq((q - 1.05)/.03)), exp(-sq((q - 1.04)/.03)), exp(-sq((q - 1.03)/.03)))*.36;\n' +
+    '    col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg);\n' +
+    '    col += vec3(1., .8, .46)*sg*(arms*(.2 + .95*ridg) + .03)*eye + vec3(1.)*sg*sg*arms*ridg*.3*eye;\n' +
+    '    col *= edge;\n' +
+    '    /* a few stars: none of them yours yet */\n' +
+    '    vec2 sc = gl_FragCoord.xy/2.6, si = floor(sc), sf = fract(sc) - .5; float sh = h2(si + 3.), sb = step(.955, sh)*pow(h2(si + 11.), 5.);\n' +
+    '    vec2 so = vec2(h2(si + 5.), h2(si + 7.))*.6 - .3; col += mix(vec3(.8, .88, 1.), vec3(1., .9, .76), h2(si + 9.))*sb*exp(-dot(sf - so, sf - so)*26.)*(.6 + .4*sin(uT*(1. + 2.*sh) + sh*40.))*(.25 + arms)*eye*edge*1.6;\n' +
+    '  }\n' +
+    '  col = max(col, 0.)*1.5; float mx = max(col.r, max(col.g, col.b));          // turned into what the screen shows the way the light in the brain is, so it is the same picture\n' +
+    '  col = pow(mix(col/max(mx, 1e-5)*aces(vec3(mx)).r, aces(col), .42), vec3(1./2.2))*.9;\n' +
+    '  col *= .95 + .1*h2(gl_FragCoord.xy + floor(uT*12.)*17.);\n' +
+    '  gl_FragColor = vec4(col, 1.); }';
+  function init() {
+    try { gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }) || cv.getContext('experimental-webgl'); } catch (e) { gl = null; }
+    if (!gl) return false;
+    const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o) || 'shader'); return o; };
+    try { prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 aP; void main(){ gl_Position = vec4(aP, 0., 1.); }')); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(prog, 0, 'aP'); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error('link'); }
+    catch (e) { if (window.console) console.warn('Wit: the first screen is plain', e); gl = null; return false; }
+    gl.useProgram(prog); U = { res: gl.getUniformLocation(prog, 'uRes'), t: gl.getUniformLocation(prog, 'uT'), cam: gl.getUniformLocation(prog, 'uCam') };
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); dead = true; }); cv.addEventListener('webglcontextrestored', () => { dead = false; gl = null; if (on) { on = false; set(true); } });
+    return true;
+  }
+  function size() { const r = cv.getBoundingClientRect(), w = Math.max(50, r.width), h = Math.max(50, r.height), k = clamp(0.5 * Math.min(window.devicePixelRatio || 1, 2), 0.5, 0.75); cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
+  function draw(ms) {
+    raf = 0; if (!on || !gl || dead) return; if (!REDUCED) raf = requestAnimationFrame(draw); if (ms - last < 30 && !REDUCED) return; last = ms;
+    const asp = cv.width / cv.height;
+    gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform1f(U.t, REDUCED ? 0 : 40 + (ms - t0) / 1000);
+    gl.uniform3f(U.cam, clamp(Math.min(1 / (0.2 * asp * 0.7), Math.sin(0.62) / (0.2 * 0.7)), 2.2, 9), 0.62, 0);       // far enough off that what is written stands inside the eye
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function set(v) {
+    v = !!v && !!cv && getComputedStyle(cv).display !== 'none'; if (v === on) return; on = v; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!on) return; if (!gl && !init()) { on = false; return; } if (!t0) t0 = performance.now(); size(); last = 0; raf = requestAnimationFrame(draw);
+  }
+  addEventListener('resize', () => { if (on) { size(); if (REDUCED && !raf) raf = requestAnimationFrame(draw); } });
+  return { set, get on() { return on; } };
+})();
 const Welcome = (function () {
   const el = $('#welcome'), D = window.witDesktop || null; let skipped = false;
   function sync() {
     const sample = !!(S.rec && S.rec.sample), want = sample && !skipped && !!st.app;
-    if (el.hidden === want) { el.hidden = !want; if (want) setTimeout(() => { const b = $('#welFolder'); if (b && !el.hidden) b.focus(); }, 80); }
+    if (el.hidden === want) { el.hidden = !want; WelFx.set(want); if (want) setTimeout(() => { const b = $('#welFolder'); if (b && !el.hidden) b.focus(); }, 80); }
     document.body.classList.toggle('sampling', sample && skipped && !!st.app);
   }
   $('#welFolder').addEventListener('click', () => { openAdd(); $('#inFolder').click(); });
