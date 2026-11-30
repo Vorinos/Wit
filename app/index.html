@@ -1157,9 +1157,9 @@ body.nx.jv #welcome .way .pill{height:38px;padding:0 17px;margin-top:8px;font-si
 body.nx.jv #welcome .way .pill:not(.solid){background:rgba(255,255,255,.1);color:#fff;transition:background .2s}
 body.nx.jv #welcome .way .pill:not(.solid):hover{background:rgba(255,255,255,.18)}
 body.nx.jv #welcome :is(.pill,.linkbtn,a):focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:3px}
-body.nx.jv #welcome .fine{margin-top:10px;color:rgba(255,255,255,.46);font-size:12.5px;line-height:1.5}
-body.nx.jv #welcome .linkbtn{margin-top:2px;height:36px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:rgba(255,255,255,.86);font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
-body.nx.jv #welcome .linkbtn:hover{background:rgba(255,255,255,.14);color:#fff}
+body.nx.jv #welcome .fine{margin-top:10px;color:rgba(255,255,255,.62);font-size:12.5px;line-height:1.5;text-shadow:0 0 14px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.7)}
+body.nx.jv #welcome .linkbtn{margin-top:2px;height:36px;padding:0 16px;border-radius:999px;background:rgba(10,10,14,.34);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:rgba(255,255,255,.9);font-size:13px;font-weight:600;text-decoration:none;transition:background .2s}
+body.nx.jv #welcome .linkbtn:hover{background:rgba(255,255,255,.12);color:#fff}
 @media (max-width:820px){ body.nx.jv #welcome{padding:36px 16px} body.nx.jv #welcome .way{padding:18px} }
 body.nx.jv .palbox{background:var(--n1);border:0;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.09),0 30px 100px rgba(0,0,0,.7);animation:npin .3s var(--ne) both}
 body.nx.jv .palin{border-bottom-color:rgba(255,255,255,.07)}
@@ -5469,7 +5469,7 @@ const WelFx = (function () {
     '    float kf = fw(vec2(rho*6. + wv*2.2, sw*36. + wv*1.6), 36.), knot = smoothstep(.64, .84, kf)*arms*smoothstep(1.6, 2.8, q)*smoothstep(1.25, .8, rr);\n' +
     '    float kt = .5 + .5*sin(uT*.55 + 18.85*fl(vec2(rho*2.3 + 1.7, sw*12.), 12.)), sg = signalAt(log(q/1.25), sw, uT);\n' +
     '    float eye = smoothstep(1., 1.7, q), rim = exp(-sq((q - 1.45)/.42)), fall = 1./(1. + rr*rr*.9), edge = smoothstep(2.7, 1.5, rr);\n' +
-    '    vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));\n' +
+    '    vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.16*fall, 0., 1.));\n' +
     '    col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum*1.5 + rim*.34*(.5 + .5*ridg))*eye;\n' +
     '    col += vec3(exp(-sq((q - 1.05)/.03)), exp(-sq((q - 1.04)/.03)), exp(-sq((q - 1.03)/.03)))*.36;\n' +
     '    col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg);\n' +
@@ -5479,7 +5479,7 @@ const WelFx = (function () {
     '    vec2 sc = gl_FragCoord.xy/2.6, si = floor(sc), sf = fract(sc) - .5; float sh = h2(si + 3.), sb = step(.955, sh)*pow(h2(si + 11.), 5.);\n' +
     '    vec2 so = vec2(h2(si + 5.), h2(si + 7.))*.6 - .3; col += mix(vec3(.8, .88, 1.), vec3(1., .9, .76), h2(si + 9.))*sb*exp(-dot(sf - so, sf - so)*26.)*(.6 + .4*sin(uT*(1. + 2.*sh) + sh*40.))*(.25 + arms)*eye*edge*1.6;\n' +
     '  }\n' +
-    '  col = max(col, 0.)*1.5; float mx = max(col.r, max(col.g, col.b));          // turned into what the screen shows the way the light in the brain is, so it is the same picture\n' +
+    '  col = max(col, 0.); col = max(mix(vec3(dot(col, vec3(.3, .55, .15))), col, 1.35), 0.)*1.5; float mx = max(col.r, max(col.g, col.b));          // turned into what the screen shows the way the light in the brain is, so it is the same picture\n' +
     '  col = pow(mix(col/max(mx, 1e-5)*aces(vec3(mx)).r, aces(col), .42), vec3(1./2.2))*.9;\n' +
     '  col *= .95 + .1*h2(gl_FragCoord.xy + floor(uT*12.)*17.);\n' +
     '  gl_FragColor = vec4(col, 1.); }';
@@ -5499,7 +5499,7 @@ const WelFx = (function () {
     raf = 0; if (!on || !gl || dead) return; if (!REDUCED) raf = requestAnimationFrame(draw); if (ms - last < 30 && !REDUCED) return; last = ms;
     const asp = cv.width / cv.height;
     gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(U.res, cv.width, cv.height); gl.uniform1f(U.t, REDUCED ? 0 : 40 + (ms - t0) / 1000);
-    gl.uniform3f(U.cam, clamp(Math.min(1 / (0.2 * asp * 0.7), Math.sin(0.62) / (0.2 * 0.7)), 2.2, 9), 0.62, 0);       // far enough off that what is written stands inside the eye
+    const wc = window.__welCam; gl.uniform3f(U.cam, wc ? wc[0] : clamp(Math.max(5.8, 8.4 / asp), 5.8, 16), wc ? wc[1] : 0.66, wc ? wc[2] : 0.22);       // far enough off that the eye is a dark lens a little over half the screen wide, set high, with the cloud all round it: the words stand in it, the cards lie across its rim. Narrow windows stand further off, so it never fills them
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function set(v) {
