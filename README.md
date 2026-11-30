@@ -8,19 +8,22 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
 ## Features
 
 - **Views.** The record drawn on a human figure made of light: skin and muscle as glass, your notes lighting the
-  brain, your AI chats running down the cord and the nerves. Or as clusters, a grid, a wheel, spheres, shells, a
+  brain, your AI chats running down the cord and the nerves, standing on black over a floor of soap film whose
+  colours come as rings. Or as clusters, a grid, a wheel, spheres, shells, a
   vortex, a galaxy or a folder tree.
   Thirteen preset charts (stream, chord, clock, calendar and others) answer specific questions about your notes.
 - **Zoom and dive.** Scroll zooms toward the pointer, five hundred times in, and nothing blurs. On the way in the
   groups say where on the body they live, then the folders.
-- **The whirl inside the head.** Close in on the head and the notes leave the surface of the brain and wind into a
-  whirl inside it: thick cloud of two colours winding in toward a dark eye with a white ring round it, and in the
-  cloud your notes as stars. An arm for every space, a strand in each arm for every folder, every note a star with
-  its own words trailing along the flow, the newest nearest the eye. It is a place, not a film: it does not turn or
-  repeat. The wheel leads how far it has formed, both ways; drag to turn it and look at it from any side; the
-  timeline carves it by date; click the name of an arm to light it. Closer in, the notes are named, and each becomes
-  a seed head: dots set the way a sunflower sets its seeds, more of them the longer the note is, one lit white for
-  each link, no two alike. The note in the middle shows a card.
+- **The whirl inside the head.** Inside the head there is a whirl, and it is always there: thick cloud of two
+  colours winding in toward a dark eye with a fine ring of light round it. From outside it shows through the brain
+  as a thin disc. Your notes belong to it. From far off they are seen on the brain; come nearer and the brain's
+  surface thins and more and more of them are seen in the whirl instead, as stars: the longest notes first, then
+  the rest, then the fine dust of their words, then their names. Nothing forms and nothing flies; the wheel only
+  decides how much of what is there you are near enough to see, both ways. An arm for every space, a lane in each
+  arm for every folder, the newest nearest the eye. Drag to
+  turn it and look at it from any side; the timeline carves it by date; click the name of an arm to light it.
+  Closer still each note becomes a seed head: dots set the way a sunflower sets its seeds, more of them the longer
+  the note is, one lit white for each link, no two alike. The note in the middle shows a card.
 - **Through the eye, and on in.** Aim at the eye and keep scrolling and you go down its throat, with no cut, and
   out into every note strung through time as a funnel. Keep scrolling at an entry and you go inside it: what was
   round it flies outward and goes dark, and what it is filed in grows out of the entry itself until it fills the
