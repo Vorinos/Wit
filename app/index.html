@@ -4215,10 +4215,32 @@ function sizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2); let k = dpr * scale; const capPx = 5.2e6; if (vw * vh * k * k > capPx) k = Math.sqrt(capPx / (vw * vh));
   U.dpr = k; R.resize(vw * k, vh * k); labs.forEach(l => { l.w = 0; });
 }
+/* How often the sheet is drawn. While anything moves because of you (a drag, the wheel, a key, the pointer) or by
+   itself (a change of shape, a passage, a flight, the timeline playing, the view still settling), every frame the
+   screen offers. At rest, with only the slow turn and the small lights going, thirty a second: it looks the same and
+   costs the card half or less, so a laptop stays cool and quiet. Under a page, ten; scrolled out of sight, four. */
+let lastInput = -1e9, lastDrawMs = -1e9, fullPrev = false, viewSeen = true;
+['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true }));
+if (window.IntersectionObserver) new IntersectionObserver(es => { viewSeen = es[es.length - 1].isIntersecting; lastInput = performance.now(); }).observe(viewEl);
+function camSettling() {
+  if (Math.abs(Math.log(Math.max(cam.d, 1e-9) / Math.max(goal.d, 1e-9))) > 0.003 || Math.abs(cam.pitch - goal.pitch) > 0.003) return true;
+  if (!st.turning && Math.abs(cam.yaw - goal.yaw) > 0.003) return true;
+  for (let k = 0; k < 3; k++) if (Math.abs(cam.t[k] - goal.t[k]) > cam.d * 0.002) return true;
+  return false;
+}
+function frameGap(ms) {
+  if (!lay || !S.n) return 0;
+  if (!viewSeen) return 250;
+  if (st.page !== 'brain') return 100;
+  if (ms - lastInput < 1800 || dragging || R.mix < 1 || Dive.passing || Cine.flying || st.playing || camSettling()) return 0;
+  return 33;
+}
 function frame(ms) {
+  const gap = frameGap(ms); if (gap && ms - lastDrawMs < gap - 4) { requestAnimationFrame(frame); return; }
+  const timed = !gap && fullPrev; fullPrev = !gap; lastDrawMs = ms;      // only back-to-back frames at full pace say how fast the card is
   const t = ms / 1000, dt = Math.min(0.1, Math.max(0.001, t - lastT)); lastT = t;
   if (lay && S.n) {
-    if (dt > 0.034) { slow++; fast = 0; } else if (dt < 0.02) { fast++; slow = Math.max(0, slow - 1); }
+    if (timed) { if (dt > 0.034) { slow++; fast = 0; } else if (dt < 0.02) { fast++; slow = Math.max(0, slow - 1); } }
     if (slow > 50 && scale > 0.55) { scale = Math.max(0.55, scale * 0.85); slow = 0; sizeCanvas(); }
     if (fast > 900 && scale < 1) { scale = Math.min(1, scale * 1.1); fast = 0; sizeCanvas(); }
     const turn = st.turning && !dragging && t > lastTouch + 1.2 && st.open;
@@ -6954,7 +6976,7 @@ var Nx = (function () {
 const VIB = /[?&]vibrancy/.test(location.search); if (VIB) { document.documentElement.style.background = 'transparent'; document.body.classList.add('vib'); document.body.dataset.glass = (location.search.match(/[?&]glass=(clear|frosted|solid)/) || [])[1] || 'clear'; document.body.prepend(h('div', { id: 'dragbar', 'aria-hidden': 'true' })); }
 applyLook(curLook()); applyIcons(curIcons()); sideInit(); navPlateInit(); exploreBoot();
 const DESKTOP = location.protocol === 'file:' && !/[?&]site/.test(location.search);
-function enterApp() { st.app = true; document.body.classList.add('app'); Welcome.sync(); window.scrollTo(0, 0); requestAnimationFrame(() => { sizeCanvas(); refit(false); drawTimeline(); }); if (!DESKTOP && location.hash !== '#brain') try { history.replaceState(null, '', '#brain'); } catch (e) { /* a sandboxed frame may refuse; the page works without the hash */ } }
+function enterApp() { st.app = true; document.body.classList.add('app'); Backdrop.set(false); Welcome.sync(); window.scrollTo(0, 0); requestAnimationFrame(() => { sizeCanvas(); refit(false); drawTimeline(); }); if (!DESKTOP && location.hash !== '#brain') try { history.replaceState(null, '', '#brain'); } catch (e) { /* a sandboxed frame may refuse; the page works without the hash */ } }
 function leaveApp() { if (DESKTOP) return; st.app = false; document.body.classList.remove('app'); Welcome.sync(); Backdrop.set(true); requestAnimationFrame(() => { sizeCanvas(); refit(false); drawTimeline(); }); if (location.hash === '#brain') try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* as above */ } }
 function openBrain(quiet) { if (st.open) return; st.open = true; document.body.classList.add('open'); lastTouch = perf(); if (!quiet) play(0.02, 2.4); }
 function closeBrain() { st.open = false; document.body.classList.remove('open'); select(-1); stopPlay(false); setTip(null); }
@@ -7004,7 +7026,7 @@ function randomView() {
   window.addEventListener('resize', onSize);
   if (typeof ResizeObserver === 'function') new ResizeObserver(onSize).observe(viewEl);
   window.addEventListener('hashchange', () => { if (location.hash === '#brain' && !st.app) { enterApp(); openBrain(); } else if (location.hash !== '#brain' && st.app) leaveApp(); });
-  document.addEventListener('visibilitychange', () => { Backdrop.set(!document.hidden && !VIB); });
+  document.addEventListener('visibilitychange', () => { Backdrop.set(!document.hidden && !VIB && !st.app); });
   /* the questions on the page open in the window above */
   const al = $('#answerList'); ANSWERS.forEach(a => al.append(h('button', { type: 'button', onclick: () => { $('#win').scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); setPage('brain'); if (!st.open) openBrain(true); select(-1); show({ form: a.id, mode: 'table', a: a.a, ao: 'date', b: a.b, bo: a.bo || 'count', blend: 1 }, { fx: true }); } }, h('b', { text: a.name }), h('span', { text: a.q }), h('em', { text: 'Show it' }))));
 })();
@@ -7021,7 +7043,7 @@ async function boot() {
   Object.assign(cam, { d: goal.d, pitch: goal.pitch, yaw: goal.yaw }); cam.t = goal.t.slice(); shift[0] = shiftGoal[0]; shift[1] = shiftGoal[1]; Cine.still();
   setPlayIcon();
   if (DESKTOP || location.hash === '#brain') enterApp();
-  if (!VIB) Backdrop.set(true);
+  if (!VIB && !st.app) Backdrop.set(true);
   requestAnimationFrame(frame);
   requestAnimationFrame(() => requestAnimationFrame(() => { sizeCanvas(); refit(true); Object.assign(cam, { d: goal.d }); cam.t = goal.t.slice(); document.body.classList.add('ready'); }));
   /* the mark has about a second to draw itself in; then the black opens as a dithered iris and the record draws itself in behind it */
