@@ -22,6 +22,12 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
   decides how much of what is there you are near enough to see, both ways. An arm for every space, a lane in each
   arm for every folder, the newest nearest the eye. Drag to
   turn it and look at it from any side; the timeline carves it by date; click the name of an arm to light it.
+  It is not a flat plate and it is not still. It fills the brain, longer front to back than side to side, with
+  depth about its middle and a rim that bends a little, so from the side the whole mind is a galaxy seen edge on.
+  Its colours are the mind's own (deep blue, teal, violet, coral, pink, gold toward the middle) and they drift,
+  each part in its own time; knots along the arms burn up and die down. And the light that runs up the nerves
+  from the body does not stop at the skull: it comes up a stem into the eye and goes out along some of the arms,
+  lighting the cloud and the stars it passes, a different part each time.
   Closer still each note becomes a seed head: dots set the way a sunflower sets its seeds, more of them the longer
   the note is, one lit white for each link, no two alike. The note in the middle shows a card.
 - **Through the eye, and on in.** Aim at the eye and keep scrolling and you go down its throat, with no cut, and

@@ -2353,11 +2353,11 @@ const Layouts = (function () {
       /* what goes into the whirl: the notes, where notes and chats are both there (the chats keep to the nerves); everything, where the record is all of one kind. Where the head is, is read from what is filed on the brain itself */
       for (const e of order) { if (!vis[e] || slotOf[e] < 0) continue; const onBrain = two ? S.layer[e] === 0 : Anatomy.inBrain(slotOf[e]); if (two && !onBrain) continue; inH[e] = 1; nh++; if (!onBrain) continue; const s = slotOf[e] * 3, x = fig[s], y = fig[s + 1], z = fig[s + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
       if (nh >= 12 && x1 > x0 && z1 > z0) {
-        const Rd = 0.47 * Math.min(x1 - x0, z1 - z0), c = [(x0 + x1) / 2, y0 + (y1 - y0) * 0.62, (z0 + z1) / 2]; head = { c, R: Rd, n: nh };
+        const Rd = 0.47 * Math.min(x1 - x0, z1 - z0), c = [(x0 + x1) / 2, y0 + (y1 - y0) * 0.62, (z0 + z1) / 2], ez = clamp((z1 - z0) / (x1 - x0), 1, 1.42); head = { c, R: Rd, n: nh };      // ez: how much longer the brain is front to back than side to side; the whirl is drawn out by as much, to fill it
         {
           const inn = !!v.inner, r0 = Rd * 0.105, rIn = r0 * 1.34, Wd = 2.55, D = r0 * 0.9, fdA = Store.field('space'), gcolA = ctx.gcol('space'), by = new Map(), word = two || S.notes ? 'note' : 'entry';
           for (const e of S.byDate) if (inH[e]) { const k = fdA.of[e]; let a = by.get(k); if (!a) by.set(k, a = []); a.push(e); }        // every arm, oldest first
-          const ks = Array.from(by.keys()).sort((p, q) => p - q), wa = shares(ks.map(k => by.get(k).reduce((t, e) => t + M.eCount[e], 0)), TAU, 0.8, TAU * 0.03), hgt = r => -D / ((r / r0) * (r / r0) + 0.15);
+          const ks = Array.from(by.keys()).sort((p, q) => p - q), wa = shares(ks.map(k => by.get(k).reduce((t, e) => t + M.eCount[e], 0)), TAU, 0.8, TAU * 0.03), hgt = r => -D / ((r / r0) * (r / r0) + 0.15), warp = (r, a) => Rd * 0.03 * Math.min(r * r / (Rd * Rd), 1.6) * Math.sin(a - 0.6), thk = r => Rd * (0.004 + 0.014 * Math.min(r / Rd, 1.2) + 0.07 * Math.exp(-r * r / (0.16 * Rd * Rd)) * smooth(r0 * 1.2, r0 * 4.5, r));      // the disc is not flat: its rim is bent a little, and it has depth, most about the middle (the shader bends and lifts the cloud the same way)
           if (inn) { discE = new Uint8Array(n); discP = new Uint8Array(P); seqOf = new Float32Array(n).fill(0.5); } const arms = [], lane = new Float32Array(n), laneW = new Float32Array(n); let a0 = 0;
           ks.forEach((k, ai) => {
             const list = by.get(k), m = list.length, w = wa[ai], name = String(fdA.vals[k].label), col = gcolA[k] || null;
@@ -2375,11 +2375,11 @@ const Layouts = (function () {
               for (let j = 0; j < cnt; j++) {
                 const p = p0 + j, f = j ? (((j + 1) >> 1) * 2) / (cnt + 1) : 0, dl = j ? (j & 1 ? 1 : -1) * 0.6 * len * Math.pow(f, 0.85) / (r * 1.07) : 0, rj = r * Math.exp(dl / Wd), tj = th + dl, cs = Math.cos(tj), sn = Math.sin(tj);
                 const tx = rj / Wd * cs - rj * sn, tz = rj / Wd * sn + rj * cs, tl = Math.hypot(tx, tz) || 1, off = j ? M.g2[p] * wd * (1 - 0.8 * f) : 0, x = rj * cs - tz / tl * off, z = rj * sn + tx / tl * off, rr = Math.hypot(x, z);       // across the flow the trail is widest just behind the star, and thins to nothing
-                discP[p] = 1; set(p, c[0] + x, c[1] + hgt(rr) + (j ? M.g3[p] * (0.0015 + 0.009 * rr / Rd) : 0), c[2] + z);
+                discP[p] = 1; set(p, c[0] + x, c[1] + hgt(rr) + warp(rr, Math.atan2(z, x)) + M.g3[p] * thk(rr) * (j ? 1 : 0.4), c[2] + z * (1 + (ez - 1) * smooth(r0 * 2.2, Rd * 0.55, rr)));
               }
             }
             const am = a0 + w / 2; arms.push({ a0, col });
-            if (inn) lab(name, c[0] + Rd * 1.04 * Math.cos(am), c[1], c[2] + Rd * 1.04 * Math.sin(am), 'call', { sub: fmtN(m) + ' ' + (m === 1 ? word : word === 'entry' ? 'entries' : word + 's'), w: 1e14 + m, col, sel: { f: ['space'], k: [name] }, small: 1, fl: 1, kr: [0.9, 9] });
+            if (inn) lab(name, c[0] + Rd * 1.04 * Math.cos(am), c[1] + warp(Rd * 1.04, am), c[2] + Rd * 1.04 * Math.sin(am) * ez, 'call', { sub: fmtN(m) + ' ' + (m === 1 ? word : word === 'entry' ? 'entries' : word + 's'), w: 1e14 + m, col, sel: { f: ['space'], k: [name] }, small: 1, fl: 1, kr: [0.9, 9] });
             a0 += w;
           });
           if (inn) lab('Through the eye', c[0], c[1] - D * 0.7, c[2], 'eye', { sub: 'all ' + fmtN(nh) + ' ' + (word === 'entry' ? 'entries' : word + 's') + ', strung through time', w: 3e15, dr: [r0 * 3, r0 * 12.5] });
@@ -2387,7 +2387,7 @@ const Layouts = (function () {
           for (let i = 0; i < nA; i++) { const q = arms[i].col || [0.6, 0.72, 1]; armC[i * 3] = q[0]; armC[i * 3 + 1] = q[1]; armC[i * 3 + 2] = q[2]; armA[i] = arms[i].a0 / TAU; }
           /* the light of its stars, from the eye out to the rim: a warm white turning to a cool one. The colour in the whirl is the cloud's */
           for (let i = 0; i < 7; i++) { const f = i / 6; ramp[i * 3] = 1 - 0.26 * f; ramp[i * 3 + 1] = 0.92 - 0.05 * f; ramp[i * 3 + 2] = 0.82 + 0.18 * f; }
-          whirl = { c, R: Rd, r0, D, W: Wd, n: nh, nA, arm: armC, armA, ramp };
+          whirl = { c, R: Rd, r0, D, W: Wd, n: nh, nA, arm: armC, armA, ramp, ez, J: v.figure === 'human' ? [c[0], c[1] - 1.12 * Rd, c[2] - 0.27 * Rd] : [c[0], c[1] - 1.1 * Rd, c[2]] };      // J: where the cord comes up into the head, and the whirl's stem goes down to meet it
         }
       }
     }
@@ -2954,7 +2954,15 @@ void main(){
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
-uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd;
+uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
+float sgh(float i, float j){ return fract(sin(i*127.1 + j*311.7)*43758.5453); }
+float sgn(float x, float j){ float i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return mix(sgh(mod(i, 7.), j), sgh(mod(i + 1., 7.), j), f); }
+float signalAt(float u, float sw, float T){ float s = 0.;
+  for (int k = 0; k < 3; k++) { float fk = float(k), cyc = T*.3 + fk*.371 + .13*fk*fk, a = fract(cyc)/.3, id = floor(cyc);
+    float F = a < .6 ? mix(-1.9, 0., a/.6) : (a - .6)*.74, sel = u < .05 ? 1. : smoothstep(.4, .58, sgn(sw*7., id*3.1 + fk*17.));
+    float w = u < F ? exp(-(F - u)*5.5) : exp(-(u - F)*(u - F)/.004);
+    s += w*sel*step(.34, sgh(id, fk*5.3 + 2.))*(1. - smoothstep(1.7, 2.02, F)); }
+  return s*step(1e-4, T); }
 varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 ` + SLIP + `float ease(float x){ return mix(1. - pow(1. - x, 3.2), x*x*x*(x*(x*6. - 15.) + 10.), uIO); }
 vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; i < 7; i++) c = mix(c, uRamp[i], clamp(x - float(i - 1), 0., 1.)); return c; }      // the whirl's colours, from its eye (0) out to its rim (1)
@@ -3004,6 +3012,11 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k);
   float dust = dk*(1. - anch), star = dk*anch, lng = clamp((aMeta.x - 1.5)/.6, 0., 1.);                       // in the whirl an entry's own points are fine dust beside it, and the entry is the star: most are pinpoints, and the longer the entry the larger and brighter its star
   s *= mix(1., .46 + 1.2*lng*lng, star)*(1. - .5*dust)*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk); col *= mix(1., .85 + 1.5*lng, star)*(1. - .45*dust)*(1. + .2*dk*(1. - wx)*(1. - wx))*(1. + star*.12*sin(uT*(.7 + seed*1.9) + seed*50.));
+  if (dk > 0.) {                                                               // in the whirl: what comes up from the body lights the stars it passes (the same signal the cloud shows), and a few burn far brighter than the rest, as a few do on the brain
+    vec2 wr = pf.xz - uWd.xz; wr.y /= 1. + (uWe - 1.)*smoothstep(uWd.w*.231, uWd.w*.55, length(wr)); wr.y = (pf.z - uWd.z)/(1. + (uWe - 1.)*smoothstep(uWd.w*.231, uWd.w*.55, length(wr))); float wrl = max(length(wr), 1e-4), sg = signalAt(log(wrl/(uWd.w*.13125)), fract((atan(wr.y, wr.x) - 2.55*log(wrl/uWd.w))/6.2831853), uT)*dk;
+    col *= 1. + 3.2*sg; col = mix(col, vec3(1., .86, .6)*max(col.r, max(col.g, col.b)), .5*min(sg, 1.)); s *= 1. + .3*min(sg, 1.5);
+    float hotS = step(.975, seed)*dk; col *= 1. + 2.6*hotS*(.7 + .3*sin(uT*(.8 + seed*2.2) + seed*40.)); col = mix(col, vec3(max(col.r, max(col.g, col.b))), .3*hotS); s *= 1. + .45*hotS;
+  }
   float air = fly*max(uPass, dz*(uDisc.y - uDisc.x)); s = min(s*(1. - .3*air), mix(1e3, 4.5*uDp, smoothstep(.1, .45, air))); float pk = mix(mix(1., mix(uLeave, smoothstep(0., .22, t), born), inn)*mix(1., uLeave, lv), uSeed, mine*(1. - born)); col *= 1. - .35*air;                                              // on its way through a passage a point is fine dust, so the way stays clear
   float hot = uHot*step(.5, k); col *= 1. + hot*5.*body + hot*.5; s *= 1. + hot*.6*body;                      // while only some are lit, those stand out of the body like lamps
   if (aLit > 1.5) { col = mix(col, vec3(1.), .5)*2.4 + .04; s = max(s, 1.4)*1.8; }
@@ -3012,7 +3025,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   col *= 1. + uFx.z*.5;
   float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit)*(1. - uIn*body);
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
-  col *= pk*seen*(1. - .94*uIn*body);                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
+  col *= pk*seen*(1. - .94*uIn*body*(1. - .72*step(c, 2.5)*smoothstep(-2.6, -.6, pf.y)));                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
   if (hide) clip = vec4(2., 2., 2., 1.);
   place(clip, min(s*mix(1., 2., star*(1. - gl)), mix(78., uCap, gl)), col, uOcc*(1. - body)*pk*seen*(1. - uThin*dk*(1. - gl)), mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
   vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star*(1. - gl));      // a star of the whirl: a fine white core, and its own colour faintly round it
@@ -3126,48 +3139,95 @@ void main(){
      repeat: it is a place, and going in toward the eye is simply getting nearer to it. The stars in it are the entries
      themselves (see the layout). It reaches out past the stars, so that from inside it fills the sheet. */
   const VS_WH = `attribute vec2 aRT;
-uniform mat4 uVP; uniform vec3 uEye, uWc, uNestA; uniform vec4 uNest, uWs;
-varying vec3 vP; varying float vD;
+uniform mat4 uVP; uniform vec3 uEye, uWc, uNestA, uJoin; uniform vec4 uNest, uWs; uniform float uLift, uEz;
+varying vec3 vP; varying float vD; varying vec2 vS;
 void main(){
-  float R = uWs.x, r0 = uWs.y, D = uWs.z, rmin = r0*.1, r = rmin*pow(R*2.7/rmin, aRT.x), th = aRT.y, q = r/r0, den = q*q + .15, dh = 2.*D*q/(r0*den*den);
-  vec3 p = uWc + vec3(r*cos(th), -D/den, r*sin(th)), pw = uNest.xyz + uNest.w*(p - uNestA), V = uEye - pw;
-  vP = vec3(log(r/R), th, dot(normalize(vec3(-dh*cos(th), 1., -dh*sin(th))), normalize(V))); vD = length(V)/uNest.w;
+  float R = uWs.x, r0 = uWs.y, D = uWs.z, rmin = r0*.1, th = aRT.y; vec3 p;
+  if (aRT.x >= 0.) {
+    float r = rmin*pow(R*2.7/rmin, aRT.x), q = r/r0, den = q*q + .15, dh = 2.*D*q/(r0*den*den), rn = r/R;
+    /* it is not a flat plate. Its rim is bent a little, up on one side and down on the other, as such discs are; and it has depth: the same sheet lies again above and below it (uLift), furthest apart about the middle, and those are drawn when it is seen from the side */
+    /* and it is not round: a brain is longer front to back than side to side, and the whirl fills it, so it is drawn out that way; but not at its middle, where the eye stays a circle */
+    p = uWc + vec3(r*cos(th), -D/den + R*.03*min(rn*rn, 1.6)*sin(th - .6) + uLift*R*(.01 + .016*min(rn, 1.2) + .085*exp(-rn*rn/.16)), r*sin(th)*(1. + (uEz - 1.)*smoothstep(r0*2.2, R*.55, r)));
+    vP = vec3(log(r/R), th, dot(normalize(vec3(-dh*cos(th), 1., -dh*sin(th))), normalize(uEye - (uNest.xyz + uNest.w*(p - uNestA))))); vS = vec2(0., 1. - smoothstep(.2, .5, normalize(uEye - (uNest.xyz + uNest.w*(uWc - uNestA))).y));      // vS.y: how nearly it is being looked at from the side
+  } else {
+    /* below the throat it goes on as a stem, down and back to where the cord comes up into the head: the way the body's light comes in */
+    float s = -aRT.x; vec3 A = uWc + vec3(0., -D/.16, 0.), B = uJoin, C = vec3(A.x, mix(A.y, B.y, .6), A.z);
+    vec3 c = mix(mix(A, C, s), mix(C, B, s), s), tg = normalize(mix(C - A, B - C, s)), e1 = normalize(cross(vec3(0., 0., 1.), tg)), e2 = cross(tg, e1);
+    p = c + rmin*mix(1., .5, smoothstep(0., .15, s))*(cos(th)*e1 + sin(th)*e2);
+    vP = vec3(log(rmin/R), th, 1.); vS = vec2(s, 1. - smoothstep(.2, .5, normalize(uEye - (uNest.xyz + uNest.w*(uWc - uNestA))).y));      // looked down on from above, the stem is not shown through the cloud
+  }
+  vec3 pw = uNest.xyz + uNest.w*(p - uNestA); vD = length(uEye - pw)/uNest.w;
   gl_Position = uVP*vec4(pw, 1.); }`;
-  const FS_WH = HP + `varying vec3 vP; varying float vD; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear; uniform vec3 uWA, uWB; uniform float uArmA[17]; uniform sampler2D uFilm;
+  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift; uniform vec3 uWA, uWB; uniform float uArmA[17]; uniform sampler2D uFilm;
+/* What comes up the nerves from the body does not stop at the skull: it goes on up the stem, out of the eye, and a
+   way along the flow, a different part of it each time. u: how far along that way a place is (below 0 the stem and the
+   throat; above 0 the log of how far out from the eye it lies). sw: which line of the flow. */
+float sgh(float i, float j){ return fract(sin(i*127.1 + j*311.7)*43758.5453); }
+float sgn(float x, float j){ float i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return mix(sgh(mod(i, 7.), j), sgh(mod(i + 1., 7.), j), f); }
+float signalAt(float u, float sw, float T){ float s = 0.;
+  for (int k = 0; k < 3; k++) { float fk = float(k), cyc = T*.3 + fk*.371 + .13*fk*fk, a = fract(cyc)/.3, id = floor(cyc);
+    float F = a < .6 ? mix(-1.9, 0., a/.6) : (a - .6)*.74, sel = u < .05 ? 1. : smoothstep(.4, .58, sgn(sw*7., id*3.1 + fk*17.));
+    float w = u < F ? exp(-(F - u)*5.5) : exp(-(u - F)*(u - F)/.004);
+    s += w*sel*step(.34, sgh(id, fk*5.3 + 2.))*(1. - smoothstep(1.7, 2.02, F)); }
+  return s*step(1e-4, T); }
 float h2(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
 /* noise that closes on itself going round (every P steps), so it can be laid round a centre without a seam */
 float hw(vec2 i, float P){ i.y = mod(i.y, P); return fract(sin(dot(i, vec2(127.1, 311.7)))*43758.5453); }
 float nw(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hw(i, P), hw(i + vec2(1., 0.), P), f.x), mix(hw(i + vec2(0., 1.), P), hw(i + vec2(1., 1.), P), f.x), f.y); }
 float fw(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 5; k++) { s += a*nw(p, P); p *= 2.; P *= 2.; a *= .5; } return s; }
 float sq(float x){ return x*x; }
+float fl(vec2 p, float P){ return .65*nw(p, P) + .35*nw(p*2., P*2.); }      // a slow, soft field: two steps of the same noise
 /* the same, for the fine threads seen only from near: its numbers go high, so it is made without a sine */
 float hf(vec2 i, float P){ i.y = mod(i.y, P); return h2(i + 7.); }
 float nf(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hf(i, P), hf(i + vec2(1., 0.), P), f.x), mix(hf(i + vec2(0., 1.), P), hf(i + vec2(1., 1.), P), f.x), f.y); }
 float ff(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nf(p, P); p *= 2.; P *= 2.; a *= .5; } return s/.9375; }
 void main(){
   float lr = vP.x, R = uWs.x, r0 = uWs.y, Wd = uWs.w, rr = exp(lr), q = rr*R/r0, sw = fract((vP.y - Wd*lr)/6.2831853);      // sw: which line of the flow this is, the same number all the way down a spiral
+  float lg = log(max(q, 1e-3)/1.25), su = lg < 0. ? lg*.39 : lg, grain = .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);
+  if (vS.x > 0.) {                                                                                          // the stem: a warm thread, and the body's signals coming up it
+    float sgt = signalAt(-.9 - vS.x, 0., uT), fb = fw(vec2(vS.x*7., vP.y/6.2831853*6.), 6.);
+    vec3 tc = mix(uWB, vec3(1., .78, .42), .55)*(.006 + .03*fb) + vec3(1., .76, .4)*sgt*(.22 + .5*fb);      // hardly there until a signal is on it: it is a way, not a string
+    gl_FragColor = vec4(tc*vS.y*uK*smoothstep(1., .82, vS.x)*smoothstep(.15, .5, uForm)*grain, 0.); return; }
+  if (uLift != 0. && q < 1.7) discard;
   float prof = 0.;                                                                                          // where the arms of stars lie: the cloud gathers a little under them
   for (int i = 0; i < 16; i++) { if (float(i) >= uNA) break; float u = (sw - uArmA[i])/max(uArmA[i + 1] - uArmA[i], 1e-4); if (u >= 0. && u < 1.) prof = exp(-sq((u - .5)/.26)*.5); }
   float rho = lr*1.5; vec2 q1 = vec2(rho*1.6, sw*6.);
   float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);
   float cl = 1. - smoothstep(uNear*.5, uNear*2.6, vD), fd = cl > .01 ? ff(vec2(rho*36. + wv*3., sw*192. + wv*5.), 192.) : .5;      // finer threads: there all along, and seen once the view is near
-  float ridg = mix(pow(1. - abs(2.*fil - 1.), 3.), .45*pow(1. - abs(2.*fil - 1.), 3.) + .75*pow(1. - abs(2.*fd - 1.), 3.), cl), arms = smoothstep(.36, .74, n)*mix(1., .7 + .5*prof, smoothstep(1.25, .9, rr)), hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5., sw*3. + wv), 3.));
+  float ridg = mix(pow(1. - abs(2.*fil - 1.), 3.), .45*pow(1. - abs(2.*fil - 1.), 3.) + .75*pow(1. - abs(2.*fd - 1.), 3.), cl), arms = smoothstep(.36, .74, n)*mix(1., .7 + .5*prof, smoothstep(1.25, .9, rr)), hue;
+  /* its colours are the mind's own (the deep blue, a teal, a violet, the coral, a pink, gold toward the middle), and they are not still. Four slow clocks that never fall into step; every part of the cloud follows its own mix of them, so one arm warms while another cools, and nothing ever comes round the same */
+  float ck = fl(vec2(rho*.7 + 3.1, sw*3.), 3.), ck2 = fl(vec2(rho*.9 + 8.3, sw*5.), 5.);
+  vec2 dr = vec2(mix(sin(uT*.23), sin(uT*.14 + 2.), smoothstep(.3, .7, ck)), mix(cos(uT*.19 + 4.), cos(uT*.11 + 1.), smoothstep(.3, .7, ck2)));
+  hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5. + .2*dr.x, sw*3. + wv + .16*dr.y), 3.));
+  float hB = fl(vec2(rho*1.2 + 9. + .26*dr.y, sw*6. + wv*.6 - .2*dr.x), 6.), hC = fl(vec2(rho*1.7 + 14. - .24*dr.x, sw*4. + wv*.8 + .22*dr.y), 4.);
+  vec3 cA = mix(uWA, vec3(.07, .58, .7), smoothstep(.42, .62, hB)); cA = mix(cA, vec3(.42, .3, .9), smoothstep(.5, .68, hC));
+  vec3 cB = mix(uWB, vec3(.92, .28, .58), smoothstep(.46, .64, hC)); cB = mix(cB, vec3(1., .74, .4), smoothstep(.48, .7, hB)*smoothstep(1.1, .3, rr));
+  float lum = max(.45, 1. + .5*dr.x*smoothstep(.35, .65, ck2) + .35*dr.y*smoothstep(.65, .35, ck));      // and brighter and dimmer, a part at a time
+  /* here and there along the arms a knot of it burns far brighter than the rest, as the places where stars are being made do, each coming up and dying down in its own time */
+  float kf = fw(vec2(rho*6. + wv*2.2, sw*36. + wv*1.6), 36.), knot = smoothstep(.64, .84, kf)*arms*smoothstep(1.6, 2.8, q)*smoothstep(1.25, .8, rr);
+  float kt = .5 + .5*sin(uT*.55 + 18.85*fl(vec2(rho*2.3 + 1.7, sw*12.), 12.)), sg = signalAt(su, sw, uT);
   float eye = smoothstep(1., 1.7, q), rim = exp(-sq((q - 1.45)/.42)), fall = 1./(1. + rr*rr*.9), edge = smoothstep(2.7, 1.5, rr);
   /* it is always there, as far out as its stars go; its reach beyond them comes as the view goes inside it */
   float front = 1.18 + smoothstep(.62, 1., uForm)*1.62, form = smoothstep(front, front*.5, rr)*(.7 + .3*smoothstep(0., .7, uForm));
   float face = vP.z, thin = min(1./max(abs(face), .56), 1.5), top = face >= 0. ? 1. : .45*smoothstep(1.3, 2.6, q);       // a thin sheet is a little brighter the more nearly it is seen edge on; from underneath it is fainter, and the outside of the throat is not there
   float dt = .16 + .84*smoothstep(.1, .7, uForm);                                                       // the fine things at the eye (its ring, the film's sheen) are seen from near, not from across the room
   float deep = mix(.2, 1., smoothstep(r0*2.4, r0*11., vD));                                              // going down the throat the rim dims
-  vec3 wc = mix(uWA, uWB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));
-  vec3 col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*mix(1., 1.8, cl*smoothstep(.16, .34, rr)) + rim*.42*(.5 + .5*ridg)*deep*dt)*eye;      // among the stars, close to, it is lit a little more, so there is always cloud behind what is read
+  vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));
+  if (uLift != 0.) {                                                                                        // the sheets above and below: the cloud alone, and a warm heart to it
+    vec3 c2 = wc*(arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum + vec3(1., .8, .52)*exp(-rr*rr/.14)*(.03 + .17*n) + vec3(1., .8, .46)*sg*arms*.35;
+    gl_FragColor = vec4(c2*edge*form*uK*.9*grain, 0.); return; }
+  vec3 col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum*mix(1., 1.8, cl*smoothstep(.16, .34, rr)) + rim*.42*(.5 + .5*ridg)*deep*dt)*eye;      // among the stars, close to, it is lit a little more, so there is always cloud behind what is read
   col += wc*pow(smoothstep(.2, 1., q), 2.)*(1. - eye)*(.03 + .2*ridg)*deep*dt;                                 // the wall of the throat, faint, going down into the dark
   /* round the eye, two fine things. A thin ring of light at its very edge, its colours a hair apart, as light is bent apart round such a thing. And over the cloud nearest it a sheen like a soap film's: the colours a film takes on as it thins, following the flow */
   col += vec3(exp(-sq((q - 1.05)/.03)), exp(-sq((q - 1.04)/.03)), exp(-sq((q - 1.03)/.03)))*.42*deep*dt;
   vec3 fc = texture2D(uFilm, vec2(.11 + .2*fw(vec2(rho*1.1 + wv*.8 + 2., sw*6. + wv), 6.) + .05*lr, .5)).rgb;
   col += fc*smoothstep(1.15, 1.9, q)*smoothstep(7.5, 2.2, q)*(.05 + .3*ridg)*arms*deep*dt*dt;
+  col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg)*dt;
+  /* the signal: gold along the flow as it goes out from the eye, and up the wall of the throat on its way there */
+  col += vec3(1., .8, .46)*sg*((arms*(.2 + .95*ridg) + .03)*eye + (1. - eye)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye;      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
   col *= edge*form*top*thin*uK*.9*mix(.6 + .4*smoothstep(0., .26, abs(face)), 1., smoothstep(.12, .55, uForm));      // seen along its edge from far off it is a quiet line
   col *= mix(mix(.12, 1., smoothstep(1.6, 4., q)), 1., smoothstep(.06, .6, uForm));                              // and the bright middle of it, where the sheet turns down into the throat and faces every side, is kept low until the view is near: from across the room that part alone would be a white spot
-  col *= .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);                                                 // grained like film
+  col *= grain;                                                                                             // grained like film
   gl_FragColor = vec4(col, 0.); }`;
   /* what is done to the picture of lights afterwards: the bright parts are spread (down through smaller and smaller
      copies and back up), the whole is brought into what a screen can show the way film does it, and it is given a
@@ -3288,14 +3348,19 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniform1f(u.uScanY, U.scanY == null ? -1e3 : U.scanY); gl.uniform1f(u.uK, gainT); gl.uniform1f(u.uRefD, U.ref || 9); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
   }
   /* the whirl inside the head: a sheet of rings from the bottom of its throat to past its edge, closer together toward the eye */
-  let whBuf = null, whN = 0; const RAMP0 = new Float32Array(21).fill(0.6), WHA = new Float32Array([0.07, 0.36, 0.6]), WHB = new Float32Array([0.95, 0.34, 0.3]);      // the cloud's two colours: a deep blue and a coral
+  let whBuf = null, whN = 0, whMain = 0; const WHL = [0.5, -0.5, 1, -1], WHW = [0.55, 0.55, 0.32, 0.32], RAMP0 = new Float32Array(21).fill(0.6), WHA = new Float32Array([0.07, 0.36, 0.6]), WHB = new Float32Array([0.95, 0.34, 0.3]);      // the cloud's two colours: a deep blue and a coral
   function whirlMesh() {
-    const NR = 132, NT = 216, a = new Float32Array(NR * NT * 12); let o = 0;
+    const NR = 132, NT = 216, NS = 22, a = new Float32Array((NR + NS) * NT * 12); let o = 0;
     for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) {
       const u0 = i / NR, u1 = (i + 1) / NR, t0 = j / NT * 6.283185307, t1 = (j + 1) / NT * 6.283185307;
       a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t1;
     }
-    whBuf = buf(); put(whBuf, a); whN = NR * NT * 6;
+    whMain = NR * NT * 6;
+    for (let i = 0; i < NS; i++) for (let j = 0; j < NT; j++) {                    // the stem below the throat: the first number runs from 0 to -1 down it
+      const u0 = -i / NS, u1 = -(i + 1) / NS, t0 = j / NT * 6.283185307, t1 = (j + 1) / NT * 6.283185307;
+      a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t1;
+    }
+    whBuf = buf(); put(whBuf, a); whN = (NR + NS) * NT * 6;
   }
   function drawWhirl(gainT) {
     const w = U.wh; if (!WH || !w || !(w.k > 0.004)) return; if (!whBuf) whirlMesh(); const u = WH.u;
@@ -3303,7 +3368,9 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
     gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB);
-    gl.drawArrays(gl.TRIANGLES, 0, whN);
+    gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
+    /* seen from the side it has depth: the same sheet again above and below */
+    const th = w.thick || 0; if (th > 0.03) for (let i = 0; i < 4; i++) { gl.uniform1f(u.uLift, WHL[i]); gl.uniform1f(u.uK, w.k * gainT * WHW[i] * th); gl.drawArrays(gl.TRIANGLES, 0, whMain); }
   }
   /* the colour of a soap film at every thickness from nothing to two microns: light reflected off its two faces meeting itself, summed over the visible spectrum (Airy reflectance; the CIE 1931 observer as fitted by Wyman, Sloan and Shirley). The same sum the landing page's film does, worked out once into a strip */
   let filmTex = null; const FLOOR0 = new Float32Array(4), V3Z = new Float32Array(3);
@@ -3342,7 +3409,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     lightCommon(u, gainT); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
-    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.3 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
+    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
   /* the lights, spread and brought to the screen */
@@ -6171,7 +6238,7 @@ const Dive = (function () {
     IV.wh = null; IV.disc = D00; IV.refQ = 0; IV.plate = 0; IV.k = 0; IV.centre = null; IV.rev = 1; IV.dsv = 0; IV.xr = 0; let W = null, k = 0, form = 0;
     if (pass) { W = pass.wh; if (W) { k = 1 - smooth(0.24, 0.62, pass.t); form = pass.inn ? 1 : 0; if (pass.inn) { IV.disc = D11; IV.refQ = pass.fitQs; IV.plate = 0.5 * (1 - smooth(0, 0.1, pass.t)); IV.k = 1; } } }
     else if (lay && lay.whirl && !lay.mixOf && cur.form === 'brain' && lightOn()) { W = lay.whirl; k = 1; IV.xr = 4 * (1 - smooth(0.12, 0.6, cur.inner && lay.discP ? inK : 0));      /* from outside it is seen through the brain: the brain's own lights would hide it, and it is there */ if (cur.inner && lay.discP) { form = inK; IV.disc = D01; IV.dsv = 1; IV.rev = inK; IV.refQ = discFit(W); IV.plate = 0.5 * smooth(0.6, 1, inK); IV.k = smooth(0.5, 1, inK); IV.centre = W.c; } }
-    if (W && k > 0.003) { WU.c = W.c; WU.R = W.R; WU.r0 = W.r0; WU.D = W.D; WU.W = W.W; WU.nA = W.nA; WU.arm = W.arm; WU.armA = W.armA; WU.ramp = W.ramp; WU.k = st.backdrop * k * (0.85 + 0.15 * smooth(0.06, 0.45, Math.abs(Math.sin(cam.pitch)))); WU.form = form; WU.near = discFit(W) * 0.3; IV.wh = WU; }
+    if (W && k > 0.003) { WU.c = W.c; WU.R = W.R; WU.r0 = W.r0; WU.D = W.D; WU.W = W.W; WU.nA = W.nA; WU.arm = W.arm; WU.armA = W.armA; WU.ramp = W.ramp; WU.J = W.J || null; WU.ez = W.ez || 1; WU.thick = pass ? 0 : 1 - smooth(0.2, 0.5, Math.abs(Math.sin(cam.pitch))); WU.k = st.backdrop * k * (0.85 + 0.15 * smooth(0.06, 0.45, Math.abs(Math.sin(cam.pitch)))); WU.form = form; WU.near = discFit(W) * 0.3; IV.wh = WU; }
     return IV;
   }
   /* is the pointer (or, with none given, the middle of the sheet) on the eye? */
