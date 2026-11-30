@@ -1149,7 +1149,13 @@ body.nx.jv #welcome h1{font-size:clamp(30px,3.5vw,44px);line-height:1.04;font-we
 body.nx.jv #welcome .lede{max-width:560px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.72)}
 body.nx.jv #welcome .ways{gap:14px;margin-top:22px}
 body.nx.jv #welcome .way{position:relative;border:0;border-radius:26px;padding:22px 22px 20px;gap:9px;background:rgba(255,255,255,.055);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.35);transition:background .25s,transform .35s var(--ns)}
-body.nx.jv #welcome .way:hover{background:rgba(255,255,255,.095);transform:translateY(-3px)}
+body.nx.jv #welcome .way{isolation:isolate}
+body.nx.jv #welcome .way::before,body.nx.jv #welcome .way::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s ease}
+body.nx.jv #welcome .way::before{z-index:-1;background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.075),rgba(255,255,255,.02) 45%,transparent 70%)}
+body.nx.jv #welcome .way::after{padding:1px;background:radial-gradient(190px circle at var(--mx,50%) var(--my,0%),rgba(255,226,190,.95),rgba(255,170,96,.55) 22%,rgba(120,170,255,.5) 42%,rgba(160,120,255,.22) 58%,transparent 74%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+body.nx.jv #welcome .way:hover{background:rgba(255,255,255,.07)}
+body.nx.jv #welcome .way:hover::before,body.nx.jv #welcome .way:hover::after{opacity:1}
+@media (prefers-reduced-motion:reduce){body.nx.jv #welcome .way::before,body.nx.jv #welcome .way::after{transition:none}}
 body.nx.jv #welcome .way b{font-size:16px;letter-spacing:-.012em}
 body.nx.jv #welcome .way p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.68)}
 body.nx.jv #welcome .way a{color:#fff;text-decoration-color:rgba(255,255,255,.4)}
@@ -5431,6 +5437,7 @@ async function removeMine() {
    the eye meets it, and drawn at half size, so it is a little soft, as a thing is that is not quite in focus; the
    three panes of glass blur it further. Thirty times a second, only while this screen is up; with motion reduced, one
    still picture. */
+document.querySelectorAll('#welcome .way').forEach(w => w.addEventListener('pointermove', e => { const r = w.getBoundingClientRect(); w.style.setProperty('--mx', (e.clientX - r.left) + 'px'); w.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true }));
 const WelFx = (function () {
   const cv = $('#welfx'); let gl = null, prog = null, U = null, raf = 0, on = false, last = 0, t0 = 0, dead = false;
   const FS = 'precision highp float; uniform vec2 uRes; uniform float uT; uniform vec3 uCam;\n' +
