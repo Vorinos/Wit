@@ -158,6 +158,7 @@ body[data-chrome="light"] #brush{background:rgba(0,0,0,.08)}
 .lab.call span{transform:translate(24px,-10px);padding:3px 7px 4px;border-radius:5px;background:color-mix(in srgb,var(--cv) 58%,transparent);font:600 10.5px/1.25 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.07em;text-transform:uppercase;text-shadow:0 0 4px var(--cv),0 0 10px var(--cv);pointer-events:none}
 .lab.call span::before{content:"";position:absolute;left:-24px;top:8px;width:19px;height:4px;background:linear-gradient(var(--c,var(--cvink)),var(--c,var(--cvink))) left center/4px 4px no-repeat,linear-gradient(color-mix(in srgb,var(--cvink) 50%,transparent),color-mix(in srgb,var(--cvink) 50%,transparent)) 7px center/12px 1px no-repeat}
 .lab.call.small span{font-size:9.5px;letter-spacing:.05em}
+.lab.call.pick span{pointer-events:auto;cursor:pointer}
 .lab.call span::after{content:attr(data-sub);display:block;margin-top:3px;font-weight:400;font-size:9.5px;letter-spacing:.02em;text-transform:none;opacity:.62}
 .lab.hi span{background:var(--h,var(--cvink));color:#000!important;border-color:transparent;padding:3px 6px}
 .lab.dim{--o:.28}
@@ -780,6 +781,8 @@ body.nx.jv.flying #flyBtn{background:#fff;color:#000}
 #titles,#thrNames{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
 .ttl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;max-width:230px;margin:-9px 0 0 -3px;height:18px;padding:0;color:var(--cvink);font:500 10.5px/1 var(--font);white-space:nowrap;opacity:0;pointer-events:none;will-change:transform;transition:opacity .25s}
 .ttl.on{opacity:1;pointer-events:auto}
+.lab.eye span{transform:translate(-50%,-50%);text-align:center;font:600 10.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 4px var(--cv),0 0 12px var(--cv);pointer-events:none}
+.lab.eye span::after{content:attr(data-sub);display:block;margin-top:4px;font-weight:400;font-size:9.5px;letter-spacing:.03em;text-transform:none;opacity:.62}
 @keyframes passIn{from{opacity:0}to{opacity:1}}
 body.passing #answer,body.passing #spaces{opacity:0}
 body.passing #zoomPct{visibility:hidden}
@@ -2338,6 +2341,57 @@ const Layouts = (function () {
       const slots = Anatomy.take(pl[by], count); let k = 0;
       for (const e of order) if (vis[e] && (layer < 0 || S.layer[e] === layer)) for (let j = 0, p = M.eStart[e]; j < M.eCount[e]; j++, p++) { const c = M.eCount[e], s = slots[k - j + (j + (c >> 1)) % c] * 3; k++; slotP[p] = s / 3; if (!j) slotOf[e] = s / 3; const jt = layer === 1 ? 0.022 : 0.008; set(p, fig[s] + M.g1[p] * jt, fig[s + 1] + M.g2[p] * jt, fig[s + 2] + M.g3[p] * jt); }
     }
+    /* ----- inside the head (see the dive) -----
+       Drawn as light, the figure knows where its head is (head). And with the view inside it (v.inner) what is filed
+       on the brain is not on the brain's surface: it is wound into one flat whirl in the middle of the head. An arm
+       for every space, as wide as its share and wound the way water drains; along an arm the newest lie nearest the
+       eye and the oldest at the rim; every entry is a star with its own points trailing behind it down the flow,
+       longer for a longer entry (the star in the middle of its trail). At the eye the sheet dips into a throat, and
+       that is a way through. */
+    let head = null, whirl = null, discE = null, discP = null, seqOf = null;
+    if (lt) {
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, nh = 0; const inH = new Uint8Array(n);
+      /* what goes into the whirl: the notes, where notes and chats are both there (the chats keep to the nerves); everything, where the record is all of one kind. Where the head is, is read from what is filed on the brain itself */
+      for (const e of order) { if (!vis[e] || slotOf[e] < 0) continue; const onBrain = two ? S.layer[e] === 0 : Anatomy.inBrain(slotOf[e]); if (two && !onBrain) continue; inH[e] = 1; nh++; if (!onBrain) continue; const s = slotOf[e] * 3, x = fig[s], y = fig[s + 1], z = fig[s + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+      if (nh >= 12 && x1 > x0 && z1 > z0) {
+        const Rd = 0.47 * Math.min(x1 - x0, z1 - z0), c = [(x0 + x1) / 2, y0 + (y1 - y0) * 0.62, (z0 + z1) / 2]; head = { c, R: Rd, n: nh };
+        if (v.inner) {
+          const r0 = Rd * 0.105, rIn = r0 * 1.34, Wd = 2.55, D = r0 * 0.9, fdA = Store.field('space'), gcolA = ctx.gcol('space'), by = new Map(), word = two || S.notes ? 'note' : 'entry';
+          for (const e of S.byDate) if (inH[e]) { const k = fdA.of[e]; let a = by.get(k); if (!a) by.set(k, a = []); a.push(e); }        // every arm, oldest first
+          const ks = Array.from(by.keys()).sort((p, q) => p - q), wa = shares(ks.map(k => by.get(k).reduce((t, e) => t + M.eCount[e], 0)), TAU, 0.8, TAU * 0.03), hgt = r => -D / ((r / r0) * (r / r0) + 0.15);
+          discE = new Uint8Array(n); discP = new Uint8Array(P); seqOf = new Float32Array(n).fill(0.5); const arms = [], lane = new Float32Array(n), laneW = new Float32Array(n); let a0 = 0;
+          ks.forEach((k, ai) => {
+            const list = by.get(k), m = list.length, w = wa[ai], name = String(fdA.vals[k].label), col = gcolA[k] || null;
+            /* an arm is not one band: it is a strand for every folder of the space, side by side, each as wide as its share */
+            const fo = new Map(); for (const e of list) { const f = S.path[e].split('/')[1] || ''; let g = fo.get(f); if (!g) fo.set(f, g = { es: [], pts: 0 }); g.es.push(e); g.pts += M.eCount[e]; }
+            let fs = Array.from(fo.entries()).sort((p, q) => q[1].pts - p[1].pts); if (fs.length > 1) { const small = fs.filter(f => f[1].es.length < 4), big = fs.filter(f => f[1].es.length >= 4); if (big.length) { for (const f of small) for (const e of f[1].es) big[0][1].es.push(e); fs = big; } }
+            if (fs.length > 6) { for (const f of fs.slice(6)) for (const e of f[1].es) fs[5][1].es.push(e); fs = fs.slice(0, 6); }
+            const gap = fs.length > 1 ? 0.05 : 0, sw2 = shares(fs.map(f => f[1].es.length), 0.86 - gap * (fs.length - 1), 0.7, 0.1); let l0 = 0.07;
+            fs.forEach((f, fi) => { for (const e of f[1].es) { lane[e] = l0 + sw2[fi] / 2; laneW[e] = sw2[fi]; } l0 += sw2[fi] + gap; });
+            for (let i = 0; i < m; i++) {
+              const e = list[i], p0 = M.eStart[e], cnt = M.eCount[e], u = clamp((m - i - 0.5 + (M.r2[p0] - 0.5) * 2.6) / m, 0.002, 0.998), r = rIn + (Rd - rIn) * Math.pow(u, 0.9), lr = Math.log(r / Rd);      // in order of time, give or take a place or two, so a strand is a drift of stars and not a string of beads
+              const th = a0 + w * (lane[e] + laneW[e] * clamp(M.g1[p0] * 0.36, -0.62, 0.62) + 0.035 * Math.sin(lr * 3.1 + ai * 1.9)) + Wd * lr;
+              const len = (0.012 + 0.03 * Math.sqrt(cnt / 28)) * (0.75 + 0.5 * M.r1[p0]) * Math.min(1, 0.45 + r / Rd), wd = Math.min(0.0022 + 0.0014 * Math.sqrt(cnt / 28), laneW[e] * w * r * 0.22);
+              discE[e] = 1; seqOf[e] = (r - rIn) / (Rd - rIn);
+              for (let j = 0; j < cnt; j++) {
+                const p = p0 + j, f = j ? (((j + 1) >> 1) * 2) / (cnt + 1) : 0, dl = j ? (j & 1 ? 1 : -1) * 0.6 * len * Math.pow(f, 0.85) / (r * 1.07) : 0, rj = r * Math.exp(dl / Wd), tj = th + dl, cs = Math.cos(tj), sn = Math.sin(tj);
+                const tx = rj / Wd * cs - rj * sn, tz = rj / Wd * sn + rj * cs, tl = Math.hypot(tx, tz) || 1, off = j ? M.g2[p] * wd * (1 - 0.8 * f) : 0, x = rj * cs - tz / tl * off, z = rj * sn + tx / tl * off, rr = Math.hypot(x, z);       // across the flow the trail is widest just behind the star, and thins to nothing
+                discP[p] = 1; set(p, c[0] + x, c[1] + hgt(rr) + (j ? M.g3[p] * (0.0015 + 0.009 * rr / Rd) : 0), c[2] + z);
+              }
+            }
+            const am = a0 + w / 2; arms.push({ a0, col });
+            lab(name, c[0] + Rd * 1.04 * Math.cos(am), c[1], c[2] + Rd * 1.04 * Math.sin(am), 'call', { sub: fmtN(m) + ' ' + (m === 1 ? word : word === 'entry' ? 'entries' : word + 's'), w: 1e14 + m, col, sel: { f: ['space'], k: [name] }, small: 1, fl: 1 });
+            a0 += w;
+          });
+          lab('Through the eye', c[0], c[1] - D * 0.7, c[2], 'eye', { sub: 'all ' + fmtN(nh) + ' ' + (word === 'entry' ? 'entries' : word + 's') + ', strung through time', w: 3e15, dr: [r0 * 3, r0 * 12.5] });
+          const nA = Math.min(arms.length, 16), armC = new Float32Array(48), armA = new Float32Array(17).fill(1), ramp = new Float32Array(21);
+          for (let i = 0; i < nA; i++) { const q = arms[i].col || [0.6, 0.72, 1]; armC[i * 3] = q[0]; armC[i * 3 + 1] = q[1]; armC[i * 3 + 2] = q[2]; armA[i] = arms[i].a0 / TAU; }
+          /* the light of its stars, from the eye out to the rim: a warm white turning to a cool one. The colour in the whirl is the cloud's */
+          for (let i = 0; i < 7; i++) { const f = i / 6; ramp[i * 3] = 1 - 0.26 * f; ramp[i * 3 + 1] = 0.92 - 0.05 * f; ramp[i * 3 + 2] = 0.82 + 0.18 * f; }
+          whirl = { c, R: Rd, r0, D, W: Wd, n: nh, nA, arm: armC, armA, ramp };
+        }
+      }
+    }
     const human = v.figure === 'human', top = Anatomy.crown + 0.05, bot = human ? Anatomy.feet : Anatomy.tail;
     if (lt && human) {                                         // drawn as light, the standing figure says what is where
       const cnt = [0, 0]; for (const e of order) if (vis[e]) cnt[S.layer[e] ? 1 : 0]++;
@@ -2349,7 +2403,7 @@ const Layouts = (function () {
       const fid = v.colorBy === 'none' || !Store.FIELD[v.colorBy] ? 'space' : v.colorBy, gcol = ctx.gcol(fid);
       const tell = (fd, zr, small, colOf) => {
         const acc = new Map();
-        for (const e of order) { if (!vis[e] || slotOf[e] < 0) continue; const key = fd.of[e] * 2 + (S.layer[e] ? 1 : 0), s = slotOf[e] * 3; let a = acc.get(key); if (!a) acc.set(key, a = { n: 0, x: 0, y: 0, z: 0, es: [] }); a.n++; a.x += fig[s]; a.y += fig[s + 1]; a.z += fig[s + 2]; a.es.push(e); }
+        for (const e of order) { if (!vis[e] || slotOf[e] < 0 || (discE && discE[e])) continue; const key = fd.of[e] * 2 + (S.layer[e] ? 1 : 0), s = slotOf[e] * 3; let a = acc.get(key); if (!a) acc.set(key, a = { n: 0, x: 0, y: 0, z: 0, es: [] }); a.n++; a.x += fig[s]; a.y += fig[s + 1]; a.z += fig[s + 2]; a.es.push(e); }
         for (const [key, a] of acc) {
           if (a.n < (small ? 5 : 1)) continue; const cx = a.x / a.n, cy = a.y / a.n, cz = a.z / a.n; let best = -1, bd = 1e18;
           for (const e of a.es) { const s = slotOf[e] * 3, d = (fig[s] - cx) * (fig[s] - cx) + (fig[s + 1] - cy) * (fig[s + 1] - cy) + (fig[s + 2] - cz) * (fig[s + 2] - cz); if (d < bd) { bd = d; best = e; } }
@@ -2357,9 +2411,9 @@ const Layouts = (function () {
           lab(text, fig[s], fig[s + 1], fig[s + 2], 'call', { sub: fmtN(a.n) + (rec ? (a.n === 1 ? ' chat' : ' chats') : (a.n === 1 ? ' note' : ' notes')) + (nm ? ' \u00b7 ' + nm.name.toLowerCase() : ''), w: (small ? 1e13 : 1e14) + a.n, zr, col: colOf ? colOf(vi) : null, small });
         }
       };
-      tell(Store.field(fid), [1.7, 9], 0, vi => gcol[vi]); tell(Store.field('path'), [7.5, 70], 1, null);
+      if (!whirl) { tell(Store.field(fid), [1.7, 9], 0, vi => gcol[vi]); tell(Store.field('path'), [7.5, 70], 1, null); }      // with the view inside the head, what is written there is about the whirl
     }
-    return { slotOf, slotP, bounds: { c: [0, (top + bot) / 2, 0], w: human ? 3.6 : 1.75, h: (top - bot) / 2 * 1.04 }, scaf: 1, order: order };
+    return { slotOf, slotP, bounds: { c: [0, (top + bot) / 2, 0], w: human ? 3.6 : 1.75, h: (top - bot) / 2 * 1.04 }, scaf: 1, order: order, head, whirl, discE, discP, seqOf };
   }
 
   /* ----- Ribbon: columns across (usually time), rows down; every cell fills from its left edge at one pitch, so fuller cells read as solid ----- */
@@ -2430,7 +2484,7 @@ const Layouts = (function () {
   }
   /* ----- Clusters: a ball for every cell, packed, the biggest in the middle ----- */
   function clusters(v) {
-    const T = table(v, { capA: 60, binA: 120, capB: 12 }), nB = T.nB, K = packed(T, 520, 0.035), d3 = v.d3, sc = v.scatter, solo = v.a === 'entry' && nB === 1 && !sc && !d3;
+    const T = table(v, { capA: v.a === 'entry' ? 260 : 60, binA: 120, capB: 12 }), nB = T.nB, K = packed(T, 520, 0.035), d3 = v.d3, sc = v.scatter, solo = v.a === 'entry' && nB === 1 && !sc && !d3;
     let u0 = 1e9; if (solo) for (const c of K.ids) u0 = Math.min(u0, K.cr[c]); const gap = u0 * 0.085, rMin = u0 * 0.42, rMax = u0 * 0.86, rStep = u0 * 0.15, rOut = new Float32Array(solo ? T.cell.length : 0), rings = [];
     /* the rings of one entry: whole rings, dotted at one even spacing, so a longer entry has a wider ring and a very long one several */
     const ringsOf = (c, N) => { let m = 1, r0 = 0; for (; m < 40; m++) { r0 = (N * gap / TAU - rStep * m * (m - 1) / 2) / m; if (r0 + (m - 1) * rStep <= rMax) break; } r0 = Math.max(r0, rMin); const caps = []; let sum = 0, left = N; for (let j = 0; j < m; j++) sum += r0 + j * rStep; for (let j = 0; j < m; j++) { const q = j === m - 1 ? left : Math.min(left, Math.round(N * (r0 + j * rStep) / sum)); caps.push(q); left -= q; } rOut[c] = r0 + (m - 1) * rStep; return rings[c] = { r0, caps }; };
@@ -2684,13 +2738,13 @@ const Layouts = (function () {
 
   /* ----- Vortex: time climbs a funnel; every group keeps a sector of it, and the whole turns as it rises ----- */
   function vortex(v) {
-    const T = table(v, { capA: 14, capB: 6 }), nA = T.nA, nB = T.nB, Hv = 3.3, R0 = 0.42, R1 = 3.9, twist = 2.7;
+    const T = table(v, { capA: 14, capB: 6 }), nA = T.nA, nB = T.nB, dv = !!(ctx && ctx.light) && (v.scope || []).length > 0, Hv = dv ? 2.9 : 3.3, R0 = 0.42, R1 = dv ? 5.6 : 3.9, twist = 2.7;
     const wa = shares(T.A.list.map(a => a.pts), TAU, 0.75, TAU * 0.02), a0 = new Float32Array(nA); let t = 0; for (let a = 0; a < nA; a++) { a0[a] = t; t += wa[a]; }
     const rad = u => R0 + (R1 - R0) * Math.pow(u, 1.7);
     place(T.cellOf, nA * nB, (p, e, c) => { const a = (c / nB) | 0, u = clamp(S.dateN[e] + M.g1[p] * 0.012, 0, 1), y = -Hv + 2 * Hv * u, r = rad(u) * (1 + M.g2[p] * 0.03), an = a0[a] + wa[a] * (0.03 + 0.94 * M.r2[p]) + twist * u; set(p, r * Math.cos(an), y, r * Math.sin(an)); hub(p, 0, y, 0); });
     for (let a = 0; a < nA; a++) { const an = a0[a] + wa[a] / 2 + twist; lab(T.A.list[a].label, (R1 + 0.32) * Math.cos(an), Hv + 0.14, (R1 + 0.32) * Math.sin(an), 'tick', { col: T.colA(a), sel: T.selA(a), n: T.A.list[a].n }); }
     const big = T.A.list.reduce((x, y) => y.pts > x.pts ? y : x, T.A.list[0]);
-    return { flat: 0, pitch: 0.3, cellOf: T.cellOf, bounds: { c: [0, 0.1, 0], w: R1 + 0.9, h: Hv + 0.75 }, finding: 'The oldest at the foot, the newest at the rim. ' + big.label + ' keeps the widest sector.' };
+    return { flat: 0, pitch: 0.3, depth: dv ? R1 : 0, cellOf: T.cellOf, bounds: { c: [0, 0.1, 0], w: R1 + 0.9, h: Hv + 0.75 }, finding: 'The oldest at the foot, the newest at the rim. ' + big.label + ' keeps the widest sector.' };
   }
   /* ----- Galaxy: an arm for every group, wound round the middle; along an arm, time runs outward ----- */
   function galaxy(v) {
@@ -2717,10 +2771,11 @@ const Layouts = (function () {
     for (let e = 0; e < n; e++) if (!vis[e]) for (let j = 0, p = es[e]; j < ec[e]; j++, p++) set(p, b.c[0], b.c[1], b.c[2]);       // what is put away waits in the middle, unseen
     /* the order the form is filled in: cell by cell, oldest first within each */
     const seq = new Float32Array(n);
-    if (r.order) { let k = 0, t = 0; for (const e of r.order) if (vis[e]) t++; for (const e of r.order) if (vis[e]) seq[e] = k++ / Math.max(1, t); }
+    if (r.seqOf) seq.set(r.seqOf);
+    else if (r.order) { let k = 0, t = 0; for (const e of r.order) if (vis[e]) t++; for (const e of r.order) if (vis[e]) seq[e] = k++ / Math.max(1, t); }
     else if (r.cellOf) { let mc = 0; for (let e = 0; e < n; e++) if (r.cellOf[e] > mc) mc = r.cellOf[e]; const cnt = new Int32Array(mc + 2); let t = 0; for (let e = 0; e < n; e++) if (vis[e] && r.cellOf[e] >= 0) { cnt[r.cellOf[e] + 1]++; t++; } for (let c = 1; c < cnt.length; c++) cnt[c] += cnt[c - 1]; for (let q = 0; q < n; q++) { const e = S.byDate[q]; if (vis[e] && r.cellOf[e] >= 0) seq[e] = cnt[r.cellOf[e]]++ / Math.max(1, t); } }
     else for (let q = 0; q < n; q++) seq[S.byDate[q]] = q / Math.max(1, n);
-    return { pos: out, labels, lines: { pos: new Float32Array(ln), col: new Float32Array(lc) }, bounds: b, seq, vis, flat: !!r.flat, scaf: r.scaf || 0, pitch: r.pitch == null ? null : r.pitch, slotOf: r.slotOf || null, slotP: r.slotP || null, cen, finding: r.finding || '', cellOf: r.cellOf || null };
+    return { pos: out, labels, lines: { pos: new Float32Array(ln), col: new Float32Array(lc) }, bounds: b, seq, vis, flat: !!r.flat, scaf: r.scaf || 0, pitch: r.pitch == null ? null : r.pitch, slotOf: r.slotOf || null, slotP: r.slotP || null, cen, finding: r.finding || '', cellOf: r.cellOf || null, depth: r.depth || 0, head: r.head || null, whirl: r.whirl || null, discE: r.discE || null, discP: r.discP || null };
   }
   function visible(v) {
     const m = new Uint8Array(S.n); for (let i = 0; i < S.n; i++) m[i] = (S.layer[i] ? v.showR : v.showN) && !(v.hideUn && S.top[i] === UNSORTED) ? 1 : 0;
@@ -2900,9 +2955,10 @@ void main(){
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
-uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP; uniform float uPass, uBirth, uSeed;
+uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn; uniform vec3 uRamp[7]; uniform vec4 uWd;
 varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 ` + SLIP + `float ease(float x){ return mix(1. - pow(1. - x, 3.2), x*x*x*(x*(x*6. - 15.) + 10.), uIO); }
+vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; i < 7; i++) c = mix(c, uRamp[i], clamp(x - float(i - 1), 0., 1.)); return c; }      // the whirl's colours, from its eye (0) out to its rim (1)
 ` + LT_PLACE + `void main(){
   float seed = aMeta.y, kind = aMeta.w;
   float mine = step(.5, kind)*step(kind, 1.5)*step(abs(aMeta.z - uFoc), .5)*step(1e-6, uBirth);       // the entry a passage goes in by: it stays, in the middle, until what comes out of it has taken its place
@@ -2915,16 +2971,19 @@ varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
   float dl = length(d), far = smoothstep(.05, .8, dl); vec3 p = src + d*t;
   float ang = fly*uSwirl*(.5 + .9*fract(seed*97.31))*far, ca = cos(ang), sa = sin(ang); vec2 rel = p.xz - uC.xz; p.xz = uC.xz + vec2(rel.x*ca - rel.y*sa, rel.x*sa + rel.y*ca);
   p.y += fly*uSwirl*.3*min(dl, 4.)*(fract(seed*61.7) - .3)*far; p += rnd*(fly*dl*uBurst);
-  vec3 dc = mix(aColFrom, aColTo, t); dc = mix(dc, dc*dc, .75);                 // the colours are kept as they look; light is added up as it is
+  /* filed on the brain (dz), and how far it has gone from the brain's surface into the whirl inside the head (dk). There it takes on the whirl's own colours, a warm white by the eye and a cool white at the rim, and keeps a part of its own: the colour there is the cloud's, and the stars are starlight */
+  float dz = step(6.5, aNrm.w), dk = dz*mix(uDisc.x, uDisc.y, t)*(1. - born);
+  vec3 pf = uNestA + (p - uNest.xyz)/uNest.w;                                   // where it is in its own space (on the figure, in the whirl) while that is carried in another shape's space
+  float wx = pow(clamp((length(pf.xz - uWd.xz)/uWd.w - .1)/.9, 0., 1.), .8);
+  vec3 dc = mix(aColFrom, aColTo, t); dc = mix(dc, ramp(wx), uTint*dk); dc = mix(dc, dc*dc, .75);                 // the colours are kept as they look; light is added up as it is
   bool hide = aLit < -.5 || kind > 1.5 || aDate < uRange.x || aDate > uRange.y;
   float k = max(clamp(aLit, 0., 1.), lv), grow = smoothstep(uRange.y - .03, uRange.y, aDate)*uGrow;
   dc = mix(mix(dc, vec3(dot(dc, vec3(.333))), .6), dc, k);
-  float body = mix(uFig.x, uFig.y, t)*(1. - born);                              // what has set out from the middle is no longer part of the figure
+  float body = mix(uFig.x, uFig.y, t)*(1. - born)*(1. - dk);                    // what has set out from the middle, or gone into the whirl, is no longer part of the figure
   vec3 Vd = normalize(uEye - p); float dist = length(uEye - p);
-  vec3 pf = uNestA + (p - uNest.xyz)/uNest.w;                                   // where it is on the figure itself, while the figure is carried in another shape's space
   float c = floor(aNrm.w + .001), ex = fract(aNrm.w), nv = abs(dot(aNrm.xyz, Vd)), rim = pow(1. - nv, 2.4), scan = exp(-pow((pf.y - uScanY)/.2, 2.));
   vec4 clip = slip(uVP*vec4(p, 1.), uFx);
-  float refp = mix(uRefP.x*pow(uRefP.y/uRefP.x, smoothstep(0., .4, t)), uRefP.y, born);                                 // what counts as close: the measure of the shape it set out from, turning into that of the shape it is going to
+  float rq = uRefP.x*pow(uRefQ/uRefP.x, dk), refp = mix(rq, mix(rq*pow(uRefP.y/rq, smoothstep(0., .4, t)), uRefP.y, born), uPass);      // what counts as close: the measure of the shape it set out from (the whirl has its own, far smaller than the figure's), turning into that of the shape it is going to
   float zk = refp/max(clip.w, .02), zd = max(zk/2.2, 1.), anch = step(.5, kind)*step(kind, 1.5), bst = min(pow(zd, .5), 6.);   // closer than about twice, a point burns brighter, since fewer of them share a pixel
   vec3 cb; float sb;
   if (c < 2.5) {                                                                // on a nerve: a cool thread, and signals running up it to the brain
@@ -2940,17 +2999,19 @@ varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
   /* closer than about twice, a point no longer grows as fast as the view closes in: it stays a point, and burns brighter, since fewer of them share a pixel. An entry's first point grows faster, until it is a mark that can be read */
   float sfig = sb*uNest.w*uPxW/refp*min(zk, 2.2)*pow(zd, mix(.3, .8, anch));
   float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k);
-  float air = fly*uPass; s = min(s*(1. - .3*air), mix(1e3, 4.5*uDp, smoothstep(.1, .45, air))); float pk = mix(mix(1., mix(uLeave, smoothstep(0., .22, t), born), inn)*mix(1., uLeave, lv), uSeed, mine*(1. - born)); col *= 1. - .35*air;                                              // on its way through a passage a point is fine dust, so the way stays clear
+  float dust = dk*(1. - anch), star = dk*anch, lng = clamp((aMeta.x - 1.5)/.6, 0., 1.);                       // in the whirl an entry's own points are fine dust behind it, and the entry is the star: larger the longer it is, warmer and brighter the nearer the eye
+  s *= (1. - .46*dust + star*(.2 + .55*lng))*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk); col *= (1. - .52*dust + star*(.2 + .5*lng))*(1. + .25*dk*(1. - wx)*(1. - wx))*(1. + star*.16*sin(uT*(.7 + seed*1.9) + seed*50.));
+  float air = fly*max(uPass, dz*(uDisc.y - uDisc.x)); s = min(s*(1. - .3*air), mix(1e3, 4.5*uDp, smoothstep(.1, .45, air))); float pk = mix(mix(1., mix(uLeave, smoothstep(0., .22, t), born), inn)*mix(1., uLeave, lv), uSeed, mine*(1. - born)); col *= 1. - .35*air;                                              // on its way through a passage a point is fine dust, so the way stays clear
   float hot = uHot*step(.5, k); col *= 1. + hot*5.*body + hot*.5; s *= 1. + hot*.6*body;                      // while only some are lit, those stand out of the body like lamps
   if (aLit > 1.5) { col = mix(col, vec3(1.), .5)*2.4 + .04; s = max(s, 1.4)*1.8; }
   col = mix(col, vec3(1.), grow*.7)*(1. + grow*2.); s *= 1. + grow*1.5;
   if (aMeta.z == uSel || aMeta.z == uHov) { col = mix(dc, vec3(1.), .55)*mix(2.2, 1.5, anch*smoothstep(14.*uDp, 30.*uDp, s)); s = max(s, 1.2*uPx)*mix(1.8, 1.12, smoothstep(5.*uDp, 16.*uDp, s)); }      // the one under the pointer, or chosen: lifted toward white; a point swells, a world hardly needs to
   col *= 1. + uFx.z*.5;
-  float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit);
+  float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit)*(1. - uIn*body);
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
-  col *= pk;                                                                    // in a passage: going dark where it was, or coming up as it sets out
+  col *= pk*(1. - .94*uIn*body);                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
   if (hide) clip = vec4(2., 2., 2., 1.);
-  place(clip, min(s, mix(78., uCap, gl)), col, uOcc*(1. - body)*pk, mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
+  place(clip, min(s, mix(78., uCap, gl)), col, uOcc*(1. - body)*pk*(1. - uThin*dk*(1. - gl)), mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
   vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd));
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
@@ -3019,17 +3080,13 @@ void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) 
     float ret = foc*smoothstep(1., .3, abs(px - R*.96))*.5*(1. - smoothstep(26., 44., R));          // a ring round the one in hand, while it is small enough to need one
     sh = mix(sh, mk + ret, amt); cc = mix(vCol, vec3(dot(vCol, vec3(.3, .5, .2)))*1.35 + .04, min(hl, 1.)*amt*.8);        // where it catches the light it pales toward white
   }
-  gl_FragColor = vec4(cc*sh, max(vBk.y*sh, vG.y > .01 && uGlyph > .5 ? min(vG.y, 1.)*uPlate*.5*smoothstep(1., .45, r) : 0.)); }`;
+  gl_FragColor = vec4(cc*sh, max(vBk.y*sh, vG.y > .01 && uGlyph > .5 ? smoothstep(.45, 1., vG.y)*uPlate*.5*smoothstep(1., .45, r) : 0.)); }`;
   /* what the lights stand in front of. Nothing is drawn here that is not there: one soft pool of the theme's light behind
      whatever is being looked at; the air round every entry and group that is named, tinted its colour; and, from the
      entry in hand, light running out along each of its links toward the entry at the other end, turning from this
      entry's colour to that one's on the way. All of it soft, and grained like film. */
-  const FS_LBG = HP + `uniform vec2 uRes, uAt, uF; uniform float uT, uK, uDeep, uN, uNT; uniform vec3 uA, uB, uFCol; uniform vec3 uSrc[10]; uniform vec3 uSrcCol[10]; uniform vec3 uTr[6]; uniform vec3 uTrCol[6]; uniform sampler2D uInk; uniform float uWhirl, uWz, uEye; uniform vec3 uWA, uWB; uniform vec2 uWAt;
+  const FS_LBG = HP + `uniform vec2 uRes, uAt, uF; uniform float uT, uK, uDeep, uN, uNT; uniform vec3 uA, uB, uFCol; uniform vec3 uSrc[10]; uniform vec3 uSrcCol[10]; uniform vec3 uTr[6]; uniform vec3 uTrCol[6];
 float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
-/* noise that closes on itself going round (every P steps), so it can be laid round a centre without a seam */
-float hw(vec2 i, float P){ i.y = mod(i.y, P); return fract(sin(dot(i, vec2(127.1, 311.7)))*43758.5453); }
-float nw(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hw(i, P), hw(i + vec2(1., 0.), P), f.x), mix(hw(i + vec2(0., 1.), P), hw(i + vec2(1., 1.), P), f.x), f.y); }
-float fw(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 5; k++) { s += a*nw(p, P); p *= 2.; P *= 2.; a *= .5; } return s; }
 void main(){
   vec2 uv = gl_FragCoord.xy/uRes; float asp = uRes.x/uRes.y; vec2 q = uv*vec2(asp, 1.);
   float dd = length((uv - uAt)*vec2(asp, 1.));
@@ -3044,23 +3101,52 @@ void main(){
     vec3 c = mix(uFCol, uTrCol[j], smoothstep(.05, .85, al));
     col += c*body*(.16 + .84*run)*uTr[j].z*2.2;
   }
-  /* the whirl: inside what has been gone into, the whole sheet is one plane seen at a slant, with everything on it winding in toward an eye at the middle. It is drawn along the logarithm of the distance from the eye, so going in (uWz) is simply going along it, and there is no end to it. The record's own writing lies on the same plane */
-  if (uWhirl > .004) {
-    vec2 d = (uv - uWAt)*vec2(asp, 1.); float pz = 1./max(.3, 1. - d.y*.5), wk = uWhirl, gr = 1. - wk; vec2 pl = vec2(d.x*pz, d.y*pz*1.9);
-    float r = length(pl) + 1e-4, lr = log(r), th = atan(pl.y, pl.x), r0 = .055*uEye*smoothstep(.25, 1., wk);
-    float sw = (th + 2.4*lr)/6.2832 + uT*.006, rho = lr*1.5 + uWz*1.5 + uT*.012; vec2 q1 = vec2(rho*1.6, sw*6.);
-    float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);
-    float ridg = pow(1. - abs(2.*fil - 1.), 3.), arms = smoothstep(.36 + gr*.3, .74 + gr*.16, n)*smoothstep(gr*1.6, gr*.5 + .001, r*.5), hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5., sw*3. + wv), 3.));
-    float eye = smoothstep(r0, r0*1.7, r), rim = exp(-pow((r - r0*1.45)/(r0*.42), 2.)), fall = 1./(1. + r*r*.9);
-    vec3 wc = mix(uWA, uWB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));
-    col *= mix(1., eye, wk);
-    col += wc*((arms*(.08 + .5*ridg) + .02*wk)*(.2 + .8*fall) + rim*.42*(.5 + .5*ridg)*wk)*eye*smoothstep(0., .25, wk)*.62;      // it forms from the middle outward: thin threads first, then the arms fill
-    float zf = fract(uWz*.7), fade = eye*smoothstep(2.6, .6, r)*uWhirl; vec2 ip = pl*.36;
-    float ink = texture2D(uInk, ip/exp2(zf) + .13).r*(1. - zf) + texture2D(uInk, ip/exp2(zf - 1.) + .13).r*zf;
-    col += mix(vec3(.75, .86, 1.), wc, .25)*ink*.17*fade*smoothstep(.3, 1., wk);
-  }
   col *= .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);
   gl_FragColor = vec4(col*uK, 0.); }`;
+  /* the whirl inside the head. It is a thing with a place: a thin sheet of cloud lying level in the middle of the brain,
+     dipping at its centre into a throat (the eye), and it is drawn as that surface, so it can be looked at from any
+     side. The cloud is painted the way the first whirl was (thick bands of two colours winding in along the flow,
+     brushed with fine threads, a white ring round a dark eye, grained like film) but it does not turn and it does not
+     repeat: it is a place, and going in toward the eye is simply getting nearer to it. The stars in it are the entries
+     themselves (see the layout). It reaches out past the stars, so that from inside it fills the sheet. */
+  const VS_WH = `attribute vec2 aRT;
+uniform mat4 uVP; uniform vec3 uEye, uWc, uNestA; uniform vec4 uNest, uWs;
+varying vec3 vP; varying float vD;
+void main(){
+  float R = uWs.x, r0 = uWs.y, D = uWs.z, rmin = r0*.1, r = rmin*pow(R*2.7/rmin, aRT.x), th = aRT.y, q = r/r0, den = q*q + .15, dh = 2.*D*q/(r0*den*den);
+  vec3 p = uWc + vec3(r*cos(th), -D/den, r*sin(th)), pw = uNest.xyz + uNest.w*(p - uNestA), V = uEye - pw;
+  vP = vec3(log(r/R), th, dot(normalize(vec3(-dh*cos(th), 1., -dh*sin(th))), normalize(V))); vD = length(V)/uNest.w;
+  gl_Position = uVP*vec4(pw, 1.); }`;
+  const FS_WH = HP + `varying vec3 vP; varying float vD; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear; uniform vec3 uWA, uWB; uniform float uArmA[17];
+float h2(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+/* noise that closes on itself going round (every P steps), so it can be laid round a centre without a seam */
+float hw(vec2 i, float P){ i.y = mod(i.y, P); return fract(sin(dot(i, vec2(127.1, 311.7)))*43758.5453); }
+float nw(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hw(i, P), hw(i + vec2(1., 0.), P), f.x), mix(hw(i + vec2(0., 1.), P), hw(i + vec2(1., 1.), P), f.x), f.y); }
+float fw(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 5; k++) { s += a*nw(p, P); p *= 2.; P *= 2.; a *= .5; } return s; }
+float sq(float x){ return x*x; }
+/* the same, for the fine threads seen only from near: its numbers go high, so it is made without a sine */
+float hf(vec2 i, float P){ i.y = mod(i.y, P); return h2(i + 7.); }
+float nf(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(hf(i, P), hf(i + vec2(1., 0.), P), f.x), mix(hf(i + vec2(0., 1.), P), hf(i + vec2(1., 1.), P), f.x), f.y); }
+float ff(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nf(p, P); p *= 2.; P *= 2.; a *= .5; } return s/.9375; }
+void main(){
+  float lr = vP.x, R = uWs.x, r0 = uWs.y, Wd = uWs.w, rr = exp(lr), q = rr*R/r0, sw = fract((vP.y - Wd*lr)/6.2831853);      // sw: which line of the flow this is, the same number all the way down a spiral
+  float prof = 0.;                                                                                          // where the arms of stars lie: the cloud gathers a little under them
+  for (int i = 0; i < 16; i++) { if (float(i) >= uNA) break; float u = (sw - uArmA[i])/max(uArmA[i + 1] - uArmA[i], 1e-4); if (u >= 0. && u < 1.) prof = exp(-sq((u - .5)/.26)*.5); }
+  float rho = lr*1.5; vec2 q1 = vec2(rho*1.6, sw*6.);
+  float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);
+  float cl = 1. - smoothstep(uNear*.5, uNear*2.6, vD), fd = cl > .01 ? ff(vec2(rho*36. + wv*3., sw*192. + wv*5.), 192.) : .5;      // finer threads: there all along, and seen once the view is near
+  float ridg = mix(pow(1. - abs(2.*fil - 1.), 3.), .45*pow(1. - abs(2.*fil - 1.), 3.) + .75*pow(1. - abs(2.*fd - 1.), 3.), cl), arms = smoothstep(.36, .74, n)*mix(1., .7 + .5*prof, smoothstep(1.25, .9, rr)), hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5., sw*3. + wv), 3.));
+  float eye = smoothstep(1., 1.7, q), rim = exp(-sq((q - 1.45)/.42)), fall = 1./(1. + rr*rr*.9), edge = smoothstep(2.7, 1.5, rr);
+  /* it forms from the eye outward: as far as the stars go while the view comes in, and the reach beyond them last, when the view is inside it */
+  float front = max(uForm < .8 ? pow(max(uForm, 0.)/.8, .7)*1.18 : 1.18 + (uForm - .8)*8., .001), form = smoothstep(front, front*.5, rr)*smoothstep(0., .1, uForm);
+  float face = vP.z, thin = min(1./max(abs(face), .56), 1.5), top = face >= 0. ? 1. : .45*smoothstep(1.3, 2.6, q);       // a thin sheet is a little brighter the more nearly it is seen edge on; from underneath it is fainter, and the outside of the throat is not there
+  float deep = mix(.2, 1., smoothstep(r0*2.4, r0*11., vD));                                              // going down the throat the rim dims
+  vec3 wc = mix(uWA, uWB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));
+  vec3 col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*mix(1., 1.8, cl*smoothstep(.16, .34, rr)) + rim*.42*(.5 + .5*ridg)*deep)*eye;      // among the stars, close to, it is lit a little more, so there is always cloud behind what is read
+  col += wc*pow(smoothstep(.2, 1., q), 2.)*(1. - eye)*(.03 + .2*ridg)*deep;                                 // the wall of the throat, faint, going down into the dark
+  col *= edge*form*top*thin*uK*.9;
+  col *= .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);                                                 // grained like film
+  gl_FragColor = vec4(col, 0.); }`;
   /* what is done to the picture of lights afterwards: the bright parts are spread (down through smaller and smaller
      copies and back up), the whole is brought into what a screen can show the way film does it, and it is given a
      darker edge and a fine grain */
@@ -3084,7 +3170,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   if (uSmK > .003 && dot(sm, sm) > 1e-9) {
     vec3 tr = vec3(0.); float tw = 0.;
     for (int k = 1; k <= 7; k++) { float f = (float(k) - .5 + (n - .5)*.9)/7., wk = 1. - f*.8; tr += vec3(texture2D(uBloom, uv + sm*f).r, texture2D(uBloom, uv + sm*f*.72).g, texture2D(uBloom, uv + sm*f*.46).b)*wk; tw += wk; }
-    c += (tr/tw - b0)*uSmK*(.75 + .5*n)*smoothstep(0., .004, length(sm));      // the soft copy is moved, not added to: nothing gets brighter for moving, and there is no edge where the moving stops
+    c += max((tr/tw - b0)*uSmK*(.75 + .5*n)*smoothstep(0., .004, length(sm)), -b0*uBloomK);      // the soft copy is moved, not added to: nothing gets brighter for moving, and there is no edge where the moving stops
   }
   float v = uVig*smoothstep(.25, 1.05, length(q)); c *= 1. - v;
   c = max(c, 0.)*uExpo; float mx = max(c.r, max(c.g, c.b));                                   // the brightest places keep their colour and do not all burn to the same white
@@ -3158,12 +3244,13 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   const tOf = i => ease(clamp(mix * (1 + span + JIT) - wave[i] * span - meta[i * 4 + 1] * JIT, 0, 1));
   /* light: whether this card can draw it (it wants a picture that holds more than eight bits a colour, and nine things for every point), and what it is drawn with */
   const HF = gl.getExtension('OES_texture_half_float'), HFL = gl.getExtension('OES_texture_half_float_linear'); gl.getExtension('EXT_color_buffer_half_float');
-  let LT = null, BD = null, LDOWN = null, LUP = null, LCOMP = null, LBG = null;
+  let LT = null, BD = null, LDOWN = null, LUP = null, LCOMP = null, LBG = null, WH = null;
   if (HF && HFL && gl.getParameter(gl.MAX_VERTEX_ATTRIBS) >= 9) try {
     const t = target(4, 4, false, true), ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb);
     if (ok) { BD = prog(VS_BD, FS_LT, ['aPos', 'aNrm', 'aSeed']); LDOWN = prog(VS_Q, FS_LDOWN, ['aP']); LUP = prog(VS_Q, FS_LUP, ['aP']); LCOMP = prog(VS_Q, FS_LCOMP, ['aP']); LBG = prog(VS_Q, FS_LBG, ['aP']); LT = prog(VS_LT, FS_LT, ['aFrom', 'aTo', 'aColFrom', 'aColTo', 'aMeta', 'aLit', 'aWave', 'aDate', 'aNrm']); }
   } catch (e) { LT = null; if (window.console) console.warn('Wit: the light look will not be drawn', e); }
   const LIGHT = !!LT, body = { h: { buf: buf(), n: 0 }, s: { buf: buf(), n: 0 } };
+  if (LIGHT) try { WH = prog(VS_WH, FS_WH, ['aRT']); } catch (e) { WH = null; if (window.console) console.warn('Wit: the whirl inside the head will not be drawn', e); }
   B.nrm = buf();
   let fig0 = 0, fig1 = 0;                                     // how much of the shape is the figure: where the change now under way set out from, and where it ends
   function setShade(sh, snap) {
@@ -3178,16 +3265,29 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform1f(u.uPxW, U.pxw || 800); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uFocus, U.focus || 9); gl.uniform1f(u.uAper, U.aper || 0);
     gl.uniform1f(u.uScanY, U.scanY == null ? -1e3 : U.scanY); gl.uniform1f(u.uK, gainT); gl.uniform1f(u.uRefD, U.ref || 9); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
   }
-  let inkTex = null, inkNone = null;
-  /* the writing that lies on the whirl: a picture of the record's own titles, dates and rules, repeated across the plane */
-  function setInk(cv) { if (!LIGHT) return; if (!inkTex) inkTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkTex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }
+  /* the whirl inside the head: a sheet of rings from the bottom of its throat to past its edge, closer together toward the eye */
+  let whBuf = null, whN = 0; const RAMP0 = new Float32Array(21).fill(0.6), WHA = new Float32Array([0.07, 0.36, 0.6]), WHB = new Float32Array([0.95, 0.34, 0.3]);      // the cloud's two colours: a deep blue and a coral
+  function whirlMesh() {
+    const NR = 132, NT = 216, a = new Float32Array(NR * NT * 12); let o = 0;
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) {
+      const u0 = i / NR, u1 = (i + 1) / NR, t0 = j / NT * 6.283185307, t1 = (j + 1) / NT * 6.283185307;
+      a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t1;
+    }
+    whBuf = buf(); put(whBuf, a); whN = NR * NT * 6;
+  }
+  function drawWhirl(gainT) {
+    const w = U.wh; if (!WH || !w || !(w.k > 0.004)) return; if (!whBuf) whirlMesh(); const u = WH.u;
+    gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(WH.p); unbind(1); gl.bindBuffer(gl.ARRAY_BUFFER, whBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
+    gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
+    gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB);
+    gl.drawArrays(gl.TRIANGLES, 0, whN);
+  }
   function drawBackdrop(gainT) {
     const k = (U.backdrop || 0) * gainT; if (!LBG || k < 0.004 || !U.bgTint) return; const u = LBG.u;
     gl.blendFunc(gl.ONE, gl.ONE); quad(LBG); gl.uniform2f(u.uRes, W, Hh); gl.uniform2fv(u.uAt, U.bgAt); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, k);
     gl.uniform3fv(u.uA, U.bgTint[0]); gl.uniform3fv(u.uB, U.bgTint[1]); gl.uniform1f(u.uDeep, U.deep || 0); gl.uniform1f(u.uN, U.srcN || 0); if (U.srcN) { gl.uniform3fv(u.uSrc, U.src); gl.uniform3fv(u.uSrcCol, U.srcCol); }
     gl.uniform1f(u.uNT, U.trN || 0); if (U.trN) { gl.uniform2fv(u.uF, U.trF); gl.uniform3fv(u.uFCol, U.trFC); gl.uniform3fv(u.uTr, U.tr); gl.uniform3fv(u.uTrCol, U.trCol); }
-    if (!inkNone) { inkNone = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkNone); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); }
-    const wh = inkTex ? U.whirl || 0 : 0; gl.uniform1f(u.uWhirl, wh); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, inkTex || inkNone); gl.uniform1i(u.uInk, 0); if (wh > 0.004) { gl.uniform2f(u.uWAt, 0.5 + (U.wAt ? U.wAt[0] : 0), 0.5 + (U.wAt ? U.wAt[1] : 0)); gl.uniform1f(u.uWz, U.wz || 0); gl.uniform1f(u.uEye, U.eyeW || 1); gl.uniform3fv(u.uWA, U.whirlA); gl.uniform3fv(u.uWB, U.whirlB); }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function drawBody(b, a, fx, gainT) {
@@ -3201,7 +3301,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     lightCommon(u, gainT); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
-    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.whirl || 0); gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
+    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.6 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
   /* the lights, spread and brought to the screen */
@@ -3323,7 +3423,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
       gl.disable(gl.SCISSOR_TEST);
     }
     const lineBlend = () => { if (U.ink) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE); };
-    if (light) { drawBackdrop(gainT); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawBody(body.h, U.bodyH || 0, fxv, gainT); drawBody(body.s, U.bodyS || 0, fxv, gainT); drawLight(fxv, gainT); }
+    if (light) { drawBackdrop(gainT); drawWhirl(gainT); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawBody(body.h, U.bodyH || 0, fxv, gainT); drawBody(body.s, U.bodyS || 0, fxv, gainT); drawLight(fxv, gainT); }
     else { gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawPoints(false, fxv); }
     lineBlend(); drawLines(lines.link, U.links * settle * (light ? U.linkK : 1), fxv); if (!U.ink) drawRibbons(0, (U.threads || 0) * settle * (light ? 0.22 : 1), fxv);
     if (light) finishLight(t, flash); else {
@@ -3340,7 +3440,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawRibbons(1, (U.threads || 0) * settle * (light ? 0.5 : 1), fxv);
     lineBlend(); drawLines(lines.guide, U.guides * settle, fxv);      // guides go on last, sharp, outside the glare
   }
-  return { gl, U, resize, setModel, setTargets, nestFrom, tune, setFig, snap, run, setInk, setLit, setLines, setRibbons, render, posNow, get light() { return LIGHT; }, setBody, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
+  return { gl, U, resize, setModel, setTargets, nestFrom, tune, setFig, snap, run, setLit, setLines, setRibbons, render, posNow, get light() { return LIGHT; }, setBody, get to() { return to; }, get mix() { return mix; }, get settle() { return settle; }, get phase() { return phase; }, get size() { return [W, Hh]; } };
 }
 
 /* ---------- The agents: read, date, name, tag, file, thread ----------
@@ -3682,14 +3782,14 @@ if (!R) { // no WebGL: the page still reads, lists and files notes, it just cann
 }
 const U = R.U, FOV = 0.6;
 
-const DEF = { form: 'brain', mode: 'groups', a: 'space', ao: 'date', b: 'none', bo: 'count', blend: 1, order: 'group', figure: 'human', d3: true, scatter: false, boxes: true, scale: 'lin', smooth: 'none', win: 30, own: false, split: false, hideUn: false, counts: false, size: 'length', colorBy: 'space', palette: 'opal', showN: true, showR: true, scope: [] };
+const DEF = { form: 'brain', mode: 'groups', a: 'space', ao: 'date', b: 'none', bo: 'count', blend: 1, order: 'group', figure: 'human', d3: true, scatter: false, boxes: true, scale: 'lin', smooth: 'none', win: 30, own: false, split: false, hideUn: false, counts: false, size: 'length', colorBy: 'space', palette: 'opal', showN: true, showR: true, scope: [], inner: 0 };
 let cur = Object.assign({}, DEF);
 const st = { trans: 'flow', draw: 'light', blur: 1, backdrop: 1, trails: 1, mark: 'seed', open: false, app: false, turning: !REDUCED, speed: 1, limit: false, track: true, glare: 0.7, chars: true, links: 0.5, scaffold: 1, pointSize: 1, labels: 'auto', sel: -1, hov: -1, filter: { query: '', hi: [], set: null }, range: null, playing: false, theme: 'original', page: 'brain', lastForm: 'clusters' };
 const theme = () => THEMES.find(t => t.id === st.theme) || THEMES[0];
 let lay = null, litE = new Uint8Array(0);
 const HI_COL = ['#b79cff', '#f2e491', '#7fe3ff', '#ff9ec4', '#9ff0c8', '#ffb27a'];
 
-const keyOf = v => [v.form, v.a, v.ao, v.b, v.bo, v.order, v.figure, v.d3, v.scatter, v.boxes, v.scale, v.smooth, v.win, v.own, v.split, v.hideUn, v.size, v.showN, v.showR, v.colorBy, v.palette, st.theme, lightOn(), scopeKey(v)].join('|');
+const keyOf = v => [v.form, v.a, v.ao, v.b, v.bo, v.order, v.figure, v.d3, v.scatter, v.boxes, v.scale, v.smooth, v.win, v.own, v.split, v.hideUn, v.size, v.showN, v.showR, v.colorBy, v.palette, st.theme, lightOn(), v.inner ? 1 : 0, scopeKey(v)].join('|');
 const colKey = v => [v.colorBy, v.palette, st.theme, lightOn(), v.form === 'brain'].join('|');
 const ctxOf = v => { const fd = Store.field(v.colorBy), gc = Store.fieldColours(v.colorBy, theme(), v.palette); return { gcol: id => Store.fieldColours(id, theme(), v.palette), ecol: e => gc[fd.of[e]], light: lightOn() }; };
 /* every point's place in line when the shape changes: the order the new shape is filled in */
@@ -3772,23 +3872,8 @@ function smearNow(dk, dt) {
     tz = clamp(Math.log(smPrev.d / Math.max(cam.d, 1e-6)) / dt * 0.07, -0.14, 0.14); tx += clamp((cam.yaw - smPrev.yaw) / dt * 0.02, -0.05, 0.05) * (1 - dk);
   }
   if (lay.scaf && cur.figure === 'human') tx += -Math.sin(cam.yaw) * 0.03 * (1 - dk);
-  if (smPrev.ok) U.wz = (U.wz || 0) + Math.log(smPrev.d / Math.max(cam.d, 1e-9));           // how far in the view has gone, added up: the whirl is drawn along it
   smPrev.w[0] = cam.t[0]; smPrev.w[1] = cam.t[1]; smPrev.w[2] = cam.t[2]; smPrev.ok = true; smPrev.d = cam.d; smPrev.yaw = cam.yaw;
-  const kq = 1 - Math.exp(-dt * 6); U.smear[0] += (tx - U.smear[0]) * kq; U.smear[1] += (ty - U.smear[1]) * kq; U.smZoom += (tz - U.smZoom) * kq; U.smK = st.trails * 0.9;
-}
-/* the writing on the whirl: titles, ids and dates from the record itself, set in rules and frames the way a worked page is, on one square that repeats */
-function makeInk() {
-  const N = 2048, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), E = S.rec.entries, F = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"; g.fillStyle = '#000'; g.fillRect(0, 0, N, N);
-  let sd = 20261129; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, each = fn => { for (const ox of [0, -N]) for (const oy of [0, -N]) { g.save(); g.translate(ox, oy); fn(); g.restore(); } };
-  g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 1.6;
-  for (let k = 0; k < 10; k++) { const x = rnd() * N, y = rnd() * N, w = 220 + rnd() * 520, hh = 110 + rnd() * 330, cols = 2 + (rnd() * 5 | 0), rows = 2 + (rnd() * 4 | 0), a = 0.28 + rnd() * 0.3;
-    each(() => { g.globalAlpha = a; g.strokeRect(x, y, w, hh); g.globalAlpha = a * 0.6; g.beginPath(); for (let i = 1; i < cols; i++) { g.moveTo(x + w * i / cols, y); g.lineTo(x + w * i / cols, y + hh); } for (let i = 1; i < rows; i++) { g.moveTo(x, y + hh * i / rows); g.lineTo(x + w, y + hh * i / rows); } g.stroke(); }); }
-  for (let k = 0; k < 7; k++) { const x = rnd() * N, y = rnd() * N, L = 500 + rnd() * 900, a = 0.3 + rnd() * 0.3, v = rnd() < 0.3;
-    each(() => { g.globalAlpha = a; g.beginPath(); if (v) { g.moveTo(x, y); g.lineTo(x, y + L); for (let i = 0; i < L; i += 26) { g.moveTo(x, y + i); g.lineTo(x + (i % 130 ? 7 : 15), y + i); } } else { g.moveTo(x, y); g.lineTo(x + L, y); for (let i = 0; i < L; i += 26) { g.moveTo(x + i, y); g.lineTo(x + i, y - (i % 130 ? 7 : 15)); } } g.stroke(); }); }
-  for (let k = 0; k < 5; k++) { const x = rnd() * N, y = rnd() * N, r = 120 + rnd() * 260, a0 = rnd() * 6.28, a1 = a0 + 1 + rnd() * 3, a = 0.25 + rnd() * 0.25; each(() => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.beginPath(); g.arc(x, y, r * 0.72, a0 + 0.4, a1 - 0.2); g.stroke(); }); }
-  for (let k = 0; k < 120; k++) { const e = E[(rnd() * S.n) | 0] || {}, big = rnd() < 0.07, sz = big ? 30 + rnd() * 22 : 14 + rnd() * 12, x = rnd() * N, y = rnd() * N, rot = (rnd() < 0.16 ? -Math.PI / 2 : 0) + (rnd() - 0.5) * 0.1, a = big ? 0.85 : 0.4 + rnd() * 0.45, txt = big ? String(e.id || '').slice(0, 12) : String(e.t || '').slice(0, 44), sub = big ? '' : (e.id || '') + '  ' + fmtDate(e.d) + '  ' + (e.w || 0) + ' w';
-    each(() => { g.globalAlpha = a; g.save(); g.translate(x, y); g.rotate(rot); g.font = (big ? '600 ' : '400 ') + sz.toFixed(0) + 'px ' + F; g.fillText(txt, 0, 0); if (sub) { g.globalAlpha = a * 0.6; g.font = '400 ' + (sz * 0.62).toFixed(0) + 'px ' + F; g.fillText(sub, 0, sz * 1.15); } g.restore(); }); }
-  return c;
+  const kq = 1 - Math.exp(-dt * 6); U.smear[0] += (tx - U.smear[0]) * kq; U.smear[1] += (ty - U.smear[1]) * kq; U.smZoom += (tz - U.smZoom) * kq; U.smK = st.trails * 0.9 * (1 - 0.55 * (U.inK || 0));      // among the stars of the whirl far less is left behind, or every star would be a comet
 }
 /* the picture is about to be carried into another space (a passage): what is remembered of where things were goes with it */
 function carry(fn) { smPrev.ok = false; for (const d of drops.values()) fn(d.p); }
@@ -3799,17 +3884,18 @@ function shadeFor(l) {
   if (!lightOn() || !S.model || !l) return null;
   const src = l.mixOf ? l.mixOf[0] : l, fig = l.mixOf ? 1 - l.mixOf[4] : (src.slotP && src.scaf ? 1 : 0);
   if (!src.slotP || fig <= 0) return { nrm: null, fig: 0 };
-  if (!src._nrm) src._nrm = Anatomy.shade(src.slotP, S.model.P, S.model.N);
+  if (!src._nrm) { src._nrm = Anatomy.shade(src.slotP, S.model.P, S.model.N); if (src.discP) for (let p = 0, P = S.model.P; p < P; p++) if (src.discP[p]) src._nrm[p * 4 + 3] = 7; }      // 7: filed on the brain, and gone from its surface into the whirl inside the head
   return { nrm: src._nrm, fig };
 }
 /* what the figure shows, in a line */
-function figLine() { return S.records && S.notes ? (lightOn() ? 'Notes on the brain, the record down the cord and the nerves' : 'Notes on the brain, the record on the nerves and muscles') : 'The record, drawn on the figure'; }
+function figLine() { if (cur.inner && lay && lay.whirl && lightOn()) return 'Inside the head: every ' + (S.notes ? 'note' : 'entry') + ' a star, an arm for every space, the newest nearest the eye'; return S.records && S.notes ? (lightOn() ? 'Notes on the brain, the record down the cord and the nerves' : 'Notes on the brain, the record on the nerves and muscles') : 'The record, drawn on the figure'; }
 const bodyMade = {};
 function bodyFor(human) { const k = human ? 'h' : 's'; if (bodyMade[k] || !R.setBody) return; bodyMade[k] = 1; R.setBody(k, Anatomy.body(human)); }
 /* change what is on screen */
 function show(p, opt) {
   opt = opt || {};
-  const next = Object.assign({}, cur, p), formCh = next.form !== cur.form, posCh = opt.force || keyOf(next) !== keyOf(cur) || next.blend !== cur.blend, colCh = opt.force || colKey(next) !== colKey(cur), lookCh = next.counts !== cur.counts;
+  const next = Object.assign({}, cur, p); if (next.inner && !opt.inner && (p.inner != null || next.form !== 'brain' || p.scope)) next.inner = 0;      // the whirl inside the head belongs to the figure with nothing gone into, and only the dive puts the view in it
+  const formCh = next.form !== cur.form, posCh = opt.force || keyOf(next) !== keyOf(cur) || next.blend !== cur.blend, colCh = opt.force || colKey(next) !== colKey(cur), lookCh = next.counts !== cur.counts;
   cur = next; if (cur.form !== 'brain') st.lastForm = cur.form;
   if (!posCh && !colCh && !lookCh) { syncChrome(); return; }
   if (posCh) lay = layoutFor(cur);
@@ -3873,7 +3959,7 @@ function pick(mx, my) {
   if (R.mix < 0.98 || !S.n || !lay) return -1;
   let best = -1, bd = 14 * 14; const vis = lay.vis;
   for (let e = 0; e < S.n; e++) {
-    if (!vis[e] || !litE[e] || !inRange(e)) continue;
+    if (!vis[e] || !litE[e] || !inRange(e) || (cur.inner && lay.discE && !lay.discE[e])) continue;
     const s = project(anchorPos(e)); if (!s) continue;
     const dx = s[0] - mx, dy = s[1] - my, d = dx * dx + dy * dy;
     if (d < bd) { bd = d; best = e; }
@@ -3995,7 +4081,7 @@ const Hud = (function () {
   }
   function draw(now) {
     if (!x) return;
-    const idle = st.track && st.open && cur.form === 'brain' && st.sel < 0 && R.mix >= 1 && !REDUCED && st.page === 'brain';
+    const idle = st.track && st.open && cur.form === 'brain' && !cur.inner && st.sel < 0 && R.mix >= 1 && !REDUCED && st.page === 'brain';
     if (!items.length && now > active && !(idle && now >= restUntil)) { if (dirty) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); dirty = false; } return; }
     const k = U.dpr; if (cv.width !== Math.round(vw * k) || cv.height !== Math.round(vh * k)) { cv.width = Math.round(vw * k); cv.height = Math.round(vh * k); }
     x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, vw, vh); dirty = true;
@@ -4029,12 +4115,12 @@ function placeLabels() {
   const zNow = fitDist / Math.max(cam.d, 1e-6), any = st.labels !== 'none' && !R.stub && R.mix > 0.82 && R.phase !== 'ascii', maxChips = st.labels === 'all' ? 160 : vw < 700 ? 22 : 46; taken.length = 0; const zin = exploreTaken(taken); let chips = 0; { const db = Dive.box(); if (db) taken.push(db); }      // a name does not sit under the card of the entry in hand
   for (const lb of labs) {
     const L = lb.L; let ok = false, sx = 0, sy = 0;
-    if (any && (L.kind !== 'chip' || chips < maxChips) && (!L.zr || (zNow >= L.zr[0] && zNow < L.zr[1]))) {
+    if (any && (L.kind !== 'chip' || chips < maxChips) && (!L.zr || (zNow >= L.zr[0] && zNow < L.zr[1])) && (!L.dr || (cam.d >= L.dr[0] && cam.d < L.dr[1])) && (!L.fl || Math.abs(Math.sin(cam.pitch)) > 0.27)) {
       const s = project(L.p);
       if (s && s[0] > -20 && s[0] < vw + 20 && s[1] > (zin ? insC.t + 4 : 4) && s[1] < (zin ? vh - insC.b - 14 : vh - 2) && (!zin || (s[0] > insC.l + 4 && s[0] < vw - insC.r - 4))) {
         if (!lb.w) { lb.w = lb.el.firstChild.offsetWidth + 6; lb.h = lb.el.firstChild.offsetHeight + 2; }
         sx = s[0]; sy = s[1]; const k = L.kind, wd = lb.w, hh = lb.h;
-        const x0 = k === 'chip' || k === 'tick' || k === 'note' ? sx - wd / 2 : k === 'row' || k === 'side' ? sx - wd : sx, y0 = k === 'chip' ? sy + 4 : sy - hh / 2, x1 = x0 + wd, y1 = y0 + hh;
+        const x0 = k === 'chip' || k === 'tick' || k === 'note' || k === 'eye' ? sx - wd / 2 : k === 'row' || k === 'side' ? sx - wd : sx, y0 = k === 'chip' ? sy + 4 : sy - hh / 2, x1 = x0 + wd, y1 = y0 + hh;
         ok = k === 'row' || k === 'side' ? x1 > 0 : x0 > -4 && x1 < vw + 4;
         if (ok && L.max) { _q[0] = L.p[0] + L.max; _q[1] = L.p[1]; _q[2] = L.p[2]; const s2 = project(_q); ok = !!s2 && Math.abs(s2[0] - sx) > wd; sx = s[0]; sy = s[1]; }
         if (ok && !L.rot) { for (const r of taken) if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) { ok = false; break; } }
@@ -4061,7 +4147,7 @@ function toggleHi(sel, col) {
   if (i >= 0) hi.splice(i, 1); else hi.push({ f: sel.f, k: sel.k, col: col ? cssCol(col) : HI_COL[hi.length % HI_COL.length] });
   refilter(); afterHi();
 }
-function clearFilters() { const zoomed = st.filter.hi.length > 0 || !!st.filter.set; st.filter = { query: '', hi: [], set: null }; const q = $('#q'); if (q) q.value = ''; setRange(null); refilter(); if (zoomed && lay) refit(false); }
+function clearFilters() { const zoomed = st.filter.hi.length > 0 || !!st.filter.set; st.filter = { query: '', hi: [], set: null }; const q = $('#q'); if (q) q.value = ''; setRange(null); refilter(); if (zoomed && lay && !cur.inner) refit(false); }
 function litCount() { let c = 0; if (!lay) return 0; for (let i = 0; i < S.n; i++) if (lay.vis[i] && litE[i] && inRange(i)) c++; return c; }
 function setRange(r) { st.range = r; if (!st.playing) { U.range[0] = r ? r[0] - 1e-4 : -1; U.range[1] = r ? r[1] + 1e-4 : 2; } renderStatus(); drawTimeline(); }
 function select(e, fly) {
@@ -4122,18 +4208,18 @@ function frame(ms) {
     m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), U.far || 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
     const lt = lightOn(); U.light = lt ? 1 : 0; U.glyph = MARKN[st.mark];
-    { const pw = Dive.whirl(); U.whirl = (U.whirl || 0) + (pw.k - (U.whirl || 0)) * (pw.lead ? 1 : ku); U.eyeW = pw.eye; U.wAt = [shift[0] * 0.5, shift[1] * 0.5]; if (!U.whirlA) { U.whirlA = new Float32Array([0.07, 0.36, 0.6]); U.whirlB = new Float32Array([0.95, 0.34, 0.3]); } if (lt && !U.ink && S.n && pw.k > 0) { U.ink = 1; R.setInk(makeInk()); } } U.time = REDUCED ? 0 : t; U.centre = lay.bounds.c;
+    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; U.inK = iv.k; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
     if (lt) {
-      const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0), dR = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5);
+      const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0) * (1 - (U.inK || 0)), dR0 = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5), dR = Math.max(dR0, lay.depth || 0);      // a shape that is deep front to back is kept in focus through its depth
       const a0 = lay.flat ? 0.006 : 0.0043 * 2 * Math.tan(FOV / 2) * (fitDist + dR) / dR;
       const Zm = fitDist / Math.max(cam.d, 1e-6), deepK = smooth(3, 30, Zm);                // how far in: past about three times nothing is out of focus any more
-      U.pxw = vh * U.dpr / (2 * Math.tan(FOV / 2)); U.focus = cam.d; { const apk = Dive.ap(); U.aper += (st.blur * a0 * clamp(cam.d / fitDist, 0.45, 1) * clamp(1.65 - Zm * 0.45, 0, 1) * apk - U.aper) * (apk < 1 ? 1 : ku); }      // nothing is out of focus on the way through a passage
-      { if (lay._nv == null) { let c = 0; for (let i = 0; i < S.n; i++) if (lay.vis[i]) c++; lay._nv = c; } U.mark += (((cur.scope || []).length && !lay.scaf ? clamp(520 / Math.max(1, lay._nv), 1, 32) : 1) - U.mark) * ku; }
+      U.pxw = vh * U.dpr / (2 * Math.tan(FOV / 2)); U.focus = cam.d; { const apk = Dive.ap(); U.aper += (st.blur * a0 * clamp(cam.d / fitDist, 0.45, 1) * clamp(1.65 - Zm * 0.45, 0, 1) * apk * ((cur.scope || []).length ? 0 : 1) - U.aper) * (apk < 1 ? 1 : ku); }      // nothing is out of focus on the way through a passage
+      { if (lay._nv == null) { let c = 0; for (let i = 0; i < S.n; i++) if (lay.vis[i]) c++; lay._nv = c; } U.mark += (((cur.scope || []).length && !lay.scaf ? clamp(cur.a === 'entry' ? 150 / Math.sqrt(Math.max(1, lay._nv)) : 520 / Math.max(1, lay._nv), 1, 32) : 1) - U.mark) * ku; }      // where the entries themselves are shown, each is as large as there is room for
       if (U.bgFor !== st.theme) { U.bgFor = st.theme; U.bgTint = backdropTints(theme().bg); }
       { const dv = Dive.bg(), m0 = project(dv.w || lay.bounds.c), mx = m0 ? m0[0] / vw : 0, my = m0 ? 1 - m0[1] / vh : 0, zz = fitDist / Math.max(cam.d, 1e-6), dk = smooth(2.5, 28, zz), kb = dv.cut ? 1 : ku; U.deep = dk; U.backdrop += (st.backdrop * dv.k - U.backdrop) * (dv.k < 1 ? 1 : ku); canvasDrops(dk); smearNow(dk, dt); if (m0) { U.bgAt[0] += (mx - U.bgAt[0]) * kb; U.bgAt[1] += (my - U.bgAt[1]) * kb; } }
       U.bodyH += ((human ? on : 0) - U.bodyH) * ku; U.bodyS += ((human ? 0 : on) - U.bodyS) * ku; if (on > 0) bodyFor(human);
       const lo = human ? Anatomy.feet : Anatomy.tail, sc = (t / 8.5) % 1; U.scanY = REDUCED || !lay.scaf ? -1e3 : lo - 1 + (Anatomy.crown - lo + 2.5) * Math.min(1, sc * 1.35);
-      U.linkK = st.sel >= 0 ? 0.5 : 0.1 * (1 - deepK); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
+      U.linkK = st.sel >= 0 ? 0.5 : 0.1 * (1 - deepK); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
       if (slow > 50 && scale <= 0.72 && !(U.lod > 1)) { U.lod = 2; slow = 0; }
       /* a card that still cannot keep up is given the points instead, for this visit */
       if (slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
@@ -4169,7 +4255,7 @@ function frame(ms) {
     if (!st.open) return;
     if (!pts.has(e.pointerId)) { hover(at(e)); return; }
     const dx = e.clientX - last[0], dy = e.clientY - last[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pts.size === 2) { const a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinch) goal.d = clamp(goal.d * pinch / d, fitDist * ZMIN, fitDist * 3); pinch = d; moved = 99; }
+    if (pts.size === 2) { const a = Array.from(pts.values()), d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); if (pinch) { const r = viewEl.getBoundingClientRect(); if (!Dive.wheel(Math.log(pinch / d) / 0.0012, [(a[0][0] + a[1][0]) / 2 - r.left, (a[0][1] + a[1][1]) / 2 - r.top])) goal.d = clamp(goal.d * pinch / d, fitDist * ZMIN, fitDist * 3); } pinch = d; moved = 99; }
     else {
       moved += Math.abs(dx) + Math.abs(dy);
       if (panMode) { const s = cam.d * Math.tan(FOV / 2) * 2 / vh, cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw); goal.t[0] -= dx * s * cy; goal.t[2] += dx * s * sy; goal.t[1] += dy * s; }
@@ -4188,7 +4274,7 @@ function frame(ms) {
   canvas.addEventListener('dblclick', e => { if (!st.open) return; const p = at(e), hit = pick(p[0], p[1]); if (hit >= 0) flyTo(hit); else refit(false); });
   canvas.addEventListener('wheel', e => {
     if (!st.open || (!st.app && !e.ctrlKey && !e.metaKey)) return; e.preventDefault(); if (Cine.flying) Cine.flyStop();
-    if (Dive.wheel(e.deltaY * (e.ctrlKey ? 8 : 1))) { lastTouch = perf(); return; }
+    if (Dive.wheel(e.deltaY * (e.ctrlKey ? 8 : 1), at(e))) { lastTouch = perf(); return; }
     { const p = at(e); zoomAt(p[0], p[1], goal.d * Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0012))); } lastTouch = perf();
   }, { passive: false });
   let hovRaf = 0, hx = 0, hy = 0;
@@ -4505,7 +4591,7 @@ function openEntry(e) {
   const kv = h('div', { class: 'kv' }), add = (k, v) => { if (v != null && v !== '') kv.append(h('span', { text: k }), h('b', { text: String(v) })); };
   add('Space', S.top[e] === UNSORTED ? 'Being organised' : S.top[e]); add('Folder', S.path[e].replace(/\//g, ' / ')); add('What it is', KIND_LABEL[en.k]); add('Source', SRC_ALL[en.s] || 'Other chats');
   if (en.p != null) add('Speaker', SPEAKERS[en.p]); add('Length', fmtN(en.w || 0) + ' words'); if (en.g && en.g.length) add('Tags', en.g.join(', '));
-  if (cur.form === 'brain' && lay && lay.slotOf && lay.slotOf[e] >= 0) { const part = Anatomy.name(lay.slotOf[e]); if (part) add('Drawn on', part.name); }
+  if (cur.form === 'brain' && lay && lay.slotOf && lay.slotOf[e] >= 0 && !(lay.discE && lay.discE[e])) { const part = Anatomy.name(lay.slotOf[e]); if (part) add('Drawn on', part.name); }
   det('Filed as', true, kv);
   if (en.y && en.y.length) det('Why it was filed here', false, h('p', { class: 'fine', style: { paddingBottom: '10px' }, text: 'It shares ' + en.y.join(', ') + ' with what is already in this folder.' }));
   const adj = S.adj[e] || [], notes = adj.filter(j => !S.layer[j]), recs = adj.filter(j => S.layer[j]);
@@ -5951,16 +6037,19 @@ const viewMid = () => [insC.l + (vw - insC.l - insC.r) / 2, insC.t + (vh - insC.
    cut: the space it is filed in takes shape where the entry was, as a galaxy, and grows to fill the sheet as the wheel
    turns (the passage, below); from an entry in that, its folder, as a vortex; then its year, as spheres; each level
    another shape, until so few entries are left that each is drawn as a world with its own words in a ring round it.
-   There the wheel follows links, from the world in hand to the next. Turned the other way it all runs backwards. */
+   There the wheel follows links, from the world in hand to the next. Turned the other way it all runs backwards.
+   Inside the head there is one thing more (the whirl, below): everything filed on the brain, wound into one flat
+   spiral round an eye, and the eye is a way through as well. */
 const Dive = (function () {
   const host = $('#titles'), card = host ? h('button', { type: 'button', class: 'dive', tabindex: '-1' }, h('b'), h('strong'), h('small'), h('p'), h('u')) : null;
-  let e = -1, last = 0, push = 0, hold = 0, on = false, box = null, cardH = 170, side = 1, pass = null, lastWheel = 0, nextE = -1, into = null, links = new Set(), rank = null, back0 = 0; const trail = [], _a = [0, 0, 0], SHAPES = ['galaxy', 'vortex', 'spheres', 'clusters'];
+  let e = -1, last = 0, push = 0, hold = 0, on = false, box = null, cardH = 170, side = 1, pass = null, lastWheel = 0, nextE = -1, into = null, links = new Set(), rank = null, back0 = 0; const trail = [], _a = [0, 0, 0], SHAPES = ['vortex', 'spheres', 'galaxy', 'clusters'];
   if (card) { host.parentNode.insertBefore(card, host.nextSibling); card.addEventListener('click', ev => { ev.stopPropagation(); if (e >= 0) select(e); }); }
-  const deep = () => lightOn() && !!lay && !lay.mixOf && st.page === 'brain' && st.open && !R.stub && R.mix > 0.98 && !pass && (cam.d < fitDist / 24 || U.mark > 5);
+  const deep = () => lightOn() && !!lay && !lay.mixOf && st.page === 'brain' && st.open && !R.stub && R.mix > 0.98 && !pass && (cam.d < deepD() || U.mark > 5);
   const few = () => lightOn() && U.mark > 5, floor = () => fitDist * (few() ? 0.2 : ZMIN);          // how close the wheel goes before it starts to travel
   function nearest() {
     const m = viewMid(), vis = lay.vis; let best = -1, bd = 170 * 170, mine = 1e18;
-    for (let i = 0; i < S.n; i++) { if (!vis[i] || !litE[i] || !inRange(i)) continue; const s = project(anchorPos(i)); if (!s) continue; const d = (s[0] - m[0]) * (s[0] - m[0]) + (s[1] - m[1]) * (s[1] - m[1]); if (i === e) mine = d; if (d < bd) { bd = d; best = i; } }
+    const dsc = cur.inner && lay.discE ? lay.discE : null;
+    for (let i = 0; i < S.n; i++) { if (!vis[i] || !litE[i] || !inRange(i) || (dsc && !dsc[i])) continue; const s = project(anchorPos(i)); if (!s) continue; const d = (s[0] - m[0]) * (s[0] - m[0]) + (s[1] - m[1]) * (s[1] - m[1]); if (i === e) mine = d; if (d < bd) { bd = d; best = i; } }
     return e >= 0 && mine < bd * 1.7 ? e : best;                  // the one in hand keeps its place unless another is clearly nearer
   }
   /* where the wheel goes from here: a linked entry not just visited, the nearest first; with none, the next entry in time */
@@ -5982,6 +6071,66 @@ const Dive = (function () {
     }
     return null;
   }
+  /* ----- the whirl inside the head -----
+     Close in on the head and, once the head fills the sheet, what is filed on the brain leaves its surface and winds
+     into a whirl inside it (the layout says where everything goes: an arm for every space, each entry a star with
+     its own points trailing behind it, the newest nearest the eye). Nothing about it runs on a clock. How far it has
+     formed is how far in the view is, so the wheel leads it both ways, and it is a thing in a place: it stays where
+     it is and can be turned and looked at from any side. Its eye is a way through: aim at the eye, keep going in,
+     and the passage carries the view down the throat and out into everything that was in the whirl, strung through
+     time as the next shape. */
+  let inK = 0, inFormed = false, inMine = false, pOut = 0.07, pEye = null, warm = null; const D00 = [0, 0], D01 = [0, 1], D11 = [1, 1], Z3 = [0, 0, 0], PIN = 0.6, WU = { c: null, R: 1, r0: 0.1, D: 0.1, W: 2.5, nA: 0, arm: null, armA: null, ramp: null, k: 0, form: 1, near: 0.3 }, IV = { wh: null, disc: D00, refQ: 0, plate: 0, k: 0, centre: null };
+  /* how far off the whirl just fills the sheet, seen at a slant; everything about it is measured by this */
+  function discFit(W) { const tf = Math.tan(FOV / 2), fw = Math.max(0.2, (vw - insC.l - insC.r) / vw * 0.96), fh = Math.max(0.2, (vh - insC.t - insC.b - 26) / vh * 0.95); return Math.max(W.R * 0.6 / (tf * fh), W.R * 1.02 / (tf * (vw / vh) * fw)); }
+  const deepD = () => cur.inner && lay && lay.whirl ? discFit(lay.whirl) / 7 : fitDist / 24, holeD = W => W.r0 / (0.62 * Math.tan(FOV / 2)), holeAt = W => [W.c[0], W.c[1] - W.D * 0.7, W.c[2]];
+  /* how far the whirl has formed: nothing of it until the head fills the sheet, all of it by the time the whirl would; and only while the view is on the head */
+  function headK(H) { const dq = discFit(H), hd = Math.hypot(cam.t[0] - H.c[0], cam.t[1] - H.c[1], cam.t[2] - H.c[2]); return Math.min(1 - smooth(dq * 1.08, dq * 2.05, cam.d), 1 - smooth(H.R * 2.3, H.R * 3.5, hd)); }
+  function keepCam(fn) { const g = [goal.t[0], goal.t[1], goal.t[2], goal.d, goal.pitch]; fn(); goal.t = [g[0], g[1], g[2]]; goal.d = g[3]; goal.pitch = g[4]; }
+  function innerTick() {
+    if (!cur.inner) {
+      if (inMine) { U.scrub = null; inMine = false; } inFormed = false; inK = 0;
+      if (!lightOn() || st.page !== 'brain' || !st.open || R.stub || cur.form !== 'brain' || !lay || !lay.scaf || lay.mixOf || !lay.head || R.mix < 1 || U.scrub != null) return;
+      const H = lay.head, k = headK(H);
+      if (k < 0.004) {                                         // the whirl is worked out ahead, while nothing else is happening (or at the latest on the way there), so nothing halts when it starts to form
+        if (warm !== lay && (perf() > lastTouch + 1.5 || (cam.d < discFit(H) * 4 && Math.hypot(cam.t[0] - H.c[0], cam.t[1] - H.c[1], cam.t[2] - H.c[2]) < H.R * 5))) { warm = lay; shadeFor(layoutFor(Object.assign({}, cur, { inner: 1 }))); }
+        return;
+      }
+      pOut = goal.pitch; keepCam(() => show({ inner: 1 }, { fx: false, dur: 1e6, inner: true }));
+      if (!lay.whirl) { cur.inner = 0; R.snap(); return; }
+      R.tune(0.6, 1, 1.15); inMine = true; U.scrub = 0.0005; return;
+    }
+    if (cur.form !== 'brain' || !lay || !lay.whirl || !lightOn()) { if (inMine) { U.scrub = null; inMine = false; } inFormed = false; inK = 0; cur.inner = 0; return; }      // the view was changed to something else
+    if (st.page !== 'brain' || !st.open) return;
+    const W = lay.whirl, k = headK(W);
+    if (!inFormed && !inMine) { if (R.mix < 1) return; inFormed = true; inK = 1; }                 // a view that came with the whirl already in it
+    if (inFormed) {
+      if (k >= 0.995) { inK = 1; return; }
+      R.nestFrom(layoutFor(Object.assign({}, cur, { inner: 0 })).pos, null, Z3, 1, Z3); R.tune(0.6, 1, 1.15); inFormed = false; inMine = true; inK = 1;      // drawing back: from here it comes apart the way it formed
+    }
+    if (k <= 0.002) { keepCam(() => { show({ inner: 0 }, { fx: false }); R.snap(); }); U.scrub = null; inMine = false; inK = 0; return; }      // all the way out of it: the brain as it was
+    if (k >= 0.999) { R.snap(); U.scrub = null; inMine = false; inFormed = true; inK = 1; buildLinks(); return; }
+    /* the view comes round to look down on it as it forms, and settles on its middle; going back, to how it was */
+    const dk = k - inK;
+    if (dk > 0) { const f = clamp(dk / (1.0001 - inK), 0, 1); goal.pitch += (Math.max(goal.pitch, PIN) - goal.pitch) * f; for (let i = 0; i < 3; i++) goal.t[i] += (W.c[i] - (i === 1 ? W.r0 * 0.5 : 0) - goal.t[i]) * f * 0.8; }
+    else if (dk < 0) goal.pitch += (pOut - goal.pitch) * clamp(-dk / (inK + 1e-4), 0, 1);
+    inK = k; U.scrub = clamp(k, 0.0005, 0.9995);
+  }
+  /* for the frame: what there is of the whirl to draw, and how the points that are in it are to be measured */
+  function inner() {
+    IV.wh = null; IV.disc = D00; IV.refQ = 0; IV.plate = 0; IV.k = 0; IV.centre = null; let W = null, k = 0;
+    if (pass) { W = pass.wh; if (W) { k = 1 - smooth(0.24, 0.62, pass.t); IV.disc = D11; IV.refQ = pass.fitQs; IV.plate = 0.5 * (1 - smooth(0, 0.1, pass.t)); IV.k = 1; WU.near = discFit(W) * 0.3; } }
+    else if (cur.inner && lay && lay.whirl) { W = lay.whirl; k = inFormed ? 1 : inMine ? inK : 0; IV.disc = D01; IV.refQ = discFit(W); IV.plate = 0.5 * k; IV.k = k; IV.centre = W.c; WU.near = IV.refQ * 0.3; }
+    if (W && k > 0.003) { WU.c = W.c; WU.R = W.R; WU.r0 = W.r0; WU.D = W.D; WU.W = W.W; WU.nA = W.nA; WU.arm = W.arm; WU.armA = W.armA; WU.ramp = W.ramp; WU.k = st.backdrop * (pass ? k : 1); WU.form = pass ? 1 : k; IV.wh = WU; }
+    return IV;
+  }
+  /* is the pointer (or, with none given, the middle of the sheet) on the eye? */
+  function onEye(W, pt) {
+    const s = project(holeAt(W)); if (!s) return false; const m = pt || viewMid(), rpx = W.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(s[2], 1e-6)), dx = (m[0] - s[0]) / rpx, dy = (m[1] - s[1]) / (rpx * Math.max(0.4, Math.abs(Math.sin(cam.pitch))));
+    return dx * dx + dy * dy < 1.2;
+  }
+  function beginHole(W) { return begin(-1, { f: 'layer', k: S.notes ? 'Notes' : 'Record' }, holeAt(W)); }
+  /* for a key, or a test: straight down the eye */
+  function hole() { const W = !pass && cur.inner && inFormed && lay && lay.whirl; if (!W) return false; const A = holeAt(W); cam.t = A.slice(); goal.t = A.slice(); cam.d = goal.d = holeD(W); cam.pitch = goal.pitch = Math.max(goal.pitch, 1.3); if (!beginHole(W)) return false; pass.auto = 1; return true; }
   /* ----- the passage -----
      Going in is not a cut and not a change played by the clock: the wheel leads it. The shape inside is laid out where
      it belongs, and what was on the sheet is carried over into its space, made as large as it must be to look exactly
@@ -5997,39 +6146,36 @@ const Dive = (function () {
   function disarm() { pass = null; document.body.classList.remove('passing'); U.scrub = null; U.far = null; U.nest = null; U.nestA = null; U.leave = 1; U.refP = null; U.birth = 0; U.seed = 0; U.foc = -1; }
   /* for the backdrop: where the pool of light lies (with the outer shape for the first part of the way, then with the inner one, and dark while it changes over) */
   const BG1 = { w: null, k: 1, cut: false }, BGP = { w: null, k: 1, cut: false };
-  const WH = { k: 0, eye: 1, lead: false };
-  function whirl() { const P = pass, on = lightOn() && st.page === 'brain' && lay && !lay.scaf && !lay.mixOf; WH.lead = !!P; WH.eye = 1;
-    if (!P) { const fig = lightOn() && st.page === 'brain' && lay && lay.scaf && !lay.mixOf; WH.lead = !!fig; WH.k = fig ? smooth(1.5, 10, fitDist / Math.max(cam.d, 1e-6)) : on && (cur.scope || []).length ? 1 : 0; return WH; }
-    const k0 = 1, sn = Math.sin(Math.PI * P.t); WH.k = k0 + (1 - k0) * smooth(0.05, 0.5, P.t); WH.eye = 1 + 2.6 * sn * sn; return WH; }      // going through, the eye opens wide, and what comes next comes out of it
   function bg() { const P = pass; if (!P) return BG1; const t = P.t, sd = t < 0.3 ? 0 : 1; BGP.cut = sd !== P.side; P.side = sd; BGP.w = sd ? null : P.M0; BGP.k = Math.max(1 - smooth(0.1, 0.26, t), smooth(0.36, 0.62, t)); return BGP; }
   /* in: from the closest view of the entry in hand */
-  function begin(en, tgt) {
-    const L1 = lay, parent = Object.assign({}, cur), prev = { form: cur.form, mode: cur.mode, a: cur.a, ao: cur.ao, b: cur.b, bo: cur.bo, colorBy: cur.colorBy, d3: cur.d3, blend: cur.blend };
-    const scope = (cur.scope || []).concat([{ f: tgt.f, k: tgt.k, prev, e: en }]), m = scopeMask(scope); let count = 0; for (let i = 0; i < S.n; i++) if (m[i]) count++;
-    const a = nextLevel(scope, m, count), form = a === 'entry' ? 'clusters' : SHAPES[(scope.length - 1) % SHAPES.length], A = copy3(anchorPos(en)), T1 = copy3(cam.t), d0 = cam.d, fit1 = fitDist, sh0 = [shift[0], shift[1]];
+  function begin(en, tgt, eye) {
+    const L1 = lay, parent = Object.assign({}, cur), prev = { form: cur.form, mode: cur.mode, a: cur.a, ao: cur.ao, b: cur.b, bo: cur.bo, colorBy: cur.colorBy, d3: cur.d3, blend: cur.blend, inner: cur.inner || 0 };
+    const wh = cur.inner && L1.whirl ? L1.whirl : null, fq = wh ? discFit(wh) : fitDist, item = eye ? { f: tgt.f, k: tgt.k, prev, e: -1, eye: copy3(eye), d0: cam.d, pit: cam.pitch } : { f: tgt.f, k: tgt.k, prev, e: en };
+    const scope = (cur.scope || []).concat([item]), m = scopeMask(scope); let count = 0; for (let i = 0; i < S.n; i++) if (m[i]) count++;
+    const a = nextLevel(scope, m, count), form = a === 'entry' ? 'clusters' : SHAPES[(scope.length - 1) % SHAPES.length], A = eye ? copy3(eye) : copy3(anchorPos(en)), T1 = copy3(cam.t), d0 = cam.d, fit1 = fitDist, sh0 = [shift[0], shift[1]];
     st.filter.hi = []; if (st.sel >= 0) select(-1);
-    show({ scope, form, mode: 'groups', a, ao: Store.FIELD[a].time ? 'date' : 'count', b: 'none', blend: 1, colorBy: a, d3: a === 'entry' || Store.FIELD[a].time ? false : cur.d3, scatter: false }, { fx: false, dur: 1e6 });
+    show({ scope, form, mode: 'groups', a, ao: Store.FIELD[a].time ? 'date' : 'count', b: 'none', blend: 1, colorBy: a, d3: a === 'entry' || Store.FIELD[a].time ? false : cur.d3, scatter: false, inner: 0 }, { fx: false, dur: 1e6 });
     if (!lay || lay === L1) return false;
     refit(false); const fit2 = fitDist, C = copy3(lay.bounds.c), s = K_IN * fit2 / d0, b1 = L1.bounds.c;
     R.nestFrom(null, null, C, s, A); mark(L1.vis); carry(p => { p[0] = C[0] + s * (p[0] - A[0]); p[1] = C[1] + s * (p[1] - A[1]); p[2] = C[2] + s * (p[2] - A[2]); });
-    arm({ t: 0.0005, tg: 0.004, parent, en, s, A, C, T0: [C[0] + s * (T1[0] - A[0]), C[1] + s * (T1[1] - A[1]), C[2] + s * (T1[2] - A[2])], T1: C, dA: s * d0, d1: fit2, d0, fit1s: fit1 * s, fit2, set: null, sh0, sh1: [shiftGoal[0], shiftGoal[1]], yaw0: cam.yaw, pit0: cam.pitch, M0: [C[0] + s * (b1[0] - A[0]), C[1] + s * (b1[1] - A[1]), C[2] + s * (b1[2] - A[2])] });
+    arm({ t: 0.0005, tg: 0.004, wh, fitQs: fq * s, parent, en, s, A, C, T0: [C[0] + s * (T1[0] - A[0]), C[1] + s * (T1[1] - A[1]), C[2] + s * (T1[2] - A[2])], T1: C, dA: s * d0, d1: fit2, d0, fit1s: fit1 * s, fit2, set: null, sh0, sh1: [shiftGoal[0], shiftGoal[1]], yaw0: cam.yaw, pit0: cam.pitch, M0: [C[0] + s * (b1[0] - A[0]), C[1] + s * (b1[1] - A[1]), C[2] + s * (b1[2] - A[2])] });
     return true;
   }
   /* out: from the whole of a shape that was gone into, back to the entry it was entered by, in what it lies in */
   function leave() {
     const sc = cur.scope || []; if (!sc.length || R.mix < 0.98 || !lay || lay.mixOf) return false; const top = sc[sc.length - 1], L2 = lay;
     const parent = Object.assign({}, cur, top.prev || {}, { scope: sc.slice(0, -1) }), L1 = layoutFor(parent); if (!L1 || !L1.pos || L1 === L2) return false;
-    let en = top.e, nv = 0; if (en == null || !L1.vis[en] || !L2.vis[en]) { en = -1; for (let i = 0; i < S.n; i++) if (L2.vis[i] && L1.vis[i]) { en = i; break; } } if (en < 0) return false;
+    let en = top.e, nv = 0; const eye = top.eye && parent.inner && L1.whirl ? top.eye : null; if (eye) en = -1; else { if (en == null || en < 0 || !L1.vis[en] || !L2.vis[en]) { en = -1; for (let i = 0; i < S.n; i++) if (L2.vis[i] && L1.vis[i]) { en = i; break; } } if (en < 0) return false; }
     for (let i = 0; i < S.n; i++) if (L1.vis[i]) nv++;
-    const fit2 = fitDist, C = copy3(L2.bounds.c), fit1 = fitFor(L1), few1 = parent.scope.length && !L1.scaf && 380 / Math.max(1, nv) > 5, d0 = fit1 * (few1 ? 0.2 : ZMIN), s = K_IN * fit2 / d0, o = S.model.eStart[en] * 3, A = [L1.pos[o], L1.pos[o + 1], L1.pos[o + 2]];
+    const fit2 = fitDist, C = copy3(L2.bounds.c), fit1 = fitFor(L1), few1 = parent.scope.length && !L1.scaf && 380 / Math.max(1, nv) > 5, d0 = eye ? top.d0 : fit1 * (few1 ? 0.2 : ZMIN), s = K_IN * fit2 / d0, o = S.model.eStart[Math.max(en, 0)] * 3, A = eye ? copy3(eye) : [L1.pos[o], L1.pos[o + 1], L1.pos[o + 2]], wh = parent.inner && L1.whirl ? L1.whirl : null;
     st.filter.hi = []; if (st.sel >= 0) select(-1);
     const b1 = L1.bounds.c; R.nestFrom(L1.pos, Store.colours(parent, theme()), C, s, A); R.setFig(shadeFor(L1)); mark(L1.vis); carry(() => { });
-    arm({ t: 0.9995, tg: 0.996, parent, en, s, A, C, T0: C, T1: copy3(cam.t), dA: s * d0, d1: cam.d, d0, fit1s: fit1 * s, fit2, set: null, sh0: [shiftGoal[0], shiftGoal[1]], sh1: [shiftGoal[0], shiftGoal[1]], yaw0: cam.yaw, pit0: cam.pitch, M0: [C[0] + s * (b1[0] - A[0]), C[1] + s * (b1[1] - A[1]), C[2] + s * (b1[2] - A[2])] });
+    arm({ t: 0.9995, tg: 0.996, wh, fitQs: (wh ? discFit(wh) : fit1) * s, pitA: eye && top.pit != null ? top.pit : null, parent, en, s, A, C, T0: C, T1: copy3(cam.t), dA: s * d0, d1: cam.d, d0, fit1s: fit1 * s, fit2, set: null, sh0: [shiftGoal[0], shiftGoal[1]], sh1: [shiftGoal[0], shiftGoal[1]], yaw0: cam.yaw, pit0: cam.pitch, M0: [C[0] + s * (b1[0] - A[0]), C[1] + s * (b1[1] - A[1]), C[2] + s * (b1[2] - A[2])] });
     return true;
   }
   /* every frame of a passage: the wheel has said how far along it is, and everything else follows from that */
   function drive(dt) {
-    const P = pass; if (!P) return;
+    const P = pass; if (!P) { innerTick(); return; }
     if (cur !== P.cur || !st.open || st.page !== 'brain' || !lightOn()) { disarm(); R.run(0.5); refilter(true); refit(true); return; }        // something else changed the view under way
     if (P.set != null && fitDist !== P.set) P.fit2 = fitDist;                                                                              // the window was resized under way
     const now = perf();
@@ -6043,7 +6189,7 @@ const Dive = (function () {
     fitDist = P.set = Math.exp(lf + (Math.log(P.fit2) - lf) * smooth(0, 0.6, t));                 // what counts as close changes over from the outer shape's measure to the inner one's
     /* the view keeps the way it faced, and where it sat on the sheet, until what it was looking at has gone; then it comes round to how the inner shape is best seen */
     const r = smooth(0.35, 0.9, t), r2 = smooth(0.15, 0.8, t), gp = restPitch(); let dyaw = goal.yaw - P.yaw0; dyaw -= Math.round(dyaw / TAU) * TAU;
-    cam.yaw = goal.yaw = P.yaw0 + dyaw * r; cam.pitch = goal.pitch = P.pit0 + (gp - P.pit0) * r;
+    cam.yaw = goal.yaw = P.yaw0 + dyaw * r; cam.pitch = goal.pitch = P.pitA != null ? P.pitA + (P.pit0 - P.pitA) * r : P.pit0 + (gp - P.pit0) * r;
     for (let k = 0; k < 2; k++) shift[k] = shiftGoal[k] = P.sh0[k] + (P.sh1[k] - P.sh0[k]) * r2;
     U.scrub = smooth(0.2, 0.9, t); U.leave = 1 - smooth(0.03, 0.45, t); U.refP = [P.fit1s, P.fit2]; U.birth = 30 * P.dA * (U.dpr || 1) / (U.pxw || 800); U.seed = 1 - smooth(0.42, 0.68, t); U.foc = P.en;
   }
@@ -6056,10 +6202,10 @@ const Dive = (function () {
   /* back out: the outer shape again, at its closest view of the entry, which is in hand */
   function back() {
     const P = pass, ct = copy3(cam.t); disarm();
-    show(P.parent, { fx: false }); R.snap(); refit(false); carry(p => { p[0] = P.A[0] + (p[0] - P.C[0]) / P.s; p[1] = P.A[1] + (p[1] - P.C[1]) / P.s; p[2] = P.A[2] + (p[2] - P.C[2]) / P.s; }); if (!lay.vis[P.en]) { refit(true); return; }
-    const A = anchorPos(P.en); for (let k = 0; k < 3; k++) cam.t[k] = goal.t[k] = A[k] + (ct[k] - P.C[k]) / P.s; cam.d = goal.d = P.d0;
+    show(P.parent, { fx: false, inner: true }); R.snap(); refit(false); carry(p => { p[0] = P.A[0] + (p[0] - P.C[0]) / P.s; p[1] = P.A[1] + (p[1] - P.C[1]) / P.s; p[2] = P.A[2] + (p[2] - P.C[2]) / P.s; }); if (cur.inner && lay.whirl) { inFormed = true; inMine = false; inK = 1; } if (P.en >= 0 && !lay.vis[P.en]) { refit(true); return; }
+    const A = P.en >= 0 ? anchorPos(P.en) : P.A; for (let k = 0; k < 3; k++) cam.t[k] = goal.t[k] = A[k] + (ct[k] - P.C[k]) / P.s; cam.d = goal.d = P.d0;
     goal.pitch = cam.pitch; if (turnMode() === 'sway') swayOff = cam.yaw - yawBase - Math.sin(swayPhase) * (lay.flat ? 0.085 : 0.5); else goal.yaw = cam.yaw;      // and it faces the way it was facing
-    e = P.en; U.foc = e; hold = perf() + 1.2; fill();
+    e = P.en; U.foc = e; hold = perf() + 1.2; if (e >= 0) fill();
   }
   /* for a key, or a test: go in, or out, without the wheel */
   function enter() { if (pass) { pass.auto = 1; return true; } if (e < 0) return false; const tgt = inside(e); if (!tgt) return go(); if (!begin(e, tgt)) return false; pass.auto = 1; return true; }
@@ -6084,9 +6230,18 @@ const Dive = (function () {
     goal.t = [to[0], to[1], to[2]]; goal.d = clamp(hop * 1.15, d0, Math.max(d0, fitDist * 0.16)); back0 = hop > d0 * 2 ? perf() + 0.75 : 0;      // a long way off: draw back to see the way, then come in again
     e = nextE; hold = perf() + 1.6; U.foc = e; fill(); return true;
   }
-  function wheel(dy) {
+  function wheel(dy, pt) {
     lastWheel = perf();
     if (pass) { pass.auto = 0; pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true; }
+    if (dy > 0 && pEye != null && !dragging) { if (cur.inner && inFormed && lay && lay.whirl && goal.d < discFit(lay.whirl) * 0.75) goal.pitch += (pEye - goal.pitch) * Math.min(0.5, dy * 0.004); else pEye = null; }      // drawing back from the eye, the view comes round to how it was before it looked down it
+    if (dy < 0 && cur.inner && inFormed && lay && lay.whirl && goal.d < discFit(lay.whirl) * 0.7) {                   // in the whirl, going in with the pointer on the eye: the view is drawn to the eye, and at the eye the wheel goes through
+      const W = lay.whirl, A = holeAt(W);
+      if (onEye(W, pt)) {
+        const hr = Math.hypot(goal.t[0] - A[0], goal.t[2] - A[2]);
+        if (hr < W.r0 * 0.85 && goal.d <= holeD(W) * 1.04) { if (cam.d <= holeD(W) * 1.3 && Math.hypot(cam.t[0] - A[0], cam.t[2] - A[2]) < W.r0 * 1.3 && beginHole(W)) pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true; }      // the way through begins once the view itself has reached the eye, however fast the wheel was turned
+        const f = Math.min(0.5, -dy * 0.004); if (pEye == null) pEye = goal.pitch; for (let i = 0; i < 3; i++) goal.t[i] += (A[i] - goal.t[i]) * f; goal.pitch += (Math.max(goal.pitch, 1.3) - goal.pitch) * f * 0.8; goal.d = Math.max(goal.d * Math.exp(dy * 0.0012), holeD(W)); return true;
+      }
+    }
     if (dy > 0) {                                            // drawing back past the whole of a shape that was gone into: the way out
       if (!lightOn() || R.stub || st.page !== 'brain' || !(cur.scope || []).length || goal.d < fitDist * 0.985 || !leave()) return false;
       pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true;
@@ -6097,6 +6252,7 @@ const Dive = (function () {
     push -= dy; if (push > 280) { push = 0; go(); } return true;                    // nothing smaller to go into: on along a link
   }
   function tick(ms) {
+    if (dragging) pEye = null;                             // turned by hand: the view is the user's own
     if (!card) return; const t = perf();
     if (pass) { if (e >= 0) { e = -1; links = new Set(); } }
     if (back0 && t > back0) { back0 = 0; goal.d = floor(); }
@@ -6106,7 +6262,7 @@ const Dive = (function () {
     if (!show) box = null;
     if (show !== on) { on = show; card.classList.toggle('on', show); }
   }
-  return { tick, wheel, go, enter, out, drive, bg, whirl, ap: () => pass ? smooth(0.86, 1, pass.t) : 1, get passing() { return !!pass; }, get at() { return pass ? pass.t : -1; }, box: () => box, linked: j => links.has(j), get e() { return e; }, get next() { return nextE; }, get depth() { return trail.length; } };
+  return { tick, wheel, go, enter, out, hole, inside, drive, bg, inner, titleFar: () => cur.inner && lay && lay.whirl ? discFit(lay.whirl) * 1.12 : fitDist * 0.075, get formed() { return inFormed; }, get innerK() { return inK; }, ap: () => pass ? smooth(0.86, 1, pass.t) : 1, get passing() { return !!pass; }, get at() { return pass ? pass.t : -1; }, box: () => box, linked: j => links.has(j), get e() { return e; }, get next() { return nextE; }, get depth() { return trail.length; } };
 })();
 
 /* ----- zoom ----- */
@@ -6151,7 +6307,7 @@ function scopeMask(scope) {
 /* what a group is opened up by: its folders, then its months, and once it is small enough its entries one by one */
 function nextLevel(scope, m, count) {
   const used = new Set(scope.map(s => s.f)), kinds = f => { const fd = Store.field(f), seen = new Set(); for (let i = 0; i < S.n; i++) if (m[i]) seen.add(fd.of[i]); return seen.size; };
-  if (count <= 56) return 'entry';
+  if (count <= 200) return 'entry';
   for (const f of ['space', 'folder']) if (!used.has(f) && kinds(f) > 1) return f;
   if (!used.has('year') && !used.has('month') && kinds('year') > 1 && kinds('month') > 14) return 'year';   // a long run of months is taken a year at a time
   for (const f of ['month', 'week', 'day']) if (!used.has(f) && kinds(f) > 1) return f;
@@ -6172,7 +6328,7 @@ function diveInto(sel, fromTop) {
 function climbTo(keep) {
   const sc = cur.scope || []; if (keep >= sc.length) return false;
   const prev = sc[keep].prev || {}; st.filter.hi = []; if (st.sel >= 0) select(-1);
-  show(Object.assign({}, prev, { scope: sc.slice(0, keep) }), { fx: false, dur: 0.85 }); refilter(); refit(true); return true;
+  show(Object.assign({}, prev, { scope: sc.slice(0, keep), inner: 0 }), { fx: false, dur: 0.85 }); refilter(); refit(true); return true;
 }
 function renderCrumbs() {
   const el = $('#crumbs'); if (!el) return; const sc = cur.scope || [];
@@ -6189,7 +6345,7 @@ function labelClick(ev, L) {
   if (ev.detail >= 2) { diveInto(L.sel); return; }
   toggleHi(L.sel, L.col);
 }
-function afterHi() { if (st.filter.hi.length) zoomToLit(); else if (lay) refit(false); renderHiBar(); Threads.kick(0.7); }
+function afterHi() { if (cur.inner) { /* inside the head the view stays where it is: the arm lights up in place */ } else if (st.filter.hi.length) zoomToLit(); else if (lay) refit(false); renderHiBar(); Threads.kick(0.7); }
 /* the bar that comes up under a highlighted group: what it holds, and the way in */
 function renderHiBar() {
   const el = $('#hiBar'); if (!el) return; const hi = st.filter.hi; el.textContent = '';
@@ -6209,14 +6365,14 @@ const Titles = (function () {
   if (box) for (let i = 0; i < 18; i++) { const el = h('button', { type: 'button', class: 'ttl', tabindex: '-1' }, h('i'), h('em'), h('span')), slot = { el, e: -1, on: false }; el.addEventListener('click', ev => { ev.stopPropagation(); if (slot.e >= 0) select(slot.e); }); box.append(el); pool.push(slot); }
   function choose() {
     const out = []; if (!lay || R.stub || !S.n || st.page !== 'brain' || !st.open) return out;
-    if (cam.d > fitDist * (lightOn() && cur.form === 'brain' ? 0.075 : 0.52) || R.mix < 0.98 || st.labels === 'none' || (cur.a === 'entry' && cur.form !== 'brain')) return out;
+    if (cam.d > (lightOn() && cur.form === 'brain' ? Dive.titleFar() : fitDist * 0.52) || R.mix < 0.98 || st.labels === 'none' || (cur.a === 'entry' && cur.form !== 'brain')) return out;
     const E = S.rec.entries, vis = lay.vis, l = insC.l + 12, r = vw - insC.r - 12, t = insC.t + 12, b = vh - insC.b - 12, shown = new Set(pool.map(p => p.e)), cands = [];
     for (let e = 0; e < S.n; e++) {
-      if (!vis[e] || !litE[e] || !inRange(e) || e === Dive.e) continue; const s = project(anchorPos(e)); if (!s || s[0] < l || s[0] > r || s[1] < t || s[1] > b) continue;
+      if (!vis[e] || !litE[e] || !inRange(e) || e === Dive.e || (cur.inner && lay.discE && !lay.discE[e])) continue; const s = project(anchorPos(e)); if (!s || s[0] < l || s[0] > r || s[1] < t || s[1] > b) continue;
       cands.push([e, s[0], s[1], Math.sqrt(E[e].w || 60) * (E[e].k === 6 ? 2.4 : 1) * (shown.has(e) ? 1.8 : 1) * (Dive.linked(e) ? 4 : 1) / (0.5 + s[2] / cam.d)]);   // long entries, near ones, and the ones already named
     }
     cands.sort((x, y) => y[3] - x[3]);
-    const max = lightOn() && cur.form === 'brain' ? 9 : clamp(Math.round(5 + fitDist / cam.d * 1.1), 6, pool.length), rects = [];
+    const max = lightOn() && cur.form === 'brain' ? (cur.inner ? (Math.abs(Math.sin(cam.pitch)) > 0.27 ? 8 : 3) : 9) : clamp(Math.round(5 + fitDist / cam.d * 1.1), 6, pool.length), rects = [];
     for (const c of cands) {
       if (out.length >= max) break; const w = Math.min(210, 16 + E[c[0]].t.length * 5.9), x0 = c[1] + 6, y0 = c[2] - 9, x1 = x0 + w, y1 = y0 + 18; if (x1 > r) continue; let ok = true;
       for (const q of rects) if (x0 < q[2] + 8 && x1 > q[0] - 8 && y0 < q[3] + 5 && y1 > q[1] - 5) { ok = false; break; }
@@ -6235,7 +6391,7 @@ const Titles = (function () {
     }
     for (const p of pool) {
       let on = false;
-      if (p.e >= 0 && p.e < S.n && lay && lay.vis[p.e]) { const s = project(anchorPos(p.e)); if (s) { p.el.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px)'; on = true; } }
+      if (p.e >= 0 && p.e < S.n && lay && lay.vis[p.e]) { const s = project(anchorPos(p.e)); if (s && s[0] > insC.l + 4 && s[0] < vw - insC.r - 4 && s[1] > insC.t + 4 && s[1] < vh - insC.b - 8) { p.el.style.transform = 'translate(' + s[0].toFixed(1) + 'px,' + s[1].toFixed(1) + 'px)'; on = true; } }
       if (on !== p.on) { p.on = on; p.el.classList.toggle('on', on); }
     }
   }

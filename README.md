@@ -11,17 +11,25 @@ you can rotate, sort, zoom into and search. It runs on your computer. Your notes
   brain, your AI chats running down the cord and the nerves. Or as clusters, a grid, a wheel, spheres, shells, a
   vortex, a galaxy or a folder tree.
   Thirteen preset charts (stream, chord, clock, calendar and others) answer specific questions about your notes.
-- **Zoom and dive.** Scroll zooms toward the pointer, five hundred times in on the figure, and nothing blurs. On the
-  way in the groups say where on the body they live, then the folders, then every entry becomes a seed
-  head: dots set the way a sunflower sets its seeds, more of them the longer the entry is, one lit white for each link,
-  and no two alike. The entry in the middle shows a card. Keep
-  scrolling and you go inside it, with no cut: what was round it flies outward and goes dark, and the space it is
-  filed in grows out of the entry itself, as a galaxy, until it fills the sheet. From an entry in that, its folder,
-  as a vortex; then its year, as spheres; each level another shape, down to a handful of entries drawn large,
-  each ringed by its own words. From there scrolling follows links from entry to entry. Scroll the other way and all
-  of it runs backwards. The wheel leads the whole of it; left part-way, it finishes on its own.
-  Up close, entries show their titles. Click a group to
-  highlight it; click it twice to show only that group, broken down by folder, then by date, then by entry.
+- **Zoom and dive.** Scroll zooms toward the pointer, five hundred times in, and nothing blurs. On the way in the
+  groups say where on the body they live, then the folders.
+- **The whirl inside the head.** Close in on the head and the notes leave the surface of the brain and wind into a
+  whirl inside it: thick cloud of two colours winding in toward a dark eye with a white ring round it, and in the
+  cloud your notes as stars. An arm for every space, a strand in each arm for every folder, every note a star with
+  its own words trailing along the flow, the newest nearest the eye. It is a place, not a film: it does not turn or
+  repeat. The wheel leads how far it has formed, both ways; drag to turn it and look at it from any side; the
+  timeline carves it by date; click the name of an arm to light it. Closer in, the notes are named, and each becomes
+  a seed head: dots set the way a sunflower sets its seeds, more of them the longer the note is, one lit white for
+  each link, no two alike. The note in the middle shows a card.
+- **Through the eye, and on in.** Aim at the eye and keep scrolling and you go down its throat, with no cut, and
+  out into every note strung through time as a funnel. Keep scrolling at an entry and you go inside it: what was
+  round it flies outward and goes dark, and what it is filed in grows out of the entry itself until it fills the
+  sheet. A space as spheres, one for each folder; anything of two hundred entries or fewer as the entries
+  themselves, each drawn as large as there is room for. From there scrolling follows links from entry to entry.
+  Scroll the other way and all of it runs backwards. The wheel leads the whole of it, and two fingers lead it the
+  same way; left part-way, it finishes on its own.
+  Click a group to highlight it; click it twice to show only that group, broken down by folder, then by date, then
+  by entry.
 - **Threads.** Summary notes are drawn as lines through the groups they draw from.
 - **Search and command bar.** `/` searches. `Cmd-K` (`Ctrl-K`) jumps to any view, page, space, theme or entry.
 - **Saved views, similar entries, a guided tour.**
