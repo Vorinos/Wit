@@ -1146,12 +1146,7 @@ body.nx.jv #welcome .in{position:relative;width:min(860px,100%);gap:16px;animati
 body.nx.jv #welcome .in::before{content:"";position:absolute;z-index:-1;left:50%;top:-40px;width:min(760px,120%);height:330px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.72),rgba(0,0,0,.4) 60%,transparent);pointer-events:none}
 body.nx.jv #welcome .mk{display:none}
 body.nx.jv #welcome .in h1{position:relative;isolation:isolate;font-weight:300;font-size:clamp(44px,5.4vw,74px);line-height:1.02;letter-spacing:-.045em;margin:0 0 22px;color:#fff}
-body.nx.jv #welcome .in h1::before,body.nx.jv #welcome .in h1::after{content:attr(data-t);position:absolute;inset:0;pointer-events:none;color:transparent;background:linear-gradient(100deg,#ff9d63 0%,#ffd27a 12%,#9ef0bf 25%,#72d2ff 38%,#8a86ff 51%,#e38bff 64%,#ff86b8 77%,#ff9d63 90%,#ffd27a 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;mix-blend-mode:screen;animation:welLight 38s linear infinite}
-body.nx.jv #welcome .in h1::before{z-index:-1;filter:blur(18px);opacity:.82;transform:translateY(2px)}
-body.nx.jv #welcome .in h1::after{filter:blur(2.6px);opacity:.5}
-@keyframes welLight{from{background-position:0% 0}to{background-position:-300% 0}}
 body.nx.jv #welcome .in .lede{max-width:470px;font-size:15px;line-height:1.65;color:rgba(255,255,255,.58)}
-@media (prefers-reduced-motion:reduce){body.nx.jv #welcome .in h1::before,body.nx.jv #welcome .in h1::after{animation:none;background-position:-40% 0}}
 body.nx.jv #welcome h1{font-size:clamp(30px,3.5vw,44px);line-height:1.04;font-weight:700;letter-spacing:-.04em}
 body.nx.jv #welcome .lede{max-width:560px;font-size:16px;line-height:1.5;color:rgba(255,255,255,.72)}
 body.nx.jv #welcome .ways{gap:14px;margin-top:22px}
