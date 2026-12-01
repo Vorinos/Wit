@@ -5764,137 +5764,11 @@ function farRec() {
     tags: e => (E[e] && E[e].g) || []
   };
 }
-/* ---------- The passage through the eye ----------
-   What falling into the middle of a galaxy would look like, drawn by one shader over the sheet while the wheel leads it.
-   On the way in: the eye's shadow grows; a thin photon ring in the eye's thin-film colours hugs it; the disc of light
-   round it turns, brighter on the side coming towards you, its far side bent up over the top of the shadow and under it
-   by the hole's gravity; the stars behind are lensed into arcs round the ring and stream outward as you fall. Then the
-   shadow is everything: dark, and quiet. On the far side a throat opens in the dark, ringed the same way, the stars of the
-   other side bent round it, and through it the plate; the throat widens until its ring lies on the plate's rim, and lets
-   go. Everything is a function of k (0 at the eye, 1 at the plate), so turned back the whole of it runs backwards. */
-var FarPass = (function () {
-  let cv = null, gl = null, prog = null, U = {}, buf = null, ok = false, W = 0, H = 0, dpr = 1, q = 0.75;
-  const VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-  const FS = `
-precision highp float;
-uniform vec2 uRes; uniform float uK, uT, uS; uniform vec3 uEye, uRim;
-float sm(float a,float b,float x){float t=clamp((x-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
-float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){float a=0.,w=.5;for(int i=0;i<4;i++){a+=w*vn(p);p=p*2.03+vec2(1.7,9.2);w*=.5;}return a;}
-/* the eye ring's colours: gold, warm white, blue, violet, round and round */
-vec3 film(float x){x=fract(x);vec3 a=vec3(1.,.72,.47),b=vec3(1.,.95,.89),c=vec3(.55,.77,1.),d=vec3(.79,.64,1.);
-  if(x<.25)return mix(a,b,x*4.);if(x<.5)return mix(b,c,(x-.25)*4.);if(x<.75)return mix(c,d,(x-.5)*4.);return mix(d,a,(x-.75)*4.);}
-/* stars on the sky plane q (one unit = a fixed field), w = the size of one pixel there (after lensing) */
-vec3 stars(vec2 q,float w){
-  vec3 c=vec3(0.);
-  for(int L=0;L<3;L++){
-    float sc=9.*pow(2.6,float(L));vec2 g=q*sc,id=floor(g),f=fract(g)-.5;vec2 h=h2(id+float(L)*31.7);
-    vec2 o=(h-.5)*.7;float m=pow(h1(id*1.37+float(L)*5.1),14.)*1.6+pow(h1(id*2.1+9.),4.)*.12;
-    float d=length(f-o)/sc;float ww=max(w*.85,.22/sc*.05);
-    vec3 tint=mix(vec3(1.,.93,.84),vec3(.78,.86,1.),h.x);
-    c+=tint*m*exp(-d*d/(ww*ww))*(.5+.5*min(1.,.02/(ww*sc)));
-  }
-  return c;
-}
-void main(){
-  vec2 R=uRes/uS; vec2 p=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uS;
-  float k=uK, t=uT;
-  vec3 col=vec3(0.); float al=0.;
-  /* ---- in: the fall ---- */
-  if(k<.47){
-    float fall=sm(0.,.45,k);
-    vec2 cp=mix(uEye.xy,R*.5,sm(.05,.5,fall));
-    float s1=length(R)*1.25, s=uEye.z*pow(s1/uEye.z,pow(fall,2.2));   // the shadow's radius in px: it grows slowly at first, then takes the whole view
-    vec2 d=p-cp;float rp=length(d);float b=rp/s;vec2 dir=d/max(rp,1e-3);
-    float ang=atan(dir.y,dir.x);
-    /* the sky behind, lensed: an Einstein ring at thE shadow radii, stars bent into arcs round it, streaming outward */
-    float thE=1.6, bb=max(b,1e-3), beta=bb-thE*thE/bb;
-    float mag=clamp(1./abs(1.-pow(thE/bb,4.)),0.,7.);
-    float zoom=s/uEye.z;                                  // how far in we are
-    vec2 qd=dir*abs(beta)*sign(beta)*(s/900.)/(.6+.4*zoom);
-    float ro=t*.006; qd=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*qd;
-    float wpx=(1./s)*(s/900.)/(.6+.4*zoom)*mag*.7;
-    vec3 sky=stars(qd+vec2(2.3,5.1),wpx)*(.55+.45*min(mag,3.));
-    float core=exp(-dot(qd,qd)*1.8);                      // the bulge's own light, round the middle
-    sky+=vec3(1.,.84,.66)*core*.07*mag/(1.+mag*.3);
-    sky+=vec3(.95,.86,.8)*.05*fbm(qd*3.+vec2(t*.01,0.))*(1.-sm(.1,.35,k));
-    float aSky=sm(.015,.1,k);
-    /* the disc: a thin turning ring of light round the hole, seen almost edge on; brighter on the side coming at you */
-    float inc=.24;                                       // cos of the tilt: nearly edge on
-    vec2 dl=d/s; float rd=length(vec2(dl.x,dl.y/inc)); float ph=atan(dl.y/inc,dl.x);
-    float spin=t*(.55/pow(max(rd,1.),1.5));
-    float tex=fbm(vec2(rd*3.2,(ph+spin)*3.))*.8+.35*fbm(vec2(rd*11.,(ph+spin)*9.));
-    float band=sm(1.55,2.1,rd)*(1.-sm(3.4,6.5,rd));
-    float dop=.55+.45*cos(ph-1.2); dop=pow(dop,2.2)*1.6+.08;
-    vec3 dcol=mix(film(rd*.18+ph*.08+t*.01),vec3(1.,.95,.88),.45)*band*tex*dop;
-    float front=step(0.,dl.y);                           // the near half crosses in front of the shadow
-    /* its far side, bent up over the top of the shadow and under it: a ring hugging the shadow */
-    float lens=exp(-pow((b-1.18)/.13,2.))*(.55+.45*abs(sin(ang)))*.9;
-    vec3 lcol=mix(film(ang*.159+t*.01),vec3(1.,.95,.88),.4)*lens*(.6+.6*fbm(vec2(ang*4.,t*.05)));
-    /* the photon ring: one thin line of light, just outside the shadow */
-    float pr=exp(-pow((b-1.035)/(.007+1.2/s),2.))*1.3;
-    vec3 rcol=film(ang*.159-t*.012)*pr;
-    float shadow=1.-sm(.985,1.005,b);
-    float dfade=1.-sm(.55,1.,fall);                      // the disc falls behind you on the way in
-    vec3 add=(dcol*(1.-shadow*(1.-front))+lcol*(1.-shadow))*dfade+rcol*(1.-sm(.8,1.,fall)*.6);
-    col=sky*aSky*(1.-shadow)+add;
-    al=max(max(aSky*(1.-shadow),shadow),min(1.,dot(add,vec3(.33))));
-    /* in the dark between: nothing but a last trace of the ring, going */
-    al=max(al,sm(.36,.45,k));
-  } else {
-    /* ---- out: the throat on the far side ---- */
-    float em=sm(.47,.84,k);
-    float rt=max(.5,uRim.z*pow(em,1.5));
-    vec2 d=p-uRim.xy;float rp=length(d);float b=rp/rt;vec2 dir=d/max(rp,1e-3);float ang=atan(dir.y,dir.x);
-    float thE=1.25,bb=max(b,1e-3),beta=bb-thE*thE/bb;float mag=clamp(1./abs(1.-pow(thE/bb,4.)),0.,6.);
-    vec2 qd=dir*beta*(rt/600.);float ro=-t*.005;qd=mat2(cos(ro),-sin(ro),sin(ro),cos(ro))*qd;
-    vec3 sky=stars(qd+vec2(7.3,1.9),(1./600.)*mag*.7)*(.5+.5*min(mag,3.))*(1.-sm(.75,.97,k));
-    float pr=exp(-pow((b-1.)/(.004+1.1/rt),2.))*1.25*(1.-sm(.84,.98,k));
-    vec3 rcol=film(ang*.159+t*.012)*pr;
-    float inside=1.-sm(.995,1.,b);
-    float dark=(1.-inside)*(1.-sm(.84,.99,k));            // outside the throat: dark, until the plate's own black takes over
-    col=sky*(1.-inside)+rcol;
-    al=max(dark,min(1.,dot(rcol,vec3(.4))));
-  }
-  gl_FragColor=vec4(col,al);
-}`;
-  function init(parent) {
-    if (cv) return ok;
-    cv = document.createElement('canvas'); cv.id = 'farPass'; cv.setAttribute('aria-hidden', 'true'); parent.append(cv);
-    try { gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false, depth: false, stencil: false }); } catch (e) { gl = null; }
-    if (!gl) return (ok = false);
-    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { if (window.console) console.warn('farPass:', gl.getShaderInfoLog(s)); return null; } return s; };
-    const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, FS); if (!v || !f) return (ok = false);
-    prog = gl.createProgram(); gl.attachShader(prog, v); gl.attachShader(prog, f); gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return (ok = false);
-    ['uRes', 'uK', 'uT', 'uS', 'uEye', 'uRim'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
-    buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    return (ok = true);
-  }
-  function draw(k, eye, rim) {
-    if (!ok) return false;
-    const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1) * q;
-    if (w !== W || h !== H || d !== dpr) { W = w; H = h; dpr = d; cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr)); }
-    cv.style.display = 'block';
-    gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uS, dpr); gl.uniform1f(U.uK, k); gl.uniform1f(U.uT, performance.now() / 1000);
-    gl.uniform3f(U.uEye, eye.x, eye.y, eye.r); gl.uniform3f(U.uRim, rim.x, rim.y, rim.r);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    return true;
-  }
-  function hide() { if (cv) cv.style.display = 'none'; }
-  return { init, draw, hide, ok: () => ok };
-})();
 /* ---------- The far side of the eye ----------
-   Going on down the eye of the galaxy in the head no longer lands in another chart. The wheel keeps leading: as it turns,
-   the eye's thin ring of light opens out and settles on the rim of a plate, and the plate draws itself in (its rings,
-   then its points of light from the middle outward, then its names), while the galaxy in the head darkens behind it.
-   Turned back, all of it runs backwards. The plates are pages of one atlas of the record: the galaxy is where you
-   arrive; the others open as you look about. Each plate is its own module (WitPlaces[id]) drawn from a snapshot of the
-   record (farRec); only one runs at a time, two while one fades into the next. */
+   Going on down the eye of the galaxy in the head no longer lands in another chart. The camera goes on into the eye,
+   and in the dark inside it a plate draws itself in. The plates are pages of one atlas of the record: the galaxy is where
+   you arrive; the others open as you look about. Each plate is its own module (WitPlaces[id]) drawn from a snapshot of
+   the record (farRec); only one runs at a time, two while one fades into the next. */
 var Far = (function () {
   const B = document.body;
   const PLACES = [
@@ -5908,7 +5782,7 @@ var Far = (function () {
   const NAME = {}, PLATE = {}, SUB = {}; PLACES.forEach(p => { NAME[p[0]] = p[1]; PLATE[p[0]] = p[2]; SUB[p[0]] = p[3]; });
   let el = null, stage = null, ring = null, nav = null, ttl = null, note = null, now = null, rec = null, recKey = '', noteT = 0, st8 = null;
   /* the reveal: k from 0 (the eye) to 1 (the plate); 'state' says what leads it */
-  let k = 0, state = 'closed', eye = null, lastWheel = 0, raf = 0, auto = 0, lastT = 0;
+  let k = 0, state = 'closed', lastWheel = 0, raf = 0, auto = 0, lastT = 0;
   function load() { let o = null; try { o = JSON.parse(localStorage.getItem('wit.far') || 'null'); } catch (e) { /* none yet */ } const s = Object.assign({ open: ['galaxy'], stars: 0, spaces: [], visited: [] }, o || {}); if (s.open.indexOf('galaxy') < 0) s.open.unshift('galaxy'); return s; }
   function save() { try { localStorage.setItem('wit.far', JSON.stringify(st8)); } catch (e) { /* kept for this visit only */ } }
   const isOpen = id => st8.open.indexOf(id) >= 0 && !!(window.WitPlaces && WitPlaces[id]);
@@ -5951,17 +5825,11 @@ var Far = (function () {
     stage = el.querySelector('.fstage'); nav = el.querySelector('.fplates'); ttl = el.querySelector('.fhead'); note = el.querySelector('.fnote');
     ring = document.createElement('div'); ring.id = 'farRing'; ring.setAttribute('aria-hidden', 'true');
     document.getElementById('win').append(el, ring);
-    if (typeof FarPass === 'object') FarPass.init(el);
     el.querySelector('.fback').addEventListener('click', () => close());
     addEventListener('keydown', e => { if (e.key === 'Escape' && state !== 'closed' && !B.classList.contains('reading')) { e.preventDefault(); close(); } });
     document.querySelectorAll('#nav .navlist [data-page]').forEach(b => b.addEventListener('click', () => { if (state !== 'closed') close(true); }));
     /* while the plate is coming in (or going), the wheel leads it, and nothing else */
-    addEventListener('wheel', e => {
-      if (state !== 'revealing') return;
-      e.preventDefault(); e.stopPropagation();
-      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-      setK(k + Math.max(-0.12, Math.min(0.12, dy * 0.0011))); lastWheel = performance.now(); auto = 0; kick();
-    }, { capture: true, passive: false });
+    addEventListener('wheel', e => wheelK(e), { capture: true, passive: false });
     drawNav();
   }
   function drawNav() {
@@ -5998,69 +5866,87 @@ var Far = (function () {
     mount(id, arg, true);
   }
 
-  /* ---------- the reveal ---------- */
+  /* ---------- the way in ----------
+     No effect is laid over the sheet. The camera of the sheet itself goes on into the eye: the whirl's light opens round
+     it and streams past, the eye's ring of thin-film light passes over, and it is dark inside, with a few stars. In that
+     dark the plate draws itself in: its rim, its rings, its points of light from the middle outward, its names. The wheel
+     leads all of it, eased, so a notched wheel and a trackpad both give one smooth movement; turned back, the camera comes
+     back out to exactly where it was. */
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let kT = 0, fly = null, lastKp = -1;
   function rimOf() {
     const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight;
     try { const r = now && now.inst && now.inst.rim && now.inst.rim(); if (r && r.r > 0) return r; } catch (e) { /* no rim given */ }
     return { x: W / 2, y: H / 2, r: Math.min(W, H) * 0.42 };
   }
-  const passing = () => typeof FarPass === 'object' && FarPass.ok();
-  function setK(v) {
-    k = Math.max(0, Math.min(1, v));
-    const P = passing(), kp = P ? sm(0.46, 0.98, k) : k;      // with the passage drawn, the plate comes in on the far side of it
-    el.style.setProperty('--fb', (P ? sm(0.3, 0.46, k) : 0.94 * sm(0.04, 0.6, k)).toFixed(3));
+  function camAt(f) {                                         // the sheet's camera, f of the way down into the eye
+    if (!fly) return;
+    const d = fly.d0 * Math.pow(fly.d1 / fly.d0, f), c = sm(0, 0.6, f);
+    cam.d = goal.d = d;
+    for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i] + (fly.e[i] - fly.t0[i]) * c;
+    try { lastTouch = perf() + 2; } catch (e) { /* no idle drift to hold off */ }
+  }
+  function apply() {
+    const kp = sm(0.5, 1, k);
+    el.style.setProperty('--fb', (fly ? 0.88 * sm(0.42, 0.72, k) : 0.94 * sm(0.02, 0.5, k)).toFixed(3));
     el.style.setProperty('--fu', sm(0.86, 1, k).toFixed(3));
-    if (now) { now.host.classList.add('in'); if (now.inst && now.inst.reveal) now.inst.reveal(kp); else now.host.style.opacity = sm(0.1, 0.8, kp).toFixed(3); }
-    if (P) {
-      const W0 = el.clientWidth || innerWidth, H0 = el.clientHeight || innerHeight;
-      if (k > 0 && k < 1) FarPass.draw(k, eye || { x: W0 / 2, y: H0 / 2, r: 24 }, rimOf()); else FarPass.hide();
-      ring.style.display = 'none';
-      if (k >= 1 && state !== 'open') settleOpen(); else if (k <= 0 && state !== 'closed') shut();
-      return;
+    if (fly) camAt(sm(0, 0.56, k));
+    if (now && Math.abs(kp - lastKp) > 0.0008) {
+      lastKp = kp; now.host.classList.add('in');
+      if (now.inst && now.inst.reveal) now.inst.reveal(kp); else now.host.style.opacity = kp.toFixed(3);
     }
-    /* the eye's ring opens out onto the plate's rim, and lets go of it as the plate's own rim draws in */
-    const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight, e0 = eye || { x: W / 2, y: H / 2, r: 30 }, r1 = rimOf(), t = sm(0, 0.55, k);
-    const cx = e0.x + (r1.x - e0.x) * t, cy = e0.y + (r1.y - e0.y) * t, rr = e0.r + (r1.r - e0.r) * t;
-    ring.style.display = k > 0 && k < 1 ? 'block' : 'none';
-    ring.style.transform = 'translate(' + (cx - rr).toFixed(1) + 'px,' + (cy - rr).toFixed(1) + 'px)'; ring.style.width = ring.style.height = (2 * rr).toFixed(1) + 'px';
-    ring.style.opacity = (sm(0, 0.06, k) * (1 - sm(0.55, 0.85, k))).toFixed(3);
-    if (k >= 1 && state !== 'open') settleOpen();
-    else if (k <= 0 && state !== 'closed') shut();
+    ring.style.display = 'none';
   }
   function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); } }
   function tick(t) {
     raf = 0; const dt = Math.min(0.05, Math.max(0, (t - lastT) / 1000)); lastT = t;
-    if (state === 'revealing') {
-      if (auto) setK(k + auto * dt / (auto > 0 ? 2.4 : 1.6)); else if (passing()) setK(k);
-      else if (t - lastWheel > 1400) { if (k > 0.55) auto = 1; else if (k < 0.12) auto = -1; }
-      if (state === 'revealing') kick();
-    }
+    if (state !== 'revealing') return;
+    if (auto) kT = Math.max(0, Math.min(1, kT + auto * dt / (auto > 0 ? 2.6 : 1.8)));
+    else if (t - lastWheel > 1600 && kT >= 0.5 && kT < 1) kT = Math.min(1, kT + dt * 0.3);   // left past half-way, it finishes on its own, slowly
+    k += (kT - k) * (1 - Math.exp(-dt * 5)); if (Math.abs(kT - k) < 0.0015) k = kT;
+    apply();
+    if (k >= 1) { settleOpen(); return; }
+    if (k <= 0 && kT <= 0) { shut(); return; }
+    kick();
   }
-  function settleOpen() { state = 'open'; auto = 0; B.classList.remove('faring'); ring.style.display = 'none'; if (passing()) FarPass.hide(); el.style.setProperty('--fb', '1'); el.style.setProperty('--fu', '1'); }
+  function wheelK(e) {
+    if (state !== 'revealing' && state !== 'open') return;
+    if (state === 'open') {                                   // at the plate, only a turn back out (with the plate at rest) goes back through
+      if (e.deltaY >= 0 || !(e.ctrlKey || e.altKey)) return;
+    }
+    e.preventDefault(); e.stopPropagation();
+    if (state === 'open') { state = 'revealing'; B.classList.add('faring'); }
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    kT = Math.max(0, Math.min(1, kT + Math.max(-0.08, Math.min(0.08, dy * 0.0009)))); lastWheel = performance.now(); auto = 0; kick();
+  }
+  function settleOpen() { state = 'open'; auto = 0; k = kT = 1; B.classList.remove('faring'); el.style.setProperty('--fb', fly ? '0.88' : '0.94'); el.style.setProperty('--fu', '1'); }
   function shut() {
-    state = 'closed'; auto = 0; B.classList.remove('far', 'faring'); el.setAttribute('aria-hidden', 'true'); ring.style.display = 'none'; if (passing()) FarPass.hide();
+    state = 'closed'; auto = 0; k = kT = 0; lastKp = -1; B.classList.remove('far', 'faring'); el.setAttribute('aria-hidden', 'true');
+    if (fly) { cam.d = goal.d = fly.d0; for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i]; fly = null; }
     if (now) { try { now.inst && now.inst.stop && now.inst.stop(); } catch (e) { /* gone already */ } now.host.remove(); now = null; }
     stage.textContent = '';
   }
-  function start(id, arg, at, play) {
+  function start(id, arg, eyeHere, play) {
     if (!S || !S.n) return false; build();
     if (!(window.WitPlaces && WitPlaces[id])) return false;
-    const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight;
-    eye = at || { x: W / 2, y: H / 2, r: 24 };
+    fly = null;
+    if (eyeHere) {                                            // at the eye: the sheet's own camera will carry the way in
+      const Wh = lay && lay.whirl; const e = Wh && Wh.c ? Wh.c : cam.t;
+      fly = { d0: cam.d, d1: Math.max(0.0035, cam.d * 0.012), t0: [cam.t[0], cam.t[1], cam.t[2]], e: [e[0], e[1], e[2]] };
+    }
     if (st.page !== 'brain') setPage('brain');
     B.classList.add('far', 'faring'); el.setAttribute('aria-hidden', 'false'); state = 'revealing';
     if (!mount(id, arg, false)) { shut(); return false; }
-    setK(0.02); auto = play ? 1 : 0; lastWheel = performance.now(); kick();
+    k = 0; kT = play ? 0 : 0.06; lastKp = -1; auto = play ? 1 : 0; lastWheel = performance.now(); apply(); kick();
     return true;
   }
-  /* through the eye: called by the passage in the head when the wheel reaches the eye; from then on the wheel leads */
-  function through(at) { if (state !== 'closed') return true; return start('galaxy', null, at, false); }
-  /* opened from the panel (no eye in view): the same reveal, played from the middle of the window */
+  /* through the eye: called by the sheet on the turn of the wheel that reaches the eye; from then on the wheel leads */
+  function through() { if (state !== 'closed') return true; return start('galaxy', null, true, false); }
+  /* opened from the panel (no eye in view): the plate simply draws itself in */
   function open(id, arg) {
     st8 = st8 || load(); id = id && isOpen(id) ? id : 'galaxy';
     if (state !== 'closed') { go(id, arg); return true; }
-    return start(id, arg, null, true);
+    return start(id, arg, false, true);
   }
   function close(instant) {
     if (!el || state === 'closed') return;
@@ -6082,7 +5968,7 @@ var Far = (function () {
     }
     elx.append(list);
   }
-  return { open, close, go, through, panel, covering: () => state === 'open', on: () => state !== 'closed', state: () => state, k: () => k, places: PLACES };
+  return { open, close, go, through, panel, covering: () => state === 'open' || (state === 'revealing' && k > 0.8), on: () => state !== 'closed', state: () => state, k: () => k, places: PLACES };
 })();
 if (typeof window === 'object') window.__far = Far;
 /* Wit · the far side · PLATE I · THE GALAXY
@@ -12969,7 +12855,7 @@ const Dive = (function () {
     const s = project(holeAt(W)); if (!s) return false; const m = pt || viewMid(), rpx = W.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(s[2], 1e-6)), dx = (m[0] - s[0]) / rpx, dy = (m[1] - s[1]) / (rpx * Math.max(0.4, Math.abs(Math.sin(cam.pitch))));
     return dx * dx + dy * dy < 1.2;
   }
-  function beginHole(W) { if (typeof Far === 'object' && Far && window.WitPlaces && WitPlaces.galaxy) { const A = holeAt(W), p0 = project(A), at = p0 ? { x: p0[0], y: p0[1], r: 30 } : null; if (at) { const p1 = project([A[0] + (W.r0 || 0.5), A[1], A[2]]); if (p1) at.r = Math.max(12, Math.hypot(p1[0] - at.x, p1[1] - at.y)); } Far.through(at); return false; } return begin(-1, { f: 'layer', k: S.notes ? 'Notes' : 'Record' }, holeAt(W)); }
+  function beginHole(W) { if (typeof Far === 'object' && Far && window.WitPlaces && WitPlaces.galaxy) { Far.through(); return false; } return begin(-1, { f: 'layer', k: S.notes ? 'Notes' : 'Record' }, holeAt(W)); }
   /* for a key, or a test: straight down the eye */
   function hole() { const W = !pass && cur.inner && inFormed && lay && lay.whirl; if (!W) return false; const A = holeAt(W); cam.t = A.slice(); goal.t = A.slice(); cam.d = goal.d = holeD(W); cam.pitch = goal.pitch = Math.max(goal.pitch, 1.3); if (!beginHole(W)) return false; pass.auto = 1; return true; }
   /* ----- the passage -----
