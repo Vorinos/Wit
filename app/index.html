@@ -5873,7 +5873,7 @@ var Far = (function () {
      leads all of it, eased, so a notched wheel and a trackpad both give one smooth movement; turned back, the camera comes
      back out to exactly where it was. */
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  let kT = 0, fly = null, lastKp = -1;
+  let kT = 0, fly = null, lastKp = -1, shutAt = -1e9;
   function rimOf() {
     const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight;
     try { const r = now && now.inst && now.inst.rim && now.inst.rim(); if (r && r.r > 0) return r; } catch (e) { /* no rim given */ }
@@ -5910,18 +5910,15 @@ var Far = (function () {
     kick();
   }
   function wheelK(e) {
-    if (state !== 'revealing' && state !== 'open') return;
-    if (state === 'open') {                                   // at the plate, only a turn back out (with the plate at rest) goes back through
-      if (e.deltaY >= 0 || !(e.ctrlKey || e.altKey)) return;
-    }
+    if (state !== 'revealing') return;
     e.preventDefault(); e.stopPropagation();
-    if (state === 'open') { state = 'revealing'; B.classList.add('faring'); }
-    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-    kT = Math.max(0, Math.min(1, kT + Math.max(-0.08, Math.min(0.08, dy * 0.0009)))); lastWheel = performance.now(); auto = 0; kick();
+    /* the same way round as the sheet: the wheel turned in (deltaY < 0, as a pinch out on a trackpad) goes further in */
+    const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 8 : 1);
+    kT = Math.max(0, Math.min(1, kT - Math.max(-0.06, Math.min(0.06, dy * 0.0011)))); lastWheel = performance.now(); auto = 0; kick();
   }
   function settleOpen() { state = 'open'; auto = 0; k = kT = 1; B.classList.remove('faring'); el.style.setProperty('--fb', fly ? '0.88' : '0.94'); el.style.setProperty('--fu', '1'); }
   function shut() {
-    state = 'closed'; auto = 0; k = kT = 0; lastKp = -1; B.classList.remove('far', 'faring'); el.setAttribute('aria-hidden', 'true');
+    state = 'closed'; auto = 0; k = kT = 0; lastKp = -1; shutAt = performance.now(); B.classList.remove('far', 'faring'); el.setAttribute('aria-hidden', 'true');
     if (fly) { cam.d = goal.d = fly.d0; for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i]; fly = null; }
     if (now) { try { now.inst && now.inst.stop && now.inst.stop(); } catch (e) { /* gone already */ } now.host.remove(); now = null; }
     stage.textContent = '';
@@ -5941,7 +5938,7 @@ var Far = (function () {
     return true;
   }
   /* through the eye: called by the sheet on the turn of the wheel that reaches the eye; from then on the wheel leads */
-  function through() { if (state !== 'closed') return true; return start('galaxy', null, true, false); }
+  function through() { if (state !== 'closed') return true; if (performance.now() - shutAt < 450) return true; return start('galaxy', null, true, false); }   // just come back out: the same turn of the wheel does not go straight back in
   /* opened from the panel (no eye in view): the plate simply draws itself in */
   function open(id, arg) {
     st8 = st8 || load(); id = id && isOpen(id) ? id : 'galaxy';
