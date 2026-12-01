@@ -1506,6 +1506,45 @@ html body.app.nx.jv.q .pcard .seg button[aria-pressed="true"]{background:rgba(25
 html body.app.nx.jv.q #entryBody h3{font-weight:500;letter-spacing:-.02em}
 html body.app.nx.jv.q #entryBody summary{font-weight:500}
 html body.app.nx.jv.q #props .phead h2{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+
+/* ---------- the rail, again: no capsules. The icons stand alone in the dark along one hairline, like the ticks on the
+   axis of a plate; the page you are on is marked on that line the way the atlas marks where you are, a ring with a
+   point in it. A name is written beside an icon only while the pointer is on it, as the figure's own notes are, on a
+   short leader and with nothing behind it. ---------- */
+html body.app.nx.jv.q #nav{padding:13px 0 18px}
+html body.app.nx.jv.q #recordBtn{width:44px;height:44px;margin:0 0 auto;border-radius:50%;background:none;color:rgba(255,255,255,.94);transition:background .2s,color .2s}
+html body.app.nx.jv.q #recordBtn svg{width:21px;height:21px}
+html body.app.nx.jv.q #recordBtn:hover,html body.app.nx.jv.q #recordBtn[aria-expanded="true"]{background:rgba(255,255,255,.06);color:#fff}
+html body.app.nx.jv.q #nav .navlist{position:relative;width:52px;padding:0;gap:4px;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html body.app.nx.jv.q #nav .navlist.tools{margin:34px 0 auto}
+html body.app.nx.jv.q #nav .navlist::before{content:"";position:absolute;left:2px;top:6px;bottom:6px;width:1px;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.1) 14%,rgba(255,255,255,.1) 86%,rgba(255,255,255,0));pointer-events:none}
+html body.app.nx.jv.q #nav .navlist button,html body.app.nx.jv.q #nav .navlist button:hover,html body.app.nx.jv.q #nav .navlist button[aria-selected="true"],html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]:hover{width:40px;height:40px;border-radius:50%;background:none;box-shadow:none}
+html body.app.nx.jv.q #nav .navlist button{color:rgba(255,255,255,.38);transition:color .2s ease}
+html body.app.nx.jv.q #nav .navlist button:hover,html body.app.nx.jv.q #nav .navlist button:focus-visible{color:rgba(255,255,255,.95)}
+html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]{color:#fff}
+html body.app.nx.jv.q #nav .navlist button .ni svg.o{width:17px;height:17px}
+html body.app.nx.jv.q symbol[id^="n-"]:not([id$="-f"])>g{stroke-width:1.45}
+/* the ticks, and the mark on the line */
+html body.app.nx.jv.q #nav .navlist button::before,html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]::before{content:"";position:absolute;left:-4px;top:50%;width:4px;height:1px;margin:0;padding:0;border:0;border-radius:0;background:rgba(255,255,255,.22);-webkit-mask:none;mask:none;transition:width .2s ease,background .2s ease}
+html body.app.nx.jv.q #nav .navlist button:hover::before{width:8px;background:rgba(255,255,255,.6)}
+html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]::before,html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]:hover::before{left:-8.5px;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.94);background:radial-gradient(circle,#fff 0 1.15px,#000 1.75px)}
+/* the name, on a short leader, while the pointer is on it */
+html body.app.nx.jv.q #nav .navlist button::after,html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]::after{left:44px;padding:4px 0 4px 18px;border-radius:0;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)) 0 50%/11px 1px no-repeat;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font:500 9.5px/1 var(--mono);letter-spacing:.22em;color:rgba(255,255,255,.84);text-shadow:0 0 6px #000,0 0 2px #000}
+/* the title: the name of the view in a light hand, what it shows under it, quieter */
+html body.app.nx.jv.q .bar:not(.low){row-gap:5px}
+html body.app.nx.jv.q .bar:not(.low) h2{font-size:19px;font-weight:300;letter-spacing:-.018em;line-height:1;color:#fff}
+html body.app.nx.jv.q .bar:not(.low) #viewSub{font-size:11.5px;font-weight:400;letter-spacing:.004em;line-height:1.2;color:rgba(255,255,255,.34)}
+/* the small tooltips, in the same mono as every other name on the sky */
+html body.app.nx.jv.q #ntip>b{background:rgba(14,14,19,.86);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-radius:8px;padding:8px 10px;font:500 9.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.86)}
+html body.app.nx.jv.q #ntip>i{display:none}
+html body.app.nx.jv.q #nav .navlist button .ni{color:inherit}
+/* under the name of the view, a reading of the record as a catalogue gives it: how many, and over what span */
+#qread{display:none}
+html body.app.nx.jv.q .bar:not(.low) #viewSub{display:none}
+html body.app.nx.jv.q .bar:not(.low) #qread{display:block;grid-column:1;grid-row:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(50vw - 270px);font:500 9.5px/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.36);pointer-events:none}
+html body.app.nx.jv.q .bar:not(.low) #qread b{font-weight:500;color:rgba(255,255,255,.72)}
+html body.app.nx.jv.q .bar:not(.low) #qread i{font-style:normal;margin:0 .55em;color:rgba(255,255,255,.2)}
+html body.app.nx.jv.q.paged .bar:not(.low) #qread{visibility:hidden}
 </style>
 </head>
 <body>
@@ -5663,6 +5702,21 @@ var Q = (function () {
     } else { B.classList.remove('q'); [search, sample, st0].forEach(back); if (at) { if (marks.has(at)) back(at); else { const s0 = document.getElementById('stars'); if (s0) s0.after(at); } } }
     try { sizeCanvas(); refit(false); drawTimeline(); renderSpaces(); } catch (e) { /* nothing drawn yet */ }
   }
+  /* the reading under the title: how many entries, how many of them are lit, and the span of their dates */
+  let readKey = '';
+  function read() {
+    if (!on || document.hidden || typeof S !== 'object' || !S || !S.rec || !S.n) return;
+    const bar = document.querySelector('.bar:not(.low)'), sub = document.getElementById('viewSub'), h2 = document.getElementById('viewTitle'); if (!bar) return;
+    let el = document.getElementById('qread'); if (!el) { el = document.createElement('span'); el.id = 'qread'; (sub || h2).after(el); }
+    const L = typeof litE !== 'undefined' && litE && litE.length === S.n ? litE : null; let lit = -1;
+    if (L && ((st.filter.hi || []).length || st.sel >= 0 || (st.filter.query || ''))) { lit = 0; for (let e = 0; e < S.n; e++) if (L[e]) lit++; }
+    const a = S.rec.entries[S.byDate[0]], z = S.rec.entries[S.byDate[S.n - 1]], span = a && z ? fmtMonth(a.d) + ' – ' + fmtMonth(z.d) : '';
+    const key = S.n + '|' + lit + '|' + span; if (h2 && sub && h2.title !== sub.textContent) h2.title = sub.textContent; if (key === readKey) return; readKey = key;
+    el.textContent = ''; const b = document.createElement('b'), dot = () => { const i = document.createElement('i'); i.textContent = '·'; return i; };
+    if (lit >= 0 && lit < S.n) { b.textContent = fmtN(lit); el.append(b, ' lit of ' + fmtN(S.n)); } else { b.textContent = fmtN(S.n); el.append(b, ' entries'); }
+    if (span) el.append(dot(), span);
+  }
+  setInterval(read, 600);
   addEventListener('resize', () => { clearTimeout(t); t = setTimeout(apply, 120); });
   new MutationObserver(() => apply()).observe(B, { attributes: true, attributeFilter: ['class'] });
   apply(); setTimeout(apply, 0);
