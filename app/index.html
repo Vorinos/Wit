@@ -1381,6 +1381,131 @@ html body.nx.jv :is(.pnow,.tile[aria-pressed="true"]) .ring::before{content:"";p
 html body.nx.jv .lab.call span{font-weight:500;letter-spacing:.16em;background:color-mix(in srgb,var(--cv) 40%,transparent)}
 html body.nx.jv .lab.call span::after{letter-spacing:.01em;opacity:.52}
 html body.nx.jv #tl{opacity:.66}
+#spaces .rg>em,#spaces .rg>.sb{display:none}
+/* ---------- The open sky (body.q) ----------
+   The figure has the whole window to itself. Nothing frames it: the pages are a slim rail of glass at the left edge,
+   the tools a glass group at the top right, the search one quiet capsule at the top, the spaces a short list at the
+   right, the record's time a hairline histogram along the bottom, the atlas in the bottom-left corner. The panel of
+   views and colours comes down from the tools as glass only when it is asked for. */
+html body.app.nx.jv.q{--qg:rgba(14,14,19,.42);--qf:blur(24px) saturate(1.4);--qh:inset 0 0 0 1px rgba(255,255,255,.075),inset 0 1px 0 rgba(255,255,255,.06)}
+html body.app.nx.jv.q #win{--pl:76px;--pr:14px;--nt:66px;--nb:118px;background:#000}
+@media (min-width:1181px){html body.app.nx.jv.q:not(.props-off) #win,html body.app.nx.jv.q.reading #win{--pr:346px}}
+@media (max-width:1180px){html body.app.nx.jv.q.props-open #win,html body.app.nx.jv.q.reading #win{--pr:346px}}
+html body.app.nx.jv.q #frame{box-shadow:none}
+html body.app.nx.jv.q #glass,html body.app.nx.jv.q #sideBtn,html body.app.nx.jv.q #sideTab,html body.app.nx.jv.q #propsTab,html body.app.nx.jv.q #navsel,html body.app.nx.jv.q #nav .navsec,html body.app.nx.jv.q #stars{display:none}
+
+/* the rail */
+html body.app.nx.jv.q #nav{left:0;top:0;bottom:0;width:76px;padding:14px 0 16px;display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;opacity:1;pointer-events:none;overflow:visible}
+html body.app.nx.jv.q #nav>:not(#recordMenu){pointer-events:auto;opacity:1;filter:none;transform:none}
+html body.mac.app.nx.jv.q #nav{padding-top:40px}
+html body.app.nx.jv.q #recordBtn{flex:none;margin:0 0 auto}
+html body.app.nx.jv.q #nav .navlist{flex:none;width:52px;padding:5px;margin:0;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:26px;background:var(--qg);-webkit-backdrop-filter:var(--qf);backdrop-filter:var(--qf);box-shadow:var(--qh)}
+html body.app.nx.jv.q #nav .navlist.tools{margin:10px 0 auto}
+html body.app.nx.jv.q #nav .navlist button{position:relative;width:42px;height:42px;padding:0;border-radius:21px;justify-content:center;gap:0;font-size:0;letter-spacing:0;color:rgba(255,255,255,.5);background:none}
+html body.app.nx.jv.q #nav .navlist button .ni{display:grid;place-items:center;width:20px;height:20px;background:none;box-shadow:none}
+html body.app.nx.jv.q #nav .navlist button .ni svg.o{display:block;grid-area:1/1;width:18px;height:18px;color:currentColor}
+html body.app.nx.jv.q #nav .navlist button .ni svg.f{display:none}
+html body.app.nx.jv.q #nav .navlist button:hover{background:rgba(255,255,255,.07);color:#fff}
+html body.app.nx.jv.q #nav .navlist button[aria-selected="true"],html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]:hover{color:#fff;background:rgba(255,255,255,.035)}
+html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]::before{content:"";position:absolute;inset:0;border-radius:50%;padding:1px;background:var(--q-ring);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+/* the name, beside the icon, while the pointer is on it */
+html body.app.nx.jv.q #nav .navlist button::after,html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]::after{content:attr(data-tip);position:absolute;left:56px;right:auto;top:50%;width:auto;height:auto;margin:0;padding:7px 10px;border-radius:9px;background:rgba(14,14,19,.82);-webkit-backdrop-filter:var(--qf);backdrop-filter:var(--qf);box-shadow:var(--qh);font:500 9.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.88);white-space:nowrap;opacity:0;transform:translate(-4px,-50%);transition:opacity .16s ease,transform .2s ease;pointer-events:none;z-index:9}
+html body.app.nx.jv.q #nav .navlist button:hover::after,html body.app.nx.jv.q #nav .navlist button:focus-visible::after{opacity:1;transform:translate(0,-50%)}
+
+/* the top: the title and what it shows at the left, the search in the middle, the tools at the right */
+html body.app.nx.jv.q .bar:not(.low){left:76px;right:14px;top:12px;height:46px;padding:0;display:grid;grid-template-columns:minmax(0,max-content) 1fr auto auto;grid-template-rows:auto auto;column-gap:12px;row-gap:4px;align-items:center;align-content:center}
+html body.app.nx.jv.q .bar:not(.low) #navToggle{display:none}
+html body.app.nx.jv.q .bar:not(.low) h2{grid-column:1;grid-row:1;align-self:end;font-size:16px;font-weight:400;line-height:1.1;letter-spacing:-.012em}
+html body.app.nx.jv.q .bar:not(.low) #viewSub{grid-column:1;grid-row:2;align-self:start;max-width:calc(50vw - 270px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:1.25;color:rgba(255,255,255,.38)}
+html body.app.nx.jv.q .bar:not(.low) #crumbs{grid-column:2;grid-row:1/3;justify-self:start;max-width:calc(50vw - 300px)}
+html body.app.nx.jv.q .bar:not(.low) #sampleBar{grid-column:3;grid-row:1/3}
+html body.app.nx.jv.q .bar:not(.low) .pills{grid-column:4;grid-row:1/3;padding:4px;border-radius:24px;background:var(--qg);-webkit-backdrop-filter:var(--qf);backdrop-filter:var(--qf);box-shadow:var(--qh)}
+html body.app.nx.jv.q .bar .pill:not(.solid){width:36px;height:36px}
+html body.app.nx.jv.q .bar label.search{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(210px,calc(100vw - 960px),360px);height:42px;margin:0;padding:0 8px 0 16px;gap:10px;border-radius:21px;background:var(--qg);-webkit-backdrop-filter:var(--qf);backdrop-filter:var(--qf);box-shadow:var(--qh);color:rgba(255,255,255,.55);transition:width .3s var(--ne),box-shadow .2s}
+html body.app.nx.jv.q .bar label.search:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.08)}
+html body.app.nx.jv.q .bar label.search input{font-size:13.5px;color:#fff}
+html body.app.nx.jv.q .bar label.search input::placeholder{color:rgba(255,255,255,.42)}
+html body.app.nx.jv.q .bar label.search kbd{padding:4px 8px;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font:500 10.5px/1 var(--mono);color:rgba(255,255,255,.46)}
+@media (max-width:1080px){
+  html body.app.nx.jv.q .bar label.search{width:42px;padding:0 0 0 12px;cursor:text}
+  html body.app.nx.jv.q .bar label.search:focus-within{width:260px;padding:0 8px 0 16px;z-index:9}
+  html body.app.nx.jv.q .bar label.search kbd{display:none}
+}
+/* the sample's way out, beside the tools */
+html body.app.nx.jv.q .bar #sampleBar{position:static;transform:none;left:auto;top:auto;max-width:none;padding:0;margin:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font-size:0;color:transparent;transition:none}
+html body.app.nx.jv.q .bar #sampleBar::before,html body.app.nx.jv.q .bar #sampleBar::after{content:none}
+html body.app.nx.jv.q .bar #sampleBar>:not(.pill){display:none}
+html body.app.nx.jv.q .bar #sampleBar .pill{height:38px;padding:0 17px;border-radius:19px;font-size:13px;font-weight:500;letter-spacing:-.005em}
+
+/* the spaces, as a short list at the right */
+html body.app.nx.jv.q #spaces{left:auto;right:calc(var(--pr) + 22px);top:auto;bottom:182px;transform:none;width:180px;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transition:right .44s var(--ne),opacity .3s}
+html body.app.nx.jv.q #spaces::before{content:"Spaces";position:static;width:auto;height:auto;margin:0 0 10px;background:none;font:500 9.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.32)}
+html body.app.nx.jv.q #spaces::after{content:none}
+html body.app.nx.jv.q #spaces .rg{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:7px;align-items:baseline;width:auto;padding:6px 0 7px;margin:0;border-radius:0;background:none;text-align:left;font:400 12.5px/1.2 var(--font);letter-spacing:-.003em;color:rgba(255,255,255,.7);transition:color .2s,opacity .2s}
+html body.app.nx.jv.q #spaces .rg .ring{display:none}
+html body.app.nx.jv.q #spaces .rg em{display:block;grid-column:1;grid-row:1;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.app.nx.jv.q #spaces .rg>span{grid-column:2;grid-row:1;font:400 10.5px/1 var(--mono);letter-spacing:.02em;color:rgba(255,255,255,.4)}
+html body.app.nx.jv.q #spaces .rg .sb{display:block;grid-column:1/3;grid-row:2;position:relative;height:1px;background:rgba(255,255,255,.08)}
+html body.app.nx.jv.q #spaces .rg .sb i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);transition:width .5s var(--ne)}
+html body.app.nx.jv.q #spaces .rg:hover,html body.app.nx.jv.q #spaces .rg:focus-visible{color:#fff}
+html body.app.nx.jv.q #spaces .rg:hover>span{color:rgba(255,255,255,.7)}
+html body.app.nx.jv.q #spaces .rg.off{opacity:.38}
+@media (max-width:1000px){html body.app.nx.jv.q #spaces{width:150px}}
+
+/* the small things on the sheet, as glass and no longer notches */
+html body.app.nx.jv.q :is(#zoomCtl,#hiBar,#tourChip){background:var(--qg);-webkit-backdrop-filter:var(--qf);backdrop-filter:var(--qf);box-shadow:var(--qh)}
+html body.app.nx.jv.q :is(#zoomCtl,#hiBar,#tourChip)::before,html body.app.nx.jv.q :is(#zoomCtl,#hiBar,#tourChip)::after{content:none}
+html body.app.nx.jv.q #zoomCtl{right:calc(var(--pr) + 14px);bottom:122px;height:38px;padding:0 5px;border-radius:19px}
+html body.app.nx.jv.q :is(#hiBar,#tourChip){bottom:122px;height:40px;padding:0 5px 0 16px;border-radius:20px;transform:translate(-50%,12px)}
+html body.app.nx.jv.q :is(#hiBar,#tourChip).on{transform:translate(-50%,0)}
+
+/* the record's time, along the bottom */
+html body.app.nx.jv.q #time{left:350px;right:calc(var(--pr) + 6px);bottom:6px;height:100px;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;transition:right .44s var(--ne)}
+html body.app.nx.jv.q .bar.low{left:350px;right:calc(var(--pr) + 6px);bottom:74px;height:32px;padding:0 0 0 4px;background:none;transition:right .44s var(--ne)}
+html body.app.nx.jv.q .bar.low .pill{width:32px;height:32px;background:var(--qg);-webkit-backdrop-filter:var(--qf);backdrop-filter:var(--qf);box-shadow:var(--qh)}
+
+/* the corner: the atlas, and under it what the record is doing */
+html body.app.nx.jv.q #corner{position:absolute;z-index:4;left:74px;bottom:6px;width:262px;display:flex;flex-direction:column;pointer-events:none}
+html body.app.nx.jv.q #corner>*{pointer-events:auto}
+html body.app.nx.jv.q #corner #atlas{margin:0;height:262px}
+@media (max-height:860px){html body.app.nx.jv.q #corner #atlas{height:228px}}
+@media (max-height:760px){html body.app.nx.jv.q #corner #atlas{height:190px}}
+@media (max-height:660px){html body.app.nx.jv.q #corner #atlas{height:150px}}
+html body.app.nx.jv.q #corner #status{padding:8px 8px 6px 10px;min-height:0;box-shadow:none}
+html body.app.nx.jv.q.paged #corner{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+
+/* the panel of views, colours and motion: glass, under the tools, only when asked for */
+html body.app.nx.jv.q #props{top:66px;right:14px;bottom:14px;width:318px;border-radius:24px;background:rgba(12,12,17,.6);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.07),0 30px 90px rgba(0,0,0,.45);overflow:hidden}
+@media (min-width:1181px){html body.app.nx.jv.q.props-off:not(.reading) #props{transform:translateX(calc(100% + 28px))}}
+@media (max-width:1180px){html body.app.nx.jv.q:not(.props-open):not(.reading) #props{transform:translateX(calc(100% + 28px))}}
+html body.app.nx.jv.q #props .phead{height:56px}
+html body.app.nx.jv.q #propsToggle[aria-pressed="true"]{background:rgba(255,255,255,.12)}
+
+/* the pages: one sheet of dark glass over the sky */
+html body.app.nx.jv.q #page{left:76px;right:var(--pr);top:66px;bottom:14px;border-radius:24px;background:rgba(9,9,12,.8);-webkit-backdrop-filter:blur(34px) saturate(1.3);backdrop-filter:blur(34px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+html body.app.nx.jv.q #spaces .rg{justify-items:stretch;transform:none}
+@media (min-width:1181px){html body.app.nx.jv.q:not(.props-off) #spaces,html body.app.nx.jv.q.reading #spaces{opacity:0;visibility:hidden;pointer-events:none}}
+@media (max-width:1180px){html body.app.nx.jv.q.props-open #spaces,html body.app.nx.jv.q.reading #spaces{opacity:0;visibility:hidden;pointer-events:none}}
+html body.app.nx.jv.q.paged .bar:not(.low) :is(h2,#viewSub,#crumbs,.pills){visibility:hidden}
+html body.app.nx.jv.q #tl{opacity:.5}
+html body.app.nx.jv.q #page>h3{font-weight:400;letter-spacing:-.025em}
+/* the cards that open beside things: glass too */
+html body.app.nx.jv.q #npop>.box{background:rgba(14,14,19,.8);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);box-shadow:var(--qh),0 24px 70px rgba(0,0,0,.5);border-radius:16px}
+html body.app.nx.jv.q #npop>i{display:none}
+html body.app.nx.jv.q #npop h4{font-weight:500}
+html body.app.nx.jv.q #npop .mr{font-weight:500}
+html body.app.nx.jv.q #npop .mb{height:2px;background:rgba(255,255,255,.08)}
+html body.app.nx.jv.q #npop .mu{font-weight:400;color:rgba(255,255,255,.62)}
+html body.app.nx.jv.q #npop .hint{color:rgba(255,255,255,.4)}
+html body.app.nx.jv.q #spaces .rg .sb{width:auto;height:1px;border-radius:0}
+html body.app.nx.jv.q #spaces .rg .sb i{height:auto;border-radius:0}
+/* the entry and the panel's cards: hairlines on the glass, not grey slabs */
+html body.app.nx.jv.q :is(#entryBody details,.pcard){background:rgba(255,255,255,.028);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html body.app.nx.jv.q .pcard :is(select,.seg){background-color:rgba(255,255,255,.05)}
+html body.app.nx.jv.q .pcard .seg button[aria-pressed="true"]{background:rgba(255,255,255,.14)}
+html body.app.nx.jv.q #entryBody h3{font-weight:500;letter-spacing:-.02em}
+html body.app.nx.jv.q #entryBody summary{font-weight:500}
+html body.app.nx.jv.q #props .phead h2{font:500 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.42)}
 </style>
 </head>
 <body>
@@ -4126,7 +4251,7 @@ const restPitch = () => !lay || lay.flat ? 0 : lay.pitch == null ? 0.07 : lay.pi
 function refit(snap) {
   if (!lay) return;
   const ins = insets(), freeW = vw - ins.l - ins.r;
-  const b = lay.bounds, tf = Math.tan(FOV / 2), asp = vw / vh, sp = $('#spaces'), lg = lay.flat && freeW > 720 && sp.offsetWidth ? Math.min(freeW * 0.24, sp.offsetWidth + 26) : 0, l = ins.l + lg, r = ins.r, t = ins.t + (!$('#answer').hidden || (cur.form !== 'brain' && lay.finding) ? 58 : 12), bt = ins.b + 14;
+  const b = lay.bounds, tf = Math.tan(FOV / 2), asp = vw / vh, sp = $('#spaces'), lg = lay.flat && freeW > 720 && sp.offsetWidth ? Math.min(freeW * 0.24, sp.offsetWidth + 26) : 0, l = ins.l + (document.body.classList.contains('q') ? 0 : lg), r = ins.r + (document.body.classList.contains('q') ? lg : 0), t = ins.t + (!$('#answer').hidden || (cur.form !== 'brain' && lay.finding) ? 58 : 12), bt = ins.b + 14;
   const fw = Math.max(0.2, (vw - l - r) / vw * 0.96), fh = Math.max(0.2, (vh - t - bt) / vh * 0.95);
   fitDist = Math.max(b.h / (tf * fh), b.w / (tf * asp * fw));
   shiftGoal[0] = (l - r) / vw; shiftGoal[1] = (bt - t) / vh;
@@ -5519,6 +5644,30 @@ document.querySelectorAll('#welcome .way').forEach(w => w.addEventListener('poin
    ring and a dot say where the view is. Each thing that is named here can be clicked: a space is lit on the sheet
    (twice, or with Shift, gone into), the bulge opens the newest note, the lobes light the chats, the marker goes back
    to the whole record. It turns once in about five minutes; drag to turn it. */
+/* ---------- The open sky: the layout in which the figure has the whole window (body.q, wider than a phone) ----------
+   Four things change their place in the page, and each is put back where it was when the window is narrow: the search
+   goes to the middle of the top, the sample's button beside the tools, the atlas and the status to the corner. */
+var Q = (function () {
+  const B = document.body, marks = new Map(); let corner = null, on = false, t = 0;
+  const want = () => innerWidth > 820 && B.classList.contains('app') && B.classList.contains('nx') && B.classList.contains('jv');
+  function move(el, to, before) { if (!el || !to) return; if (!marks.has(el)) { const m = document.createComment('q'); el.before(m); marks.set(el, m); } if (before) to.insertBefore(el, before); else to.append(el); }
+  function back(el) { const m = el && marks.get(el); if (m && m.parentNode) m.after(el); }
+  function apply() {
+    const w = want(), at = document.getElementById('atlas'), st0 = document.getElementById('status');
+    if (w === on && (!w || ((!at || at.parentNode === corner) && st0 && st0.parentNode === corner))) return; on = w;
+    const bar = document.querySelector('.bar:not(.low)'), search = document.querySelector('#nav label.search') || [...marks.keys()].find(e => e.matches && e.matches('label.search')), sample = document.getElementById('sampleBar');
+    if (w) {
+      if (!corner) { corner = document.createElement('div'); corner.id = 'corner'; document.getElementById('win').append(corner); }
+      B.classList.add('q'); move(search, bar); move(sample, bar, bar && bar.querySelector('.pills')); move(st0, corner); if (at) move(at, corner, st0);
+      document.querySelectorAll('#nav .navlist button').forEach(b => { if (!b.dataset.tip) b.dataset.tip = b.textContent.trim(); });
+    } else { B.classList.remove('q'); [search, sample, st0].forEach(back); if (at) { if (marks.has(at)) back(at); else { const s0 = document.getElementById('stars'); if (s0) s0.after(at); } } }
+    try { sizeCanvas(); refit(false); drawTimeline(); renderSpaces(); } catch (e) { /* nothing drawn yet */ }
+  }
+  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(apply, 120); });
+  new MutationObserver(() => apply()).observe(B, { attributes: true, attributeFilter: ['class'] });
+  apply(); setTimeout(apply, 0);
+  return { apply, on: () => on };
+})();
 var Atlas = (function () {
   const A = { yaw: 0.85, pitch: 0.13, sig: '', vy: 0, hov: -1, kb: -1, key: '', here: null, hereSub: '', built: false, arms: [], sats: [], labs: [], newest: -1, nChats: 0, nLinks: 0, lastT: 0, lastDraw: 0, drag: null, moved: 0, ptr: null, clickT: 0, clickK: -1 };
   const WD = 2.55, R0 = 0.13;
@@ -5536,7 +5685,7 @@ var Atlas = (function () {
     if (host) return true; const st0 = document.getElementById('stars'); if (!st0) return false;
     host = document.createElement('div'); host.id = 'atlas';
     host.innerHTML = '<canvas tabindex="0" role="img" aria-label="Your record seen side on, as a galaxy: an arm for each space, the newest notes at the bright middle, the chats through it. The arrow keys step through the spaces, Enter lights one, Shift with Enter goes inside it."></canvas><div class="al"></div>';
-    st0.after(host); cv = host.querySelector('canvas'); g = cv.getContext('2d'); al = host.querySelector('.al'); wire(); requestAnimationFrame(loop); return true;
+    st0.after(host); if (typeof Q === 'object' && Q) Q.apply(); cv = host.querySelector('canvas'); g = cv.getContext('2d'); al = host.querySelector('.al'); wire(); requestAnimationFrame(loop); return true;
   }
   /* ---------- the points ----------
      Three kinds: the stars (one for each sampled note, drawn sharp; these are what the hand can touch), the light (many
@@ -7447,26 +7596,29 @@ var Nx = (function () {
     const fr = $('#frame').getBoundingClientRect(), room = (fr.height || 500) - 70, cap = Math.max(2, Math.min(8, Math.floor(room / 64)));
     const shown = ids.length > cap ? ids.slice(0, cap - 1) : ids.slice(), rest = ids.length > cap ? ids.slice(cap - 1) : [];
     const name = v => v.label === UNSORTED ? 'Being organised' : v.label, letters = new Map();
+    /* in the open sky the spaces are a list at the right: a name, a share and a hairline, and their cards open to the left */
+    const side = document.body.classList.contains('q') ? 'left' : 'right', top1 = shown.length ? (nn[shown[0]] + nr[shown[0]]) / total : 1;
+    const sbar = (p, c) => { const b = h('i', { class: 'sb' }, h('i')); b.style.setProperty('--w', Math.max(2, Math.min(100, p / Math.max(top1, 1e-6) * 100)) + '%'); b.style.setProperty('--c', c); return b; };
     shown.forEach(i => { const g = glyphOf(name(fd.vals[i])); letters.set(g, (letters.get(g) || 0) + 1); });
     const glyph = v => { const g = glyphOf(name(v)); if (letters.get(g) > 1 && !/^’/.test(g)) { const s = name(v).replace(/[^A-Za-z0-9]/g, ''); return s.slice(0, 2).replace(/^./, c => c.toUpperCase()); } return g; };
     const row = (label, n, of, col, unit) => [h('div', { class: 'mr' }, label, h('span', { text: fmtN(n) })), (() => { const b = h('div', { class: 'mb' }, h('i')); b.style.setProperty('--w', (of ? Math.max(1.5, n / of * 100) : 0) + '%'); b.style.setProperty('--c', col); return b; })(), h('div', { class: 'mu', text: pct(of ? n / of : 0) + ' of ' + unit })];
     for (const i of shown) {
       const v = fd.vals[i], col = cssCol(gc[i]), p = (nn[i] + nr[i]) / total, key = fd.F.id + ':' + v.label;
       const b = h('button', { type: 'button', class: 'rg' + (hiK.size && !hiK.has(v.label) ? ' off' : ''), 'aria-label': name(v) + ', ' + pct(p), onclick: ev => { if (ev.detail >= 2) diveInto({ f: [cur.colorBy], k: [v.label] }); else toggleHi({ f: [cur.colorBy], k: [v.label] }, gc[i]); } },
-        ring(p, col, 38, glyph(v), seen.get(key)), h('span', { text: pct(p) }));
+        ring(p, col, 38, glyph(v), seen.get(key)), h('span', { text: pct(p) }), h('em', { text: name(v) }), sbar(p, col));
       seen.set(key, p);
       hover(b, bx => { const t = h('h4', null, h('i'), name(v)); t.style.setProperty('--c', col); bx.append(t);
         if (two) bx.append(...row('Notes', nn[i], tn, col, 'your notes'), ...row('Record', nr[i], tr, col, 'the record'));
         else bx.append(...row(fd.F.id === 'entry' ? 'Entries' : 'Entries here', nn[i] + nr[i], total, col, 'what is shown'));
-        bx.append(h('p', { class: 'hint', text: 'Click to light it. Click twice to go inside.' })); }, 'right');
+        bx.append(h('p', { class: 'hint', text: 'Click to light it. Click twice to go inside.' })); }, side);
       el.append(b);
     }
     if (rest.length) {
       let a = 0; rest.forEach(i => { a += nn[i] + nr[i]; }); const p = a / total;
-      const b = h('button', { type: 'button', class: 'rg', 'aria-label': rest.length + ' more' }, ring(p, '#8e8e93', 38, '+' + rest.length, seen.get('rest')), h('span', { text: pct(p) }));
+      const b = h('button', { type: 'button', class: 'rg', 'aria-label': rest.length + ' more' }, ring(p, '#8e8e93', 38, '+' + rest.length, seen.get('rest')), h('span', { text: pct(p) }), h('em', { text: rest.length + ' more' }), sbar(p, 'rgba(255,255,255,.5)'));
       seen.set('rest', p);
       const build = bx => { bx.append(h('h4', { text: rest.length + ' more' })); const l = h('div', { class: 'list' }); rest.forEach(i => { const v = fd.vals[i], it = h('button', { type: 'button', onclick: () => toggleHi({ f: [cur.colorBy], k: [v.label] }, gc[i]) }, h('i'), h('span', { text: name(v) }), h('em', { text: fmtN(nn[i] + nr[i]) })); it.style.setProperty('--c', cssCol(gc[i])); l.append(it); }); bx.append(l); };
-      hover(b, build, 'right'); b.addEventListener('click', () => showPop(b, build, 'right'));
+      hover(b, build, side); b.addEventListener('click', () => showPop(b, build, side));
       el.append(b);
     }
     repoint(el);
@@ -7485,7 +7637,7 @@ var Nx = (function () {
     else B.classList.toggle('props-open', show);
     syncToggle(); settle(); if (show) Wave.morph($('#props'), { parts: [$('.phead'), $('#propsBody'), $('#entryBody')], amp: 22 });
   }
-  try { if (localStorage.getItem('wit.props') === 'off') B.classList.add('props-off'); } catch (e) { /* default: shown */ }
+  try { if (localStorage.getItem('wit.props') !== 'on') B.classList.add('props-off'); } catch (e) { B.classList.add('props-off'); /* default: put away, so the figure has the window */ }
   $('#propsTab').addEventListener('click', () => setProps(true));
   $('#sideTab').addEventListener('click', () => { if (innerWidth > 820) sideSet(false); else B.classList.add('nav-open'); });
 
