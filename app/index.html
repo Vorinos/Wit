@@ -782,6 +782,7 @@ body.nx.jv.flying #flyBtn{background:#fff;color:#000}
 .ttl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;max-width:230px;margin:-9px 0 0 -3px;height:18px;padding:0;color:var(--cvink);font:500 10.5px/1 var(--font);white-space:nowrap;opacity:0;pointer-events:none;will-change:transform;transition:opacity .25s}
 .ttl.on{opacity:1;pointer-events:auto}
 .lab.eye span{transform:translate(-50%,-50%);text-align:center;font:600 10.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 4px var(--cv),0 0 12px var(--cv);pointer-events:none}
+body.eyeink .lab.eye span{color:#17140f!important;text-shadow:none!important}
 .lab.eye span::after{content:attr(data-sub);display:block;margin-top:4px;font-weight:400;font-size:9.5px;letter-spacing:.03em;text-transform:none;opacity:.62}
 @keyframes passIn{from{opacity:0}to{opacity:1}}
 body.passing #answer,body.passing #spaces{opacity:0}
@@ -1659,6 +1660,10 @@ html body.app.nx.jv.q #zoomCtl{background:none;-webkit-backdrop-filter:none;back
 html body.app.nx.jv.q #zoomCtl :is(output,span,b){font-family:var(--mono);letter-spacing:.08em}
 /* the timeline's name, in the plate's hand */
 html body.app.nx.jv.q #tl{opacity:.62}
+html body.app.nx.jv.q #spaces{transition:left .32s cubic-bezier(.32,.72,0,1),transform .32s cubic-bezier(.32,.72,0,1),background-color .7s,box-shadow .7s}
+html body.app.nx.jv.q.eyelit #spaces{background-color:rgba(10,9,8,.6);box-shadow:0 0 0 14px rgba(10,9,8,.6)}
+html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools){transition:background-color .7s,box-shadow .7s}
+html body.app.nx.jv.q.eyelit:not(.paged) #nav .navlist:not(.tools){background-color:rgba(10,9,8,.6);box-shadow:0 0 0 9px rgba(10,9,8,.6)}
 </style>
 </head>
 <body>
@@ -3322,8 +3327,9 @@ void main(){
      the eye, so the body is drawn by its edges the way an x-ray is; the nerves shine and signals run up them to the
      brain; and the brain is lit in the colours of what is filed there. In the other shapes a point is its own colour,
      and a crowd of them comes to that colour and stops, so a chart stays a chart. */
-  const LT_PLACE = `void place(vec4 clip, float s, vec3 col, float occ, float cap){
-  float z = max(clip.w, .02), coc = abs(z - uFocus)/z*uAper*uPxW, d = s + coc, dd = max(d, 1.35), se = max(s, 1.);
+  const LT_PLACE = `float gCoc = 1.;
+void place(vec4 clip, float s, vec3 col, float occ, float cap){
+  float z = max(clip.w, .02), coc = abs(z - uFocus)/z*uAper*uPxW*gCoc, d = s + coc, dd = max(d, 1.35), se = max(s, 1.);
   gl_Position = clip; gl_PointSize = min(dd, cap);
   float e = pow(min(1., s), 1.6)*(se*se)/(dd*dd)*uK;
   vBk = vec3(clamp(coc/(d + .001)*1.5 - .3, 0., 1.), occ*min(1., e), mix(3.6, 6.2, min(1., occ*4.))); vCol = col*e; vG = vec4(gl_PointSize, 0., 0., 0.); vT = vec2(uT, 0.); }
@@ -3362,7 +3368,9 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float dz = step(6.5, aNrm.w), dk = dz*mix(uDisc.x, uDisc.y, t)*(1. - born);
   vec3 pf = uNestA + (p - uNest.xyz)/uNest.w;                                   // where it is in its own space (on the figure, in the whirl) while that is carried in another shape's space
   float wx = pow(clamp((length(pf.xz - uWd.xz)/uWd.w - .1)/.9, 0., 1.), .8);
-  vec3 dc = mix(aColFrom, aColTo, t); dc = mix(dc, ramp(wx), uTint*dk); dc = mix(dc, dc*dc, .75);                 // the colours are kept as they look; light is added up as it is
+  vec3 dc = mix(aColFrom, aColTo, t); dc = mix(dc, ramp(wx), uTint*dk); dc = mix(dc, dc*dc, .75);
+  if (dk > 0.) { float dm = max(dc.r, max(dc.g, dc.b)), tv = clamp(.5 - 1.1*(dc.r - dc.b)/max(dm, 1e-3) + .5*(fract(seed*23.71) - .5), 0., 1.);      /* in the whirl a star has the colour of its heat: what was a warm colour is a cool star (orange, yellow), what was a cool colour a hot one (white, blue-white) */
+    dc = mix(dc, (tv < .5 ? mix(vec3(1., .5, .22), vec3(1., .86, .68), tv/.5) : mix(vec3(1., .95, .9), vec3(.6, .74, 1.), (tv - .5)/.5))*dm, .9*dk); }                 // the colours are kept as they look; light is added up as it is
   bool hide = aLit < -.5 || kind > 1.5 || aDate < uRange.x || aDate > uRange.y;
   float k = max(clamp(aLit, 0., 1.), lv), grow = smoothstep(uRange.y - .03, uRange.y, aDate)*uGrow;
   dc = mix(mix(dc, vec3(dot(dc, vec3(.333))), .6), dc, k);
@@ -3403,11 +3411,12 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
   col *= pk*seen*(1. - .94*uIn*body*(1. - .72*step(c, 2.5)*smoothstep(-2.6, -.6, pf.y)));                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
   if (hide) clip = vec4(2., 2., 2., 1.);
+  gCoc = (1. - dk)*(1. - uIn);
   place(clip, min(s*mix(1., 2., star*(1. - gl)), mix(78., uCap, gl)), col, uOcc*(1. - body)*pk*seen*(1. - uThin*dk*(1. - gl)), mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
-  vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star*(1. - gl));      // a star of the whirl: a fine white core, and its own colour faintly round it
+  vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star);      // a star of the whirl: a fine white core, and its own colour faintly round it
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
-uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD;
+uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD, uIn;
 varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 ` + SLIP + LT_PLACE + `void main(){
   float c = floor(aNrm.w + .001), ex = fract(aNrm.w), seed = aSeed; vec3 p = aPos, col; float size;
@@ -3419,16 +3428,21 @@ varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
   else if (c < 2.5) { float path = max(0., -.5 - p.y) + .5*abs(p.x), ph = fract(path*.19 + uT*.3 + ex), pulse = exp(-ph*11.) + exp(-(1. - ph)*60.); col = vec3(.45, .78, 1.)*.02 + vec3(1., .78, .42)*pulse*.14; size = .019 + .014*pulse; }
   else if (c < 3.5) { float front = smoothstep(-.25, .35, dot(normalize(p - vec3(0., .02, -.08)), Vd)); col = vec3(.62, .72, 1.)*(.006 + rim*.04)*mix(.1, 1., front); size = .024; }
   else if (c < 4.5) { float kk = ex*8., a = atan(p.z, p.x), run = .5 + .5*sin(a*3. - uT*(.5 - kk*.05) + kk*1.7); col = vec3(.2, .55, 1.)*(.035 + .16*pow(run, 6.))/(1. + kk*.3); size = .03; }
-  else { col = vec3(.45, .7, 1.)*.07*(.3 + seed); size = .03 + .03*seed; }
+  else { col = vec3(.45, .7, 1.)*.07*(.3 + seed)*(1. - uIn); size = .03 + .03*seed; }
   vec4 clip = slip(uVP*vec4(pw, 1.), uFx);
   float zk = uRefD/max(clip.w, .02), zd = max(zk/2.2, 1.);
+  gCoc = 1. - uIn;
   place(clip, size*uNest.w*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), col*uA*min(pow(zd, .45), 5.), 0., 96.);
 }`;
   const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT; uniform float uDq, uGlyph, uPlate;
 float hs(float n){ return fract(sin(n*12.9898)*43758.5453); }
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
   float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
-  if (vBk.z > 20.) { sh = g + .075*exp(-r2*4.2)*(1. - r2); cc = mix(vCol, vec3(dot(vCol, vec3(.3, .5, .2)))*1.3 + .04, g*.8); }
+  if (vBk.z > 20.) {                             // a star of the whirl, as a telescope has it: every star the same tight image, only more or less of it; the brightest show the four rays of the mirror's vanes
+    float S = vG.x, aW = min(.55 + .45*uDq, S/7.), d = r*S*.5, A = .0054*S*S/(aW*aW), mx = max(vCol.r, max(vCol.g, vCol.b));
+    float core = pow(1. + d*d/(aW*aW), -2.5), I = core + .001*pow(1. + d*d/(36.*aW*aW), -1.5);
+    if (A*mx > 2.) { vec2 e = abs(vec2(.9205*q.x - .3907*q.y, .3907*q.x + .9205*q.y))*S*.5; float w = .5*aW; I += .012*(exp(-e.y*e.y/(w*w))/(1. + pow(e.x/(2.5*aW), 1.6)) + exp(-e.x*e.x/(w*w))/(1. + pow(e.y/(2.5*aW), 1.6))); }
+    sh = A*I*smoothstep(1., .8, r); cc = mix(vCol, vec3(mx), .85*smoothstep(.03, .5, core)); }
   if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
     float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
     vec2 p = vec2(q.x, -q.y);
@@ -3559,8 +3573,17 @@ float nf(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
 float ff(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nf(p, P); p *= 2.; P *= 2.; a *= .5; } return s/.9375; }
 void main(){
   float lr = vP.x, R = uWs.x, r0 = uWs.y, Wd = uWs.w, rr = exp(lr), q = rr*R/r0, sw = fract((vP.y - Wd*lr)/6.2831853);      // sw: which line of the flow this is, the same number all the way down a spiral
-  float lg = log(max(q, 1e-3)/1.25), su = lg < 0. ? lg*.39 : lg, grain = .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);
-  if (uLid > .5) { gl_FragColor = vec4(0., 0., 0., (vS.x > 0. ? 1. : smoothstep(1., .93, q))*(1. - vS.y)*smoothstep(.5, .85, uForm)); return; }      // the lid on the eye: drawn last, it puts out everything inside it
+  float lg = log(max(q, 1e-3)/1.25), su = lg < 0. ? lg*.39 : lg, grain = .88 + .24*h2(gl_FragCoord.xy + floor(uT*12.)*17.);
+  if (uLid > .5) {                                                                                         // the eye: the rim's light, carried on in to a white heart
+    float stem = step(1e-4, vS.x), qq = mix(q, .1, stem), la = mix(smoothstep(1.3, 1., q), 1., stem)*(1. - vS.y)*smoothstep(.5, .85, uForm)*clamp(uK*2., 0., 1.);
+    if (la < .003) { gl_FragColor = vec4(0.); return; }
+    float rh2 = lr*1.5, wv2 = fw(vec2(rh2*3.2 + 7.3, sw*12.), 12.);                                          // (the same flow the rim is drawn with, so its streams run on across the edge)
+    float t1 = fw(vec2(rh2*2.1 + wv2*1.5 + 11. - uT*.006, sw*12. + wv2*1.1), 12.), t2 = fw(vec2(rh2*6.4 + wv2*2.2 + 3. - uT*.03, sw*48. + wv2*1.8), 48.), fi2 = fw(vec2(rh2*4.5 + wv2*1.8, sw*24. + wv2*1.5), 24.);
+    float kq = (1. - stem)*smoothstep(.14, .8, qq), tx = mix(1., (.5 + .2*(.5 + .5*smoothstep(.3, .75, t1)) + .34*t2 + .45*pow(1. - abs(2.*fi2 - 1.), 3.))/.95, kq);      // all of the flow's grain at the rim, none of it at the heart
+    float dq2 = pow(1. - abs(2.*fw(vec2(rh2*3. + wv2*1.6 + 51., sw*24. + wv2*1.7), 24.) - 1.), 9.), dq3 = pow(1. - abs(2.*fw(vec2(rh2*6. + wv2*2.2 + 77., sw*48. + wv2*2.), 48.) - 1.), 9.), du2 = (smoothstep(.3, .9, dq2) + .5*smoothstep(.35, .9, dq3))*kq*smoothstep(.4, 1., qq);      // threads of it, fine, and finer
+    vec3 ec = mix(vec3(1., .96, .9), vec3(1., .84, .7), smoothstep(.08, .95, qq))*(.8 + .8*exp(-qq*qq/.14))*tx;      // a warm white at the heart, the rim's peach at the rim
+    ec *= mix(vec3(1.), vec3(.96, .55, .25), min(.7*du2, .85));                                                           // the rim's dust, thin, the light coming through it burnt orange
+    gl_FragColor = vec4(ec*uK*.9*grain*la, la); return; }      // the lid on the eye: drawn last, it puts out everything inside it
   if (vS.x > 0.) {                                                                                          // the stem: a warm thread, and the body's signals coming up it
     float sgt = signalAt(-.9 - vS.x, 0., uT), fb = fw(vec2(vS.x*7., vP.y/6.2831853*6.), 6.);
     vec3 tc = mix(uWB, vec3(1., .78, .42), .55)*(.006 + .03*fb) + vec3(1., .76, .4)*sgt*(.22 + .5*fb);      // hardly there until a signal is on it: it is a way, not a string
@@ -3577,11 +3600,13 @@ void main(){
   vec2 dr = vec2(mix(sin(uT*.23), sin(uT*.14 + 2.), smoothstep(.3, .7, ck)), mix(cos(uT*.19 + 4.), cos(uT*.11 + 1.), smoothstep(.3, .7, ck2)));
   hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5. + .2*dr.x, sw*3. + wv + .16*dr.y), 3.));
   float hB = fl(vec2(rho*1.2 + 9. + .26*dr.y, sw*6. + wv*.6 - .2*dr.x), 6.), hC = fl(vec2(rho*1.7 + 14. - .24*dr.x, sw*4. + wv*.8 + .22*dr.y), 4.);
-  vec3 cA = mix(uWA, vec3(.07, .58, .7), smoothstep(.42, .62, hB)); cA = mix(cA, vec3(.42, .3, .9), smoothstep(.5, .68, hC));
-  vec3 cB = mix(uWB, vec3(.92, .28, .58), smoothstep(.46, .64, hC)); cB = mix(cB, vec3(1., .74, .4), smoothstep(.48, .7, hB)*smoothstep(1.1, .3, rr));
+  /* its light is starlight and nothing else: the young stars' light, blue-white (no bluer than a star can be), and the old stars', warm */
+  vec3 cA = mix(vec3(.2, .32, .78), vec3(.4, .54, .95), smoothstep(.42, .62, hB));
+  vec3 cB = mix(vec3(1., .58, .4), vec3(1., .78, .62), smoothstep(.46, .64, hC)); hue = clamp(hue*.55 + .8*exp(-rr*rr/.3) - .3*prof, 0., 1.);      // warm toward the middle and between the arms, blue-white along them
+  float dq = pow(1. - abs(2.*fw(vec2(rho*1.5 + wv*1.6 + 51., sw*12. + wv*1.7), 12.) - 1.), 4.), dust = smoothstep(.4, .92, dq)*smoothstep(1.08, 1.6, q)*(.3 + .7*smoothstep(.62, .36, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.)));      // dust: thin dark lanes drawn in along the flow
   float lum = max(.45, 1. + .5*dr.x*smoothstep(.35, .65, ck2) + .35*dr.y*smoothstep(.65, .35, ck));      // and brighter and dimmer, a part at a time
   /* here and there along the arms a knot of it burns far brighter than the rest, as the places where stars are being made do, each coming up and dying down in its own time */
-  float kf = fw(vec2(rho*6. + wv*2.2, sw*36. + wv*1.6), 36.), knot = smoothstep(.64, .84, kf)*arms*smoothstep(1.6, 2.8, q)*smoothstep(1.25, .8, rr);
+  float kf = fw(vec2(rho*28.7 + wv*.5, sw*36. + wv*.4), 36.), knot = smoothstep(.64, .84, kf)*arms*smoothstep(1.6, 2.8, q)*smoothstep(1.25, .8, rr);
   float kt = .5 + .5*sin(uT*.55 + 18.85*fl(vec2(rho*2.3 + 1.7, sw*12.), 12.)), sg = signalAt(su, sw, uT);
   float eye = smoothstep(1., 1.7, q), rim = exp(-sq((q - 1.45)/.42)), fall = 1./(1. + rr*rr*.9), edge = smoothstep(2.7, 1.5, rr);
   /* it is always there, as far out as its stars go; its reach beyond them comes as the view goes inside it */
@@ -3589,16 +3614,16 @@ void main(){
   float face = vP.z, thin = min(1./max(abs(face), .56), 1.5), top = face >= 0. ? 1. : .45*smoothstep(1.3, 2.6, q);       // a thin sheet is a little brighter the more nearly it is seen edge on; from underneath it is fainter, and the outside of the throat is not there
   float dt = .16 + .84*smoothstep(.1, .7, uForm);                                                       // the fine things at the eye (its ring, the film's sheen) are seen from near, not from across the room
   float deep = mix(.2, 1., smoothstep(r0*2.4, r0*11., vD));                                              // going down the throat the rim dims
-  vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.));
+  vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.)); wc *= mix(vec3(1.), vec3(.5, .22, .08), dust);      // (dust takes the light behind it, the blue of it first)
   if (uLift != 0.) {                                                                                        // the sheets above and below: the cloud alone, and a warm heart to it
-    vec3 c2 = wc*(arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum + vec3(1., .8, .52)*exp(-rr*rr/.14)*(.03 + .17*n) + vec3(1., .8, .46)*sg*arms*.35;
+    vec3 c2 = wc*(arms*(.07 + .06*ridg) + .004)*(.2 + .8*fall)*lum + vec3(1., .8, .52)*exp(-rr*rr/.14)*(.03 + .17*n) + vec3(1., .8, .46)*sg*arms*.35;
     gl_FragColor = vec4(c2*edge*form*uK*.9*grain, 0.); return; }
-  vec3 col = wc*((arms*(.08 + .5*ridg) + .02)*(.2 + .8*fall)*lum*mix(1., 1.8, cl*smoothstep(.16, .34, rr)) + rim*.42*(.5 + .5*ridg)*deep*dt)*eye;      // among the stars, close to, it is lit a little more, so there is always cloud behind what is read
+  vec3 col = wc*((arms*(.07 + .06*ridg) + .004)*(.2 + .8*fall)*lum*mix(1., 1.8, cl*smoothstep(.16, .34, rr)) + rim*.42*(.5 + .5*ridg)*deep*dt)*eye;      // among the stars, close to, it is lit a little more, so there is always cloud behind what is read
   col += wc*pow(smoothstep(.2, 1., q), 2.)*(1. - eye)*(.03 + .2*ridg)*deep*dt;                                 // the wall of the throat, faint, going down into the dark
   /* round the eye, two fine things. A thin ring of light at its very edge, its colours a hair apart, as light is bent apart round such a thing. And over the cloud nearest it a sheen like a soap film's: the colours a film takes on as it thins, following the flow */
   col += vec3(exp(-sq((q - 1.05)/.03)), exp(-sq((q - 1.04)/.03)), exp(-sq((q - 1.03)/.03)))*.42*deep*dt;
   vec3 fc = texture2D(uFilm, vec2(.11 + .2*fw(vec2(rho*1.1 + wv*.8 + 2., sw*6. + wv), 6.) + .05*lr, .5)).rgb;
-  col += fc*smoothstep(1.15, 1.9, q)*smoothstep(7.5, 2.2, q)*(.05 + .3*ridg)*arms*deep*dt*dt;
+  col += fc*0.;      // (no film's sheen here: those are not a galaxy's colours)
   /* nearest the eye it is not painted cloud but lit gas, as round such a thing: drawn out along the flow in streams, dark lanes between them, hottest
      (white, then blue) at the eye's edge and cooling outward to rust; and the eye's edge itself one fine bright line. Inside the edge: nothing. */
   float nk = smoothstep(15., 6., q);
@@ -3607,17 +3632,24 @@ void main(){
     float s1 = fw(vec2(rho*2.1 + wv*1.5 + 11. - uT*.006, sw*12. + wv*1.1), 12.), s2 = fw(vec2(rho*6.4 + wv*2.2 + 3. - uT*.03, sw*48. + wv*1.8), 48.);
     float lane = smoothstep(.34, .6, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.));
     float gas = smoothstep(.38, .78, s1)*(.2 + 1.*smoothstep(.3, .8, s2))*(.05 + .95*lane)*(.45 + .75*ridg);
-    float heat = exp(-max(q - 1., 0.)/.8), warm = smoothstep(1.45, 3.2, q)*smoothstep(.4, .62, fw(vec2(rho*1.3 + 31., sw*6. + wv), 6.));
-    vec3 gc = mix(vec3(.002, .022, .17), vec3(.012, .17, .72), smoothstep(.04, .55, heat)); gc = mix(gc, vec3(.26, .62, 1.), smoothstep(.55, 1., heat));
-    vec3 nc = mix(gc*(.4 + 1.3*heat), mix(vec3(.4, .05, .004), vec3(1., .5, .14), gas)*1.2, warm*(1. - .6*heat))*gas*(.22 + gas)*2.5;      // a stream is the one colour or the other, never both laid over each other
-    nc += vec3(.16, .5, 1.)*exp(-max(q - 1.04, 0.)/.24)*(.04 + .42*smoothstep(.3, .8, s2))*(.3 + .7*lane);        // the glow of its inner edge, falling off outward
-    nc += vec3(.045, .008, .2)*smoothstep(.4, .78, s1)*(1. - lane)*.22;                                         // violet in the lanes' shadow
+    float bul = exp(-max(q - 1., 0.)/2.6), hz = .5 + .5*smoothstep(.3, .75, s1), dq2 = pow(1. - abs(2.*s2 - 1.), 6.), du = clamp(dust + .45*smoothstep(.55, .92, dq2)*smoothstep(1.08, 1.6, q)*(1. - lane), 0., 1.);
+    vec3 old = vec3(1., .62, .42), yng = vec3(.3, .44, .86), mauve = vec3(.5, .34, .62);
+    vec3 nc = mix(mix(vec3(1., .84, .7), vec3(1., .55, .36), smoothstep(1.03, 1.9, q)), mauve, .45*smoothstep(1.9, 3.6, q))*(.8*exp(-max(q - 1., 0.)/.17) + .13*exp(-max(q - 1., 0.)/.8) + .008*exp(-max(q - 1., 0.)/3.))*(.5 + .2*hz + .34*s2 + .45*ridg);      // a peach-white heart, thinning to salmon, and where it is nearly gone a breath of mauve
+    nc += mix(mix(old*.7, mauve, smoothstep(1.6, 3., q)), yng, smoothstep(2.6, 5.5, q))*gas*(.22 + gas)*.085;      // the arms: peach near the middle, mauve where the warm light meets the blue, steel blue further out
+    nc *= mix(vec3(1.), mix(vec3(.95, .44, .13), vec3(.2, .09, .05), smoothstep(.35, 1., du)), smoothstep(0., .5, du));      // dust: where it is thin the light comes through it burnt orange; where thick it is dark brown
+    nc += vec3(1., .88, .74)*exp(-max(q - 1.04, 0.)/.2)*(.08 + .3*smoothstep(.3, .8, s2))*(.4 + .6*lane);      // brightest right at the eye's edge
     nc *= (1. + .4*min(sg, 1.)*smoothstep(.2, .6, gas))*smoothstep(1., 1.1, q);                                // the body's signal, when one comes, brightens the streams in their own colour
     float bead = .65 + .6*fw(vec2(3.7 + uT*.01, sw*40.), 40.);
     nc += vec3(exp(-sq((q - 1.036)/.017)), exp(-sq((q - 1.03)/.017)), exp(-sq((q - 1.026)/.017)))*vec3(1., .9, .74)*1.1*bead*deep*dt;      // the eye's edge: one fine bright line, a hair of gold outside it and of blue inside
     col = mix(col, nc*mix(1., lum, .5), nk);
   }
-  col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg)*dt*(1. - .8*nk);
+  col += mix(vec3(1., .14, .2), vec3(1., .5, .48), kt)*knot*smoothstep(.7, .84, kf)*(.4 + .5*kt)*.22*dt*(1. - .3*nk)*0.;      // where stars are being made: the pink of glowing hydrogen, in small knots
+  if (q > 1.7 && uLift == 0.) { /* and, barely, red: hydrogen lit by new stars. A few small round patches of it, each a faint pink-red cloud with two or three brighter points in it, as in a photograph of a great spiral. Most of the whirl has none.
+       (Laid out by distance and angle, which are square to one another on the sheet: laid out along the flow, a round thing comes out a long streak) */
+    float kr = fw(vec2(lr*15.92 + 7., vP.y*15.9155), 100.), patch = smoothstep(.77, .87, kr)*smoothstep(1.7, 2.6, q);
+    if (patch > .003) { vec2 sg1 = vec2(lr*63.66 + 3., vP.y*63.662), ci = floor(sg1); float hA = hf(ci, 400.), hB2 = hf(ci + vec2(31., 0.), 400.), hC2 = hf(ci + vec2(67., 0.), 400.), hD2 = hf(ci + vec2(113., 0.), 400.);
+      vec2 sc = fract(sg1) - (.3 + .4*vec2(hB2, hC2)); float sr = .12 + .2*hD2*hD2, spk = exp(-dot(sc, sc)/(sr*sr))*step(.55, hA);
+      col += (vec3(.55, .02, .1)*.3 + mix(vec3(.9, .04, .16), vec3(1., .45, .5), spk*spk)*spk*(.4 + .6*hD2))*patch*(.5 + .5*dt); } }
   /* the signal: gold along the flow as it goes out from the eye, and up the wall of the throat on its way there */
   col += vec3(1., .8, .46)*sg*((arms*(.2 + .95*ridg) + .03)*eye*(1. - nk) + (1. - eye)*(1. - nk)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye*(1. - nk);      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
   col *= edge*form*top*thin*uK*.9*mix(.6 + .4*smoothstep(0., .26, abs(face)), 1., smoothstep(.12, .55, uForm));      // seen along its edge from far off it is a quiet line
@@ -3759,7 +3791,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   }
   function drawWhirl(gainT, lid) {
     const w = U.wh; if (!WH || !w || !(w.k > 0.004)) return; if (!whBuf) whirlMesh(); const u = WH.u;
-    if (lid) { if (!(w.form > 0.5)) return; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.blendFunc(gl.ONE, gl.ONE);
+    if (lid) { if (!(w.form > 0.5)) return; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.blendFunc(gl.ONE, gl.ONE);
     gl.useProgram(WH.p); gl.uniform1f(u.uLid, lid ? 1 : 0); film(u); unbind(1); gl.bindBuffer(gl.ARRAY_BUFFER, whBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
@@ -3798,7 +3830,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   function drawBody(b, a, fx, gainT) {
     if (!b.n || a < 0.004) return; const u = BD.u, lod = U.lod > 1 ? 2 : 1, st = 32 * lod; gl.useProgram(BD.p); unbind(3); gl.bindBuffer(gl.ARRAY_BUFFER, b.buf);      // when frames run slow every other point of the body is drawn, twice as bright
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, st, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, st, 28);
-    lightCommon(u, gainT); if (U.refP) gl.uniform1f(u.uRefD, U.refP[0]); gl.uniform4fv(u.uFx, fx); gl.uniform1f(u.uA, a * lod * (1 - 0.55 * (U.hotK || 0)));      // in a passage the body keeps the measure of the figure it belongs to
+    lightCommon(u, gainT); gl.uniform1f(u.uIn, U.inK || 0); if (U.refP) gl.uniform1f(u.uRefD, U.refP[0]); gl.uniform4fv(u.uFx, fx); gl.uniform1f(u.uA, a * lod * (1 - 0.55 * (U.hotK || 0)));      // in a passage the body keeps the measure of the figure it belongs to
     gl.drawArrays(gl.POINTS, 0, Math.floor(b.n / lod));
   }
   function drawLight(fx, gainT) {
@@ -3934,7 +3966,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     if (light) { drawBackdrop(gainT * (1 - 0.97 * (U.inK || 0))); drawWhirl(gainT); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawBody(body.h, U.bodyH || 0, fxv, gainT); drawBody(body.s, U.bodyS || 0, fxv, gainT); drawLight(fxv, gainT); if (U.whX > 0.004) drawWhirl(gainT * U.whX); drawWhirl(gainT, true); }      // and last the lid on the eye: looked into from above it is black
     else { gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawPoints(false, fxv); }
     lineBlend(); drawLines(lines.link, U.links * settle * (light ? U.linkK : 1), fxv); if (!U.ink) drawRibbons(0, (U.threads || 0) * settle * (light ? 0.22 : 1), fxv);
-    if (light) { finishLight(t, flash); drawWhirl(gainT, true); }      /* the lid once more, on the finished picture: the eye is black, not the colour of the sheet behind */ else {
+    if (light) { finishLight(t, flash); }      /* the lid once more, on the finished picture: the eye is black, not the colour of the sheet behind */ else {
     /* the glare: the picture blurred at five sizes and laid back over itself, so dense places burn and everything bright
        wears a halo. It swells for a moment as a new shape lands */
     const glare = U.ink ? 0 : U.glare * (1 + flash * 1.1);
@@ -6201,7 +6233,7 @@ uniform vec4 u_ps;     // the approach: how far off (1 at rest), how deep the cl
 uniform vec4 u_ap;     // the eye it is seen through: centre, radius, feather (device px); radius 0: none
 uniform vec3 u_rc[4];  // the colours a light passes through as it comes out
 uniform highp sampler2D u_sites;
-out vec3 v_c; out float v_a; out float v_r; out float v_size; out float v_n;
+out vec3 v_c; out float v_a; out float v_r; out float v_size; out float v_n; out float v_A;
 uint hash(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
 float h01(uint x) { return float(hash(x) & 16777215u) / 16777216.0; }
 // angular speed relative to the arm pattern: a flat rotation curve, corotation at u_Rc; the bar turns with the pattern
@@ -6247,7 +6279,7 @@ void main() {
   alpha *= on;
   if (alpha < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   vec3 col = a_c;
-  if (nebK > 0.003) { float hh = h01(hv ^ 0x7f4a7c15u); col = mix(col, mix(vec3(1.0, 0.84, 0.60), vec3(0.80, 0.90, 1.0), smoothstep(0.2, 0.55, hh)), 0.75 * nebK); alpha *= 1.0 + 0.14 * nebK * u_tw * sin(u_t * (0.7 + 1.6 * hh) + 40.0 * hh); }
+  if (nebK > 0.003) { float hh = h01(hv ^ 0x7f4a7c15u); vec3 tc = hh < 0.5 ? mix(vec3(1.0, 0.66, 0.40), vec3(1.0, 0.90, 0.76), hh / 0.5) : mix(vec3(1.0, 0.97, 0.93), vec3(0.68, 0.80, 1.0), smoothstep(0.5, 1.0, hh));      /* the colour of its heat: cool ones orange to yellow, some white, a few blue */ col = mix(col, tc, 0.92 * nebK); alpha *= 1.0 + 0.14 * nebK * u_tw * sin(u_t * (0.7 + 1.6 * hh) + 40.0 * hh); }
   if (fresh > 0.002) {
     float ph = h01(hv) * 6.2831853, h2 = h01(hv ^ 0x9e3779b9u);
     float f = 0.6 * sin(u_t * (4.2 + 3.6 * h2) + ph) + 0.4 * sin(u_t * (9.0 + 5.0 * h2) + 1.7 * ph);
@@ -6261,7 +6293,10 @@ void main() {
   vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * sc * u_dpr;
   if (u_ap.z > 0.0) alpha *= 1.0 - smoothstep(u_ap.z - u_ap.w, u_ap.z, distance(s, u_ap.xy));
   float r = a_q.x * u_sizeMul * u_dpr * (1.0 + 0.55 * fresh) * (kind > 2.5 ? clamp(0.7 + 0.45 / max(ahead, 0.2), 0.7, 1.75) : 1.0) * (1.0 + 0.2 * nebK);
-  float size = 2.0 * max(r, 0.5) + 2.0;
+  float size = 2.0 * max(r, 0.5) + 2.0, Am = 0.0;
+  if (nebK > 0.003) { float aW = 0.55 + 0.45 * u_dpr; Am = clamp(pow(r / (1.5 * u_dpr), 2.4), 0.25, 220.0);
+    float Rq = aW * sqrt(pow(Am / 0.012, 0.4) - 1.0); if (Am > 12.0) Rq = max(Rq, 6.0 * aW * sqrt(pow(Am / 12.0, 0.667) - 1.0)); if (Am > 3.0) Rq = max(Rq, 2.75 * aW * pow(Am / 2.6, 0.625)); size = max(size, 2.0 * Rq + 2.0); }
+  v_A = Am;
   if (alpha < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   v_c = col; v_a = alpha * u_alphaMul; v_r = r; v_size = size; v_n = nebK;
   gl_PointSize = size;
@@ -6269,16 +6304,35 @@ void main() {
 }`;
   const STAR_FS = `#version 300 es
 precision highp float;
-in vec3 v_c; in float v_a; in float v_r; in float v_size; in float v_n;
+in vec3 v_c; in float v_a; in float v_r; in float v_size; in float v_n; in float v_A;
+uniform float u_dpr;
 out vec4 o;
+/* what a telescope makes of a point of light. It is the same for every star, bright or faint: a tight core that falls off as a power, and a
+   very faint wide wing. A brighter star is only more of the same, so more of it shows: its core burns out to white and looks wider, its wing
+   comes up as a small halo in the star's own colour. Nothing here is a size chosen for a star; only how much light it has. (d, a: device px) */
+float psfCore(float d, float a) { return pow(1.0 + d * d / (a * a), -2.5); }
+float psfWing(float d, float a) { return 0.001 * pow(1.0 + d * d / (36.0 * a * a), -1.5); }
+/* and the four rays thrown by the vanes that hold a reflecting telescope's second mirror. Every star has them, the same way round; they are
+   about a hundredth of its light, so only the brighter stars show them, and longer the brighter. A ray is as thin as the core, and red light
+   is thrown a very little further than blue. */
+float psfRay(float along, float across, float a, float L) { float w = 0.5 * a * L; return exp(-across * across / (w * w)) / (1.0 + pow(along / (2.5 * a * L), 1.6)); }
+vec3 starImage(vec2 q, float a, float A, vec3 c) {
+  float d = length(q); vec3 I = vec3(psfCore(d, a) + psfWing(d, a));
+  if (A > 3.0) { vec2 e = abs(vec2(0.9205 * q.x - 0.3907 * q.y, 0.3907 * q.x + 0.9205 * q.y));      // the rays stand 23 degrees off the upright
+    I += 0.012 * vec3(psfRay(e.x, e.y, a, 1.06) + psfRay(e.y, e.x, a, 1.06), psfRay(e.x, e.y, a, 1.0) + psfRay(e.y, e.x, a, 1.0), psfRay(e.x, e.y, a, 0.94) + psfRay(e.y, e.x, a, 0.94)); }
+  return 1.0 - exp(-1.6 * A * I * c);                           // each colour burns out on its own: white at the core, the star's colour round it
+}
 void main() {
   vec2 q = (gl_PointCoord - 0.5) * v_size; float d = length(q);
   float r = max(v_r, 0.5);
   float disc = clamp(r + 0.5 - d, 0.0, 1.0);
-  if (v_n > 0.003) disc = mix(disc, 1.25 * exp(-d * d / (0.42 * r * r + 0.25)), v_n);      // in the nebula a star is a soft point of light, not a dot of ink
-  float a = disc * min(1.0, v_r * v_r / 0.25) * v_a;
-  if (a <= 0.002) discard;
-  o = vec4(v_c * a, a);
+  vec4 px = vec4(v_c, 1.0) * disc * min(1.0, v_r * v_r / 0.25);
+  if (v_n > 0.003) {                                             // in the nebula a star is a point of light as a telescope has it, not a dot of ink
+    vec3 lit = starImage(q, 0.55 + 0.45 * u_dpr, v_A, v_c);
+    lit *= 1.0 - smoothstep(0.42 * v_size, 0.5 * v_size, d); px = mix(px, vec4(lit, max(lit.r, max(lit.g, lit.b))), v_n); }
+  px *= v_a;
+  if (px.a <= 0.002) discard;
+  o = px;
 }`;
   // ---- the nucleus from close to: its gas (drawn small into a texture and laid under the stars), and the rays of its brightest stars
   const NEB_VS = `#version 300 es
@@ -6411,32 +6465,54 @@ void main() {
   /*NEB_FS_END*/
   const SPK_VS = `#version 300 es
 precision highp float;
-in vec4 a_s;   // x, y, brightness, seed
-in vec4 a_c;   // colour, depth
-uniform vec2 u_view, u_scr, u_res; uniform float u_k, u_dpr, u_g, u_t, u_tw, u_max, u_zs, u_RN; uniform vec4 u_turn;
-out vec3 v_c; out float v_a; out float v_size; out float v_b;
+in vec4 a_s;   // x, y, how much light, seed
+in vec4 a_c;   // colour, and: for a star of the nebula its depth; for a far star when it comes out
+uniform vec2 u_view, u_scr, u_res, u_farO; uniform float u_k, u_dpr, u_g, u_t, u_tw, u_max, u_zs, u_RN, u_far, u_farS, u_fa; uniform vec4 u_turn;
+out vec3 v_c; out float v_A; out float v_size;
 void main() {
-  vec2 xy = a_s.xy; float zN = a_c.w * 0.55 * u_RN * (1.0 - smoothstep(1.3 * u_RN, 2.4 * u_RN, length(xy))); xy = vec2(xy.x * u_turn.y + zN * u_turn.x, xy.y * u_turn.w + zN * u_turn.z);
-  vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * u_dpr;
-  float b = a_s.z, size = min(u_max, (36.0 + 190.0 * b * b) * u_zs * u_dpr);
-  v_c = a_c.rgb; v_b = b; v_size = size; v_a = u_g * (0.5 + 0.5 * b) * (1.0 + 0.07 * u_tw * sin(u_t * (0.6 + 1.3 * a_s.w) + 30.0 * a_s.w));
+  float Am = a_s.z, g; vec2 s;
+  if (u_far > 0.5) {                                             // the far stars: behind all of it, on the sky
+    s = u_scr + a_s.xy * u_farS + u_farO; g = u_g * smoothstep(0.0, 0.07, u_fa - a_c.w);
+  } else {
+    vec2 xy = a_s.xy; float zN = a_c.w * 0.55 * u_RN * (1.0 - smoothstep(1.3 * u_RN, 2.4 * u_RN, length(xy))); xy = vec2(xy.x * u_turn.y + zN * u_turn.x, xy.y * u_turn.w + zN * u_turn.z);
+    s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * u_dpr; Am *= u_zs * u_zs;
+    g = u_g * (1.0 + 0.04 * u_tw * sin(u_t * (0.6 + 1.3 * a_s.w) + 30.0 * a_s.w));
+  }
+  Am *= g;
+  float aW = 0.55 + 0.45 * u_dpr, R = aW * sqrt(max(pow(Am / 0.012, 0.4) - 1.0, 0.0));
+  if (Am > 12.0) R = max(R, 6.0 * aW * sqrt(pow(Am / 12.0, 0.667) - 1.0));
+  if (Am > 3.0) R = max(R, 2.75 * aW * pow(Am / 2.6, 0.625));
+  float size = min(u_max, 2.0 * R + 2.0);
+  if (Am < 0.02 || s.x < -size || s.y < -size || s.x > u_res.x + size || s.y > u_res.y + size) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+  v_c = a_c.rgb; v_A = Am; v_size = size;
   gl_PointSize = size; gl_Position = vec4(s.x / u_res.x * 2.0 - 1.0, 1.0 - s.y / u_res.y * 2.0, 0.0, 1.0);
 }`;
   const SPK_FS = `#version 300 es
 precision highp float;
-in vec3 v_c; in float v_a; in float v_size; in float v_b;
+in vec3 v_c; in float v_A; in float v_size;
 uniform float u_dpr;
 out vec4 o;
+/* what a telescope makes of a point of light. It is the same for every star, bright or faint: a tight core that falls off as a power, and a
+   very faint wide wing. A brighter star is only more of the same, so more of it shows: its core burns out to white and looks wider, its wing
+   comes up as a small halo in the star's own colour. Nothing here is a size chosen for a star; only how much light it has. (d, a: device px) */
+float psfCore(float d, float a) { return pow(1.0 + d * d / (a * a), -2.5); }
+float psfWing(float d, float a) { return 0.001 * pow(1.0 + d * d / (36.0 * a * a), -1.5); }
+/* and the four rays thrown by the vanes that hold a reflecting telescope's second mirror. Every star has them, the same way round; they are
+   about a hundredth of its light, so only the brighter stars show them, and longer the brighter. A ray is as thin as the core, and red light
+   is thrown a very little further than blue. */
+float psfRay(float along, float across, float a, float L) { float w = 0.5 * a * L; return exp(-across * across / (w * w)) / (1.0 + pow(along / (2.5 * a * L), 1.6)); }
+vec3 starImage(vec2 q, float a, float A, vec3 c) {
+  float d = length(q); vec3 I = vec3(psfCore(d, a) + psfWing(d, a));
+  if (A > 3.0) { vec2 e = abs(vec2(0.9205 * q.x - 0.3907 * q.y, 0.3907 * q.x + 0.9205 * q.y));      // the rays stand 23 degrees off the upright
+    I += 0.012 * vec3(psfRay(e.x, e.y, a, 1.06) + psfRay(e.y, e.x, a, 1.06), psfRay(e.x, e.y, a, 1.0) + psfRay(e.y, e.x, a, 1.0), psfRay(e.x, e.y, a, 0.94) + psfRay(e.y, e.x, a, 0.94)); }
+  return 1.0 - exp(-1.6 * A * I * c);                           // each colour burns out on its own: white at the core, the star's colour round it
+}
 void main() {
-  vec2 q = (gl_PointCoord - 0.5) * v_size / u_dpr;                 // css px from the star
-  vec2 a = vec2(0.9211 * q.x - 0.3894 * q.y, 0.3894 * q.x + 0.9211 * q.y);   // the rays stand 23 degrees off the upright
-  float d = length(q), R = 0.5 * v_size / u_dpr, sig = 0.9 + 1.5 * v_b, L = 0.26 * R, w = 0.5 + 0.5 * v_b;
-  float core = exp(-d * d / (sig * sig)), halo = 0.10 / (1.0 + pow(d / (2.6 * sig), 2.4));
-  float sp = exp(-abs(a.y) / w) / (1.0 + pow(abs(a.x) / L, 1.7)) + exp(-abs(a.x) / w) / (1.0 + pow(abs(a.y) / L, 1.7));
-  float edge = 1.0 - smoothstep(0.7 * R, R, max(abs(a.x), abs(a.y)));
-  float al = (1.3 * core + 0.5 * sp * (0.3 + 0.7 * v_b) + halo) * edge * v_a;
-  if (al < 0.003) discard;
-  o = vec4(mix(v_c, vec3(1.0), clamp(1.2 * core, 0.0, 1.0)) * al, al);
+  vec2 q = (gl_PointCoord - 0.5) * v_size;
+  vec3 lit = starImage(q, 0.55 + 0.45 * u_dpr, v_A, v_c) * (1.0 - smoothstep(0.42 * v_size, 0.5 * v_size, length(q)));
+  float al = max(lit.r, max(lit.g, lit.b));
+  if (al < 0.004) discard;
+  o = vec4(lit, al);
 }`;
   const QUAD_VS = `#version 300 es
 in vec2 a; uniform vec4 u_rect; uniform vec2 u_res; uniform vec4 u_uv; out vec2 v_uv;
@@ -6749,6 +6825,13 @@ void main() {
       const mx = Math.max(1, ...inN), lob = lanes.map((L, i) => [wrapS(theta(L, RB * 1.02) - BAR), 0.3 + 0.9 * Math.sqrt(inN[i] / mx)]).sort((a, b) => b[1] - a[1]).slice(0, 10);
       if (!lob.length) lob.push([0.35, 0.9], [0.35 + Math.PI, 0.9]);
       lob.forEach((l, i) => { lobeArr[i * 4] = l[0]; lobeArr[i * 4 + 1] = l[1]; lobeArr[i * 4 + 2] = 0.2 + 0.24 * l[1]; }); nLobes = lob.length; }
+    const farVao = gl.createVertexArray(), farBuf = gl.createBuffer(), NFAR = 3600;
+    { const FARB = new Float32Array(NFAR * 8), R_ = rng(4099);
+      for (let i = 0; i < NFAR; i++) { const Am = Math.min(0.1 / Math.max(R_(), 1e-4), 260), hh = R_(), c = hh < 0.6 ? mix3([1.0, 0.62, 0.36], [1.0, 0.9, 0.76], hh / 0.6) : mix3([1.0, 0.97, 0.93], [0.68, 0.8, 1.0], sstep(0.6, 1, hh));
+        FARB.set([R_() * 2 - 1, R_() * 2 - 1, Am, R_(), c[0], c[1], c[2], 0.05 + 0.85 * R_() * (Am > 4 ? 0.4 : 1)], i * 8); }      // (the brighter ones are out sooner)
+      gl.bindVertexArray(farVao); gl.bindBuffer(gl.ARRAY_BUFFER, farBuf); gl.bufferData(gl.ARRAY_BUFFER, FARB, gl.STATIC_DRAW);
+      if (spkP) for (const [name, size, off] of [['a_s', 4, 0], ['a_c', 4, 16]]) { const loc = gl.getAttribLocation(spkP.p, name); if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 32, off); } }
+      gl.bindVertexArray(null); }
     // the rays: the most linked of the newest notes, and the newest note itself
     let nSpk = 0, nNuc = 0; const spkVao = gl.createVertexArray(), spkBuf = gl.createBuffer(), maxPt = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1];
     const eZ = e => 2 * h01(e * 23 + 11) - 1, nucList = [];      // (the depth each entry was given, and the entries in or near the nebula)
@@ -6758,7 +6841,7 @@ void main() {
       const pick = newest >= 0 && Math.hypot(ex[newest], ey[newest]) < RN * 1.4 ? [newest] : [];
       for (const e of list) { if (pick.length >= 15) break; if (pick.every(o => Math.hypot(ex[o] - ex[e], ey[o] - ey[e]) > 0.17 * RN)) pick.push(e); }
       list.length = 0; list.push(...pick);
-      const SB = new Float32Array(list.length * 8); list.forEach((e, i) => { const b = e === newest ? 1 : 0.22 + 0.62 * Math.pow(1 - i / Math.max(1, list.length), 2.2), hh = h01(e * 29 + 3), c = e === newest ? [0.72, 0.88, 1.0] : hh < 0.28 ? [1.0, 0.86, 0.6] : [0.76, 0.88, 1.0];
+      const SB = new Float32Array(list.length * 8); list.forEach((e, i) => { const b = (e === newest ? 420 : 24 + 236 * Math.pow(1 - i / Math.max(1, list.length), 2.2)), hh = h01(e * 29 + 3), c = e === newest ? [0.7, 0.82, 1.0] : hh < 0.3 ? [1.0, 0.84, 0.62] : hh < 0.5 ? [1.0, 0.97, 0.93] : [0.72, 0.83, 1.0];      // (how much light each has)
         SB.set([ex[e], ey[e], b, hh, c[0], c[1], c[2], eZ(e)], i * 8); }); nSpk = list.length;
       gl.bindVertexArray(spkVao); gl.bindBuffer(gl.ARRAY_BUFFER, spkBuf); gl.bufferData(gl.ARRAY_BUFFER, SB, gl.STATIC_DRAW);
       if (spkP) for (const [name, size, off] of [['a_s', 4, 0], ['a_c', 4, 16]]) { const loc = gl.getAttribLocation(spkP.p, name); if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 32, off); } }
@@ -7220,7 +7303,7 @@ void main() {
     function drawGas(G, g0x, g0y, scl, amt) {
       sizeGas(); const gs = gw / cw, u = nebP.u, q = tvec();
       gl.bindFramebuffer(gl.FRAMEBUFFER, gasFbo); gl.viewport(0, 0, gw, gh); gl.disable(gl.BLEND); gl.useProgram(nebP.p);
-      gl.uniform2f(u.u_res, gw, gh); gl.uniform2f(u.u_c, g0x * gs, g0y * gs); gl.uniform1f(u.u_s, RN * K * view.z * scl * gs); gl.uniform1f(u.u_t, t * 3.2); gl.uniform1f(u.u_g, amt); gl.uniform1f(u.u_fa, G); gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]);      // (its own, slow clock: a few px a second at this scale)
+      gl.uniform2f(u.u_res, gw, gh); gl.uniform2f(u.u_c, g0x * gs, g0y * gs); gl.uniform1f(u.u_s, RN * K * view.z * scl * gs); gl.uniform1f(u.u_t, t * 3.2); gl.uniform1f(u.u_g, amt); gl.uniform1f(u.u_fa, 0);      /* (its far stars are drawn apart now, sharp: see drawFar) */ gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]);      // (its own, slow clock: a few px a second at this scale)
       gl.uniform2f(u.u_par, par.x, par.y); gl.uniform1f(u.u_rot, BAR); gl.uniform4fv(u.u_lobe, lobeArr); gl.uniform1i(u.u_nl, nLobes); gl.uniform1f(u.u_fs, 46 * gs * Math.pow(Math.max(1, view.z) / 34, 0.5));
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex); gl.uniform1i(u.u_noise, 0);
       gl.bindVertexArray(bareVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -7230,7 +7313,13 @@ void main() {
       if (!spkP || !nSpk) return; gl.useProgram(spkP.p); const u = spkP.u;
       gl.uniform2f(u.u_view, view.x, view.y); gl.uniform2f(u.u_scr, cx * dpr, cy * dpr); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_k, K * view.z); gl.uniform1f(u.u_dpr, dpr);
       gl.uniform1f(u.u_g, G); gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_max, maxPt); gl.uniform1f(u.u_zs, Math.pow(Math.max(1, view.z) / 34, 0.4)); gl.uniform1f(u.u_RN, RN); { const q = tvec(); gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]); }
-      gl.bindVertexArray(spkVao); gl.drawArrays(gl.POINTS, 0, nSpk);
+      gl.uniform1f(u.u_far, 0); gl.bindVertexArray(spkVao); gl.drawArrays(gl.POINTS, 0, nSpk);
+    }
+    function drawFar(G) {                                      // the far stars, sharp, at the canvas's own fineness: they move less than the nebula does, and the other way as it is turned
+      if (!spkP) return; gl.useProgram(spkP.p); const u = spkP.u, S = 0.8 * Math.max(cw, chh) * Math.pow(Math.max(1, view.z) / 34, 0.35) * dpr;
+      gl.uniform2f(u.u_scr, cx * dpr, cy * dpr); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_g, 1); gl.uniform1f(u.u_max, maxPt);
+      gl.uniform1f(u.u_far, 1); gl.uniform1f(u.u_farS, S); gl.uniform1f(u.u_fa, G); gl.uniform2f(u.u_farO, (-Math.sin(turn.a) * 0.16 - par.x * 0.5) * S, (Math.sin(turn.b) * 0.16 + par.y * 0.5) * S);
+      gl.bindVertexArray(farVao); gl.drawArrays(gl.POINTS, 0, NFAR); gl.uniform1f(u.u_far, 0);
     }
     // the plate's own ink, in its order: the ring, its graduations swept on, the circles from the middle out, the names, the corner notes
     const stage = () => { const i = A.ink; return { ringFade: sstep(0, 0.3, i), sweep: sstep(0.18, 0.8, i), circles: sstep(0.28, 0.85, i), labels: sstep(0.78, 0.96, i), corners: sstep(0.9, 1, i) }; };
@@ -7249,6 +7338,7 @@ void main() {
       gl.enable(gl.BLEND);
       if (A.eye && A.dark > 0.003) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); quad(texA, [0, 0, W, H], [0, 0, 1, 1], A.dark, 2, [A.eye.x * dpr, A.eye.y * dpr, A.eye.r * dpr, A.eye.f * dpr], [0, 0]); }
       gl.blendFunc(gl.ONE, gl.ONE);
+      if (gasOn && G > 0.004) drawFar(G);
       if (gasOn) quad(gasTex, [0, 0, W, H], [0, 1, 1, -1], 1, 0, [0, 0, 0, 0], [0, 0]);      // the nebula's gas, under its stars
       // far off, each light is fainter and finer (not by the full inverse square: it has to be seen)
       stars(view, [gx * dpr, gy * dpr], Math.pow(view.z, 0.3) * (0.74 + 0.26 * Math.min(1, s)), Math.min(1, 1.18 * Math.pow(s, 0.62)));
@@ -7382,7 +7472,7 @@ void main() {
         if (ro) ro.disconnect(); window.removeEventListener('resize', onWin); document.removeEventListener('visibilitychange', onVis);
         wrap.removeEventListener('pointermove', onMove); wrap.removeEventListener('pointerdown', onDown); wrap.removeEventListener('pointerup', onUp);
         wrap.removeEventListener('pointercancel', onUp); wrap.removeEventListener('pointerleave', onLeave); wrap.removeEventListener('wheel', onWheel);
-        try { gl.deleteBuffer(spkBuf); gl.deleteVertexArray(spkVao); gl.deleteVertexArray(bareVao); gl.deleteFramebuffer(gasFbo); gl.deleteTexture(noiseTex); gl.deleteTexture(gasTex); if (nebP) gl.deleteProgram(nebP.p); if (spkP) gl.deleteProgram(spkP.p); } catch (e) {}
+        try { gl.deleteBuffer(spkBuf); gl.deleteVertexArray(spkVao); gl.deleteBuffer(farBuf); gl.deleteVertexArray(farVao); gl.deleteVertexArray(bareVao); gl.deleteFramebuffer(gasFbo); gl.deleteTexture(noiseTex); gl.deleteTexture(gasTex); if (nebP) gl.deleteProgram(nebP.p); if (spkP) gl.deleteProgram(spkP.p); } catch (e) {}
         try { gl.deleteBuffer(sb); gl.deleteBuffer(qb); gl.deleteVertexArray(starVao); gl.deleteVertexArray(quadVao); for (const tx of [siteTex, texA, texB]) gl.deleteTexture(tx); gl.deleteProgram(starP.p); gl.deleteProgram(quadP.p); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) {}
         wrap.remove();
       },
@@ -12091,6 +12181,10 @@ var Finder = (function () {
   setInterval(sync, 900); addEventListener('resize', () => setTimeout(sync, 200));
   return { sync };
 })();
+/* the eye is lit. While it is, its caption is in ink; and while it is large on the sheet, what is read over it stands on a dark ground */
+;(function () { var ink = false, lit = false; setInterval(function () { var a = false, b = false;
+  try { var W = lay && lay.whirl; if (W && cur && cur.inner && cur.form === 'brain' && Math.sin(cam.pitch) > 0.36) { var q = project(W.c); if (q) { a = true; b = W.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(q[2], 1e-6)) > 0.2 * vh && !(typeof Far === 'object' && Far && Far.covering && Far.covering()); } } } catch (e) {}      /* (not once the far side has covered it) */
+  if (a !== ink) { ink = a; document.body.classList.toggle('eyeink', a); } if (b !== lit) { lit = b; document.body.classList.toggle('eyelit', b); } }, 180); })();
 var Q = (function () {
   const B = document.body, marks = new Map(); let corner = null, on = false, t = 0;
   const want = () => innerWidth > 820 && B.classList.contains('app') && B.classList.contains('nx') && B.classList.contains('jv');
