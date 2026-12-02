@@ -3534,7 +3534,7 @@ void main(){
   }
   vec3 pw = uNest.xyz + uNest.w*(p - uNestA); vD = length(uEye - pw)/uNest.w;
   gl_Position = uVP*vec4(pw, 1.); }`;
-  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift; uniform vec3 uWA, uWB; uniform float uArmA[17]; uniform sampler2D uFilm;
+  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift, uLid; uniform vec3 uWA, uWB; uniform float uArmA[17]; uniform sampler2D uFilm;
 /* What comes up the nerves from the body does not stop at the skull: it goes on up the stem, out of the eye, and a
    way along the flow, a different part of it each time. u: how far along that way a place is (below 0 the stem and the
    throat; above 0 the log of how far out from the eye it lies). sw: which line of the flow. */
@@ -3560,6 +3560,7 @@ float ff(vec2 p, float P){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s
 void main(){
   float lr = vP.x, R = uWs.x, r0 = uWs.y, Wd = uWs.w, rr = exp(lr), q = rr*R/r0, sw = fract((vP.y - Wd*lr)/6.2831853);      // sw: which line of the flow this is, the same number all the way down a spiral
   float lg = log(max(q, 1e-3)/1.25), su = lg < 0. ? lg*.39 : lg, grain = .74 + .52*h2(gl_FragCoord.xy + floor(uT*12.)*17.);
+  if (uLid > .5) { gl_FragColor = vec4(0., 0., 0., (vS.x > 0. ? 1. : smoothstep(1., .93, q))*(1. - vS.y)*smoothstep(.5, .85, uForm)); return; }      // the lid on the eye: drawn last, it puts out everything inside it
   if (vS.x > 0.) {                                                                                          // the stem: a warm thread, and the body's signals coming up it
     float sgt = signalAt(-.9 - vS.x, 0., uT), fb = fw(vec2(vS.x*7., vP.y/6.2831853*6.), 6.);
     vec3 tc = mix(uWB, vec3(1., .78, .42), .55)*(.006 + .03*fb) + vec3(1., .76, .4)*sgt*(.22 + .5*fb);      // hardly there until a signal is on it: it is a way, not a string
@@ -3598,9 +3599,27 @@ void main(){
   col += vec3(exp(-sq((q - 1.05)/.03)), exp(-sq((q - 1.04)/.03)), exp(-sq((q - 1.03)/.03)))*.42*deep*dt;
   vec3 fc = texture2D(uFilm, vec2(.11 + .2*fw(vec2(rho*1.1 + wv*.8 + 2., sw*6. + wv), 6.) + .05*lr, .5)).rgb;
   col += fc*smoothstep(1.15, 1.9, q)*smoothstep(7.5, 2.2, q)*(.05 + .3*ridg)*arms*deep*dt*dt;
-  col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg)*dt;
+  /* nearest the eye it is not painted cloud but lit gas, as round such a thing: drawn out along the flow in streams, dark lanes between them, hottest
+     (white, then blue) at the eye's edge and cooling outward to rust; and the eye's edge itself one fine bright line. Inside the edge: nothing. */
+  float nk = smoothstep(15., 6., q);
+  if (nk > .002) {
+    /* (these are amounts of light, which the sheet's own finish then rolls off and brings up: so they are set low and pure, or all of it would come out a pale grey) */
+    float s1 = fw(vec2(rho*2.1 + wv*1.5 + 11. - uT*.006, sw*12. + wv*1.1), 12.), s2 = fw(vec2(rho*6.4 + wv*2.2 + 3. - uT*.03, sw*48. + wv*1.8), 48.);
+    float lane = smoothstep(.34, .6, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.));
+    float gas = smoothstep(.38, .78, s1)*(.2 + 1.*smoothstep(.3, .8, s2))*(.05 + .95*lane)*(.45 + .75*ridg);
+    float heat = exp(-max(q - 1., 0.)/.8), warm = smoothstep(1.45, 3.2, q)*smoothstep(.4, .62, fw(vec2(rho*1.3 + 31., sw*6. + wv), 6.));
+    vec3 gc = mix(vec3(.002, .022, .17), vec3(.012, .17, .72), smoothstep(.04, .55, heat)); gc = mix(gc, vec3(.26, .62, 1.), smoothstep(.55, 1., heat));
+    vec3 nc = mix(gc*(.4 + 1.3*heat), mix(vec3(.4, .05, .004), vec3(1., .5, .14), gas)*1.2, warm*(1. - .6*heat))*gas*(.22 + gas)*2.5;      // a stream is the one colour or the other, never both laid over each other
+    nc += vec3(.16, .5, 1.)*exp(-max(q - 1.04, 0.)/.24)*(.04 + .42*smoothstep(.3, .8, s2))*(.3 + .7*lane);        // the glow of its inner edge, falling off outward
+    nc += vec3(.045, .008, .2)*smoothstep(.4, .78, s1)*(1. - lane)*.22;                                         // violet in the lanes' shadow
+    nc *= (1. + .4*min(sg, 1.)*smoothstep(.2, .6, gas))*smoothstep(1., 1.1, q);                                // the body's signal, when one comes, brightens the streams in their own colour
+    float bead = .65 + .6*fw(vec2(3.7 + uT*.01, sw*40.), 40.);
+    nc += vec3(exp(-sq((q - 1.036)/.017)), exp(-sq((q - 1.03)/.017)), exp(-sq((q - 1.026)/.017)))*vec3(1., .9, .74)*1.1*bead*deep*dt;      // the eye's edge: one fine bright line, a hair of gold outside it and of blue inside
+    col = mix(col, nc*mix(1., lum, .5), nk);
+  }
+  col += mix(vec3(1., .46, .66), vec3(1., .93, .86), kt)*knot*(.3 + 2.5*kt*kt*kt)*(.12 + .5*ridg)*dt*(1. - .8*nk);
   /* the signal: gold along the flow as it goes out from the eye, and up the wall of the throat on its way there */
-  col += vec3(1., .8, .46)*sg*((arms*(.2 + .95*ridg) + .03)*eye + (1. - eye)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye;      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
+  col += vec3(1., .8, .46)*sg*((arms*(.2 + .95*ridg) + .03)*eye*(1. - nk) + (1. - eye)*(1. - nk)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye*(1. - nk);      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
   col *= edge*form*top*thin*uK*.9*mix(.6 + .4*smoothstep(0., .26, abs(face)), 1., smoothstep(.12, .55, uForm));      // seen along its edge from far off it is a quiet line
   col *= mix(mix(.12, 1., smoothstep(1.6, 4., q)), 1., smoothstep(.06, .6, uForm));                              // and the bright middle of it, where the sheet turns down into the throat and faces every side, is kept low until the view is near: from across the room that part alone would be a white spot
   col *= grain;                                                                                             // grained like film
@@ -3738,13 +3757,15 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     }
     whBuf = buf(); put(whBuf, a); whN = (NR + NS) * NT * 6;
   }
-  function drawWhirl(gainT) {
+  function drawWhirl(gainT, lid) {
     const w = U.wh; if (!WH || !w || !(w.k > 0.004)) return; if (!whBuf) whirlMesh(); const u = WH.u;
-    gl.blendFunc(gl.ONE, gl.ONE); gl.useProgram(WH.p); film(u); unbind(1); gl.bindBuffer(gl.ARRAY_BUFFER, whBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    if (lid) { if (!(w.form > 0.5)) return; gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(WH.p); gl.uniform1f(u.uLid, lid ? 1 : 0); film(u); unbind(1); gl.bindBuffer(gl.ARRAY_BUFFER, whBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
     gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB);
     gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
+    if (lid) { gl.uniform1f(u.uLid, 0); return; }
     /* seen from the side it has depth: the same sheet again above and below */
     const th = w.thick || 0; if (th > 0.03) for (let i = 0; i < 4; i++) { gl.uniform1f(u.uLift, WHL[i]); gl.uniform1f(u.uK, w.k * gainT * WHW[i] * th); gl.drawArrays(gl.TRIANGLES, 0, whMain); }
   }
@@ -3910,10 +3931,10 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
       gl.disable(gl.SCISSOR_TEST);
     }
     const lineBlend = () => { if (U.ink) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE); };
-    if (light) { drawBackdrop(gainT); drawWhirl(gainT); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawBody(body.h, U.bodyH || 0, fxv, gainT); drawBody(body.s, U.bodyS || 0, fxv, gainT); drawLight(fxv, gainT); if (U.whX > 0.004) drawWhirl(gainT * U.whX); }
+    if (light) { drawBackdrop(gainT * (1 - 0.97 * (U.inK || 0))); drawWhirl(gainT); gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawBody(body.h, U.bodyH || 0, fxv, gainT); drawBody(body.s, U.bodyS || 0, fxv, gainT); drawLight(fxv, gainT); if (U.whX > 0.004) drawWhirl(gainT * U.whX); drawWhirl(gainT, true); }      // and last the lid on the eye: looked into from above it is black
     else { gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); drawPoints(false, fxv); }
     lineBlend(); drawLines(lines.link, U.links * settle * (light ? U.linkK : 1), fxv); if (!U.ink) drawRibbons(0, (U.threads || 0) * settle * (light ? 0.22 : 1), fxv);
-    if (light) finishLight(t, flash); else {
+    if (light) { finishLight(t, flash); drawWhirl(gainT, true); }      /* the lid once more, on the finished picture: the eye is black, not the colour of the sheet behind */ else {
     /* the glare: the picture blurred at five sizes and laid back over itself, so dense places burn and everything bright
        wears a halo. It swells for a moment as a new shape lands */
     const glare = U.ink ? 0 : U.glare * (1 + flash * 1.1);
@@ -6087,33 +6108,16 @@ if (typeof window === 'object') window.__far = Far;
    - It is still a deep, loose cloud, its arms not yet wound: coming nearer it settles into its plane and winds up.
    - Only when it is nearly there does the plate ink itself in: the ring, the circles, the names.
 
-   The nucleus (come closer on the middle of the plate)
-   - The bulge and bar are the newest of the record. Coming in on them, the plate's ink and the rest of the disc step back and
-     the same entries are seen as they would be in a photograph from close to: a nebula. Its bright band is the bar. Hot gas
-     (blue) fills it, in shells and wisps; a cooler skin (rust and cream) stands round it in flares where the arms leave, the
-     longer the busier that space has lately been; knots of it are drawn out along the radius. The most linked of the newest
-     notes carry rays, as a telescope's vanes give a bright star. All of it moves, slowly: the gas drifts and the flares creep
-     outward, the stars waver. The near gas shifts a little against the far as you move about.
-
-   How the record maps onto the galaxy
-   - Radius is time. The newest entry sits at the centre; going outward is going back, and the oldest entry is at the rim.
-     Outside the bulge the scale is linear (the scale bar holds there); inside it the newest weeks are opened up a little.
-     The hairline circles are 1 January of each year.
-   - The bulge and the bar are the newest entries (the newest 15%), drawn in the study's warm gold, densest at the centre.
-   - Each larger space is a spiral arm in its colour: a logarithmic spiral leaving the bar's end, winding outward into the
-     past. Mid-sized spaces are spurs that run beside the arm they are most linked to and then branch away from it. The
-     smallest spaces are inter-arm light: small knots between the arms. Where a space was quiet its centre line is dotted.
-     Arms are ordered round the disc so that neighbours are the spaces most linked to each other.
-   - Notes are resolved stars: in the arms blue-white near now, warmer with age; brighter and larger with more links. Chats
-     are the finer, dimmer disc population, spread wider. A burst of entries in one folder makes a clump along the arm.
-   - The faint unresolved starlight is the words: one point for every ~9 words, born on its arm's centre line beside its
-     entry and spread along the arm (so each arm is a continuous ribbon and the lanes between stay dark), drifting slowly along
-     its orbit (faster than the arms inside corotation, slower outside, still in the bar) and fading, as stars move through
-     spiral arms. From close to, the words resolve more finely.
-   - The outer ring is graduated in months along one arm (the largest, or the focused one): the month written at each
-     position angle on that arm. Dotted sight lines show where each year crosses it.
-   - Catalogue labels mark the most-linked notes (about six at rest, more as you come closer), numbered W-0001… in the order
-     they were written.
+   The nebula at the very middle (come a long way in on the middle of the plate)
+   - It does not fade in. It is there, where the newest note is, the size it is: at the whole plate a fleck in the bar, and it
+     takes some thirty times closer before it fills the window. On the way the plate's own ink steps back and the far stars
+     come out one by one.
+   - Hot gas (blue) fills it, in shells, wisps and threads, with a bright band along the bar's line; a cooler skin (rust and
+     cream) stands round it in flares toward where the arms leave, the longer the busier that space has lately been; knots of
+     it are drawn out along the radius. The most linked of the newest notes carry rays. All of it moves, slowly.
+   - From close to it can be turned a little (drag): it has depth, its skin in front of its body, its stars each at their own
+     depth, and a far wall behind that is another colour (violet) and is seen only as it is turned, where it comes out from
+     behind the rest.
 
    Plain script, no libraries, no network. WebGL2 for the light, Canvas 2D for the plate (drawn once per view into textures).
    WitPlaces.galaxy.mount(host, rec, api, arg) -> { stop, resize, focus, reveal, arrive, rim }.
@@ -6190,7 +6194,8 @@ precision highp float; precision highp int;
 in vec4 a_p;   // kind (0 note, 1 chat, 2 starlight, 3 a star of the field on the way in), space, x | entry, y | phase
 in vec4 a_q;   // radius (css px), alpha, then for notes and chats: when it comes out (0..1), how deep it lies (-1..1); for starlight: life (s), depth (the deepest shows only from close to)
 in vec3 a_c;
-uniform float u_t, u_k, u_dpr, u_sizeMul, u_alphaMul, u_deep, u_focus, u_dim, u_V0, u_Rc, u_arc, u_lit, u_tw, u_field, u_neb;
+uniform float u_t, u_k, u_dpr, u_sizeMul, u_alphaMul, u_deep, u_focus, u_dim, u_V0, u_Rc, u_arc, u_lit, u_tw, u_field, u_neb, u_RN;
+uniform vec4 u_turn;   // the nebula turned: sin, cos to the side; sin, cos up or down
 uniform vec2 u_view, u_scr, u_res;
 uniform vec4 u_ps;     // the approach: how far off (1 at rest), how deep the cloud still is, how far the arms are unwound (rad), the floor of the faint light
 uniform vec4 u_ap;     // the eye it is seen through: centre, radius, feather (device px); radius 0: none
@@ -6230,7 +6235,12 @@ void main() {
   if (u_focus > -0.5) alpha *= abs(a_p.y - u_focus) > 0.5 ? u_dim : 1.3;
   // from close to on the nucleus: what is of it stands out, the rest of the disc and the plate's own faint light step back
   float nebK = 0.0;
-  if (u_neb > 0.003 && kind < 2.5) { float nuc = 1.0 - smoothstep(1.1 * u_RB, 1.6 * u_RB, length(xy)); if (kind > 1.5) alpha *= 1.0 - u_neb * mix(0.5, 0.94, nuc); else { alpha *= mix(1.0 - 0.55 * u_neb, 1.0 + 0.3 * u_neb, nuc); nebK = u_neb * nuc; } }
+  if (kind < 2.5) {
+    float nuc = 1.0 - smoothstep(1.3 * u_RN, 2.4 * u_RN, length(xy));
+    if (u_neb > 0.003) { if (kind > 1.5) alpha *= 1.0 - u_neb * mix(0.4, 0.94, nuc); else { alpha *= mix(1.0 - 0.45 * u_neb, 1.0 + 0.3 * u_neb, nuc); nebK = u_neb * nuc; } }
+    // turned with the nebula: the plate's plane foreshortens, and what is in the nebula stands at its own depth
+    if (u_turn.x != 0.0 || u_turn.z != 0.0) { float zN = zd * 0.55 * u_RN * nuc; xy = vec2(xy.x * u_turn.y + zN * u_turn.x, xy.y * u_turn.w + zN * u_turn.z); }
+  }
   // coming out: not there, then there and unsteady (fresh), then steady
   float x = (u_lit - tau) / 0.2, on = smoothstep(0.0, 0.16, x), fresh = (1.0 - smoothstep(0.12, 1.0, x)) * step(0.0, x);
   if (kind > 1.5 && kind < 2.5) { on = max(on, u_ps.w); fresh *= 0.85; }               // from far off the faint light is one unresolved glow
@@ -6287,6 +6297,8 @@ uniform float u_rot;       // the angle of its band (rad, y up)
 uniform vec4 u_lobe[10];   // where the arms leave: angle (rad, in the band's frame), strength, width
 uniform int u_nl;
 uniform float u_fs;        // the far stars: px to a cell
+uniform float u_fa;        // and how many of them are out yet: they come one by one as you near
+uniform vec4 u_turn;       // how it is turned: sin and cos of the turn to the side, sin and cos of the turn up or down
 out vec4 o;
 
 float vn(vec2 x) { vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return textureLod(u_noise, (i + f + 0.5) / 256.0, 0.0).r; }
@@ -6309,18 +6321,22 @@ float pfbm(float a, vec2 k, vec2 off, int n) {              // noise taken round
 }
 vec3 field(vec2 uv, float t, float keep) {                 // a field of far stars: one to a cell, most cells empty
   vec2 ip = floor(uv), fp = fract(uv); vec4 h = texelFetch(u_noise, ivec2(mod(ip, 256.0)), 0);
-  if (h.a > keep) return vec3(0.0);
+  float out_ = smoothstep(0.0, 0.07, u_fa * keep - h.a); if (out_ <= 0.0) return vec3(0.0);
   vec2 d = fp - (0.2 + 0.6 * h.gb); float m = h.r * h.r; m = m * m * (0.25 + 0.75 * h.r);
   float tw = 0.8 + 0.2 * sin(t * (0.5 + 1.7 * h.g) + 50.0 * h.b);
   float core = exp(-dot(d, d) / (0.0006 + 0.006 * m));
-  return core * tw * (0.25 + 1.6 * m) * mix(vec3(1.0, 0.80, 0.56), vec3(0.86, 0.92, 1.0), smoothstep(0.55, 0.95, fract(h.g * 7.3)));
+  return out_ * core * tw * (0.25 + 1.6 * m) * mix(vec3(1.0, 0.80, 0.56), vec3(0.86, 0.92, 1.0), smoothstep(0.55, 0.95, fract(h.g * 7.3)));
 }
 void main() {
   vec2 f = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
   vec2 P = (f - u_c) / u_s; P.y = -P.y;
-  float cr = cos(u_rot), sr = sin(u_rot); vec2 p = vec2(cr * P.x + sr * P.y, -sr * P.x + cr * P.y);   // the band along x
-  float t = u_t;
-  vec2 pb = p - u_par * 0.5, pf = p + u_par * 0.5;
+  if (dot(P, P) > 6.5 && u_fa <= 0.0) { o = vec4(0.0); return; }                                    // far outside it, and no far stars out yet: nothing
+  float cr = cos(u_rot), sr = sin(u_rot), t = u_t;
+  /* it has depth, and can be turned a little: its body lies a little behind the middle, its cooler skin in front, and its far wall well behind,
+     so each is seen where its own depth puts it for the way it is turned */
+  vec2 tn = vec2(u_turn.x, u_turn.z), tc = vec2(u_turn.y, u_turn.w);
+  vec2 Pb = (P + 0.12 * tn) / tc - u_par * 0.5, Pf = (P - 0.30 * tn) / tc + u_par * 0.5, Pv = (P + 0.78 * tn) / tc;
+  vec2 pb = vec2(cr * Pb.x + sr * Pb.y, -sr * Pb.x + cr * Pb.y), pf = vec2(cr * Pf.x + sr * Pf.y, -sr * Pf.x + cr * Pf.y), pv = vec2(cr * Pv.x + sr * Pv.y, -sr * Pv.x + cr * Pv.y);   // the band along x
   // the whole of it is slowly out of shape, and the shape slowly moves
   vec2 w = vec2(fbm(pb * 0.85 + vec2(3.1, 1.7) + t * 0.006, 4), fbm(pb * 0.85 + vec2(8.3, 2.8) - t * 0.006, 4)) - 0.47;
   vec2 q = pb + 0.5 * w;
@@ -6373,10 +6389,20 @@ void main() {
   // ---- light
   vec3 cO = mix(vec3(0.03, 0.22, 0.46), vec3(0.40, 0.78, 1.0), smoothstep(0.0, 0.75, O));
   vec3 cN = mix(vec3(0.66, 0.15, 0.02), vec3(1.0, 0.74, 0.46), smoothstep(0.05, 0.8, N) * (0.3 + 0.7 * head));
-  vec3 col = 2.5 * O * cO + 2.0 * N * cN + 0.9 * band * vec3(0.78, 0.92, 1.0) + 0.7 * band * smoothstep(0.35, 0.7, tex) * vec3(1.0, 0.76, 0.5);
+  // ---- its far side: another colour, and seen only as it is turned, where it comes out from behind the rest
+  float tamt = smoothstep(0.1, 0.55, length(tn)), V = 0.0;
+  if (tamt > 0.003) {
+    vec2 qv = pv + 0.45 * (vec2(fbm(pv * 1.1 + 31.0, 3), fbm(pv * 1.1 + 47.0, 3)) - 0.47);
+    float rv = length(qv * vec2(1.0, 1.08)), shell = exp(-pow((rv - 0.7) / 0.24, 2.0));
+    float vw = fbm(qv * 3.0 + 5.0 + vec2(t * 0.008, 0.0), 5), vr = ridge(qv * 4.2 + 9.0 - vec2(0.0, t * 0.008), 4);
+    float side = 0.3 + 0.7 * smoothstep(-0.3, 0.6, dot(normalize(P + 1e-4), -normalize(tn + 1e-5)));
+    V = shell * smoothstep(0.4, 0.76, vw) * (0.25 + 1.2 * vr) * tamt * side * (1.0 - 0.8 * clamp(2.2 * O + band, 0.0, 1.0));
+  }
+  vec3 cV = mix(vec3(0.36, 0.10, 0.80), vec3(0.98, 0.48, 1.0), smoothstep(0.0, 0.7, V));
+  vec3 col = 1.7 * V * cV + 2.5 * O * cO + 2.0 * N * cN + 0.9 * band * vec3(0.78, 0.92, 1.0) + 0.7 * band * smoothstep(0.35, 0.7, tex) * vec3(1.0, 0.76, 0.5);
   col = 1.0 - exp(-1.2 * col);
   // ---- the far stars: behind all of it, moving less than it does
-  vec2 su = (f - u_c) / u_fs + u_par * 3.0;
+  vec2 su = (f - u_c) / u_fs + u_par * 3.0 + vec2(-tn.x, tn.y) * 5.0;
   vec3 stars = field(su, t, 0.5) + 0.7 * field(su * 2.3 + 17.0, t, 0.42) + 0.45 * field(su * 5.1 + 71.0, t, 0.3);
   col += stars * (1.0 - 0.55 * max(col.b, col.r));
   col *= u_g;
@@ -6386,13 +6412,14 @@ void main() {
   const SPK_VS = `#version 300 es
 precision highp float;
 in vec4 a_s;   // x, y, brightness, seed
-in vec3 a_c;
-uniform vec2 u_view, u_scr, u_res; uniform float u_k, u_dpr, u_g, u_t, u_tw, u_max, u_zs;
+in vec4 a_c;   // colour, depth
+uniform vec2 u_view, u_scr, u_res; uniform float u_k, u_dpr, u_g, u_t, u_tw, u_max, u_zs, u_RN; uniform vec4 u_turn;
 out vec3 v_c; out float v_a; out float v_size; out float v_b;
 void main() {
-  vec2 s = u_scr + vec2(a_s.x - u_view.x, u_view.y - a_s.y) * u_k * u_dpr;
+  vec2 xy = a_s.xy; float zN = a_c.w * 0.55 * u_RN * (1.0 - smoothstep(1.3 * u_RN, 2.4 * u_RN, length(xy))); xy = vec2(xy.x * u_turn.y + zN * u_turn.x, xy.y * u_turn.w + zN * u_turn.z);
+  vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * u_dpr;
   float b = a_s.z, size = min(u_max, (36.0 + 190.0 * b * b) * u_zs * u_dpr);
-  v_c = a_c; v_b = b; v_size = size; v_a = u_g * (0.5 + 0.5 * b) * (1.0 + 0.07 * u_tw * sin(u_t * (0.6 + 1.3 * a_s.w) + 30.0 * a_s.w));
+  v_c = a_c.rgb; v_b = b; v_size = size; v_a = u_g * (0.5 + 0.5 * b) * (1.0 + 0.07 * u_tw * sin(u_t * (0.6 + 1.3 * a_s.w) + 30.0 * a_s.w));
   gl_PointSize = size; gl_Position = vec4(s.x / u_res.x * 2.0 - 1.0, 1.0 - s.y / u_res.y * 2.0, 0.0, 1.0);
 }`;
   const SPK_FS = `#version 300 es
@@ -6704,7 +6731,7 @@ void main() {
     // ------------------------------------------------ GL resources
     const starP = program(gl, STAR_VS, STAR_FS), quadP = program(gl, QUAD_VS, QUAD_FS);
     // ---- the nucleus from close to
-    const RN = 1.2 * RB;                                       // its radius on the plate
+    const RN = 0.032;                                          // its radius on the plate: small. It is a thing at the middle of the galaxy, and you come to it
     let nebP = null, spkP = null; try { nebP = program(gl, NEB_VS, NEB_FS); spkP = program(gl, SPK_VS, SPK_FS); } catch (err) { if (window.console) console.warn('galaxy: the nucleus cannot be drawn here', err); }
     const noiseTex = gl.createTexture(), gasTex = gl.createTexture(), gasFbo = gl.createFramebuffer(), bareVao = gl.createVertexArray(); let gw = 0, gh = 0;
     { const R_ = rng(20261201), N_ = new Uint8Array(256 * 256 * 4); for (let i = 0; i < N_.length; i++) N_[i] = Math.floor(R_() * 256);
@@ -6724,16 +6751,17 @@ void main() {
       lob.forEach((l, i) => { lobeArr[i * 4] = l[0]; lobeArr[i * 4 + 1] = l[1]; lobeArr[i * 4 + 2] = 0.2 + 0.24 * l[1]; }); nLobes = lob.length; }
     // the rays: the most linked of the newest notes, and the newest note itself
     let nSpk = 0, nNuc = 0; const spkVao = gl.createVertexArray(), spkBuf = gl.createBuffer(), maxPt = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1];
-    { const list = []; for (let e = 0; e < n; e++) if (use[e] && Math.hypot(ex[e], ey[e]) < RB * 1.25) { nNuc++; if (!CH[e]) list.push(e); }
+    const eZ = e => 2 * h01(e * 23 + 11) - 1, nucList = [];      // (the depth each entry was given, and the entries in or near the nebula)
+    { const list = []; for (let e = 0; e < n; e++) if (use[e] && Math.hypot(ex[e], ey[e]) < RN * 2.4) { nucList.push(e); if (Math.hypot(ex[e], ey[e]) < RN * 1.4) { nNuc++; if (!CH[e]) list.push(e); } }
       list.sort((a, b) => DG[b] - DG[a] || T[b] - T[a]);
       // a few of them, and apart from one another: rays crossing rays would be a hatching, not stars
-      const pick = newest >= 0 && Math.hypot(ex[newest], ey[newest]) < RB * 1.25 ? [newest] : [];
-      for (const e of list) { if (pick.length >= 15) break; if (pick.every(o => Math.hypot(ex[o] - ex[e], ey[o] - ey[e]) > 0.052)) pick.push(e); }
+      const pick = newest >= 0 && Math.hypot(ex[newest], ey[newest]) < RN * 1.4 ? [newest] : [];
+      for (const e of list) { if (pick.length >= 15) break; if (pick.every(o => Math.hypot(ex[o] - ex[e], ey[o] - ey[e]) > 0.17 * RN)) pick.push(e); }
       list.length = 0; list.push(...pick);
-      const SB = new Float32Array(list.length * 7); list.forEach((e, i) => { const b = e === newest ? 1 : 0.22 + 0.62 * Math.pow(1 - i / Math.max(1, list.length), 2.2), hh = h01(e * 29 + 3), c = e === newest ? [0.72, 0.88, 1.0] : hh < 0.28 ? [1.0, 0.86, 0.6] : [0.76, 0.88, 1.0];
-        SB.set([ex[e], ey[e], b, hh, c[0], c[1], c[2]], i * 7); }); nSpk = list.length;
+      const SB = new Float32Array(list.length * 8); list.forEach((e, i) => { const b = e === newest ? 1 : 0.22 + 0.62 * Math.pow(1 - i / Math.max(1, list.length), 2.2), hh = h01(e * 29 + 3), c = e === newest ? [0.72, 0.88, 1.0] : hh < 0.28 ? [1.0, 0.86, 0.6] : [0.76, 0.88, 1.0];
+        SB.set([ex[e], ey[e], b, hh, c[0], c[1], c[2], eZ(e)], i * 8); }); nSpk = list.length;
       gl.bindVertexArray(spkVao); gl.bindBuffer(gl.ARRAY_BUFFER, spkBuf); gl.bufferData(gl.ARRAY_BUFFER, SB, gl.STATIC_DRAW);
-      if (spkP) for (const [name, size, off] of [['a_s', 4, 0], ['a_c', 3, 16]]) { const loc = gl.getAttribLocation(spkP.p, name); if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, off); } }
+      if (spkP) for (const [name, size, off] of [['a_s', 4, 0], ['a_c', 4, 16]]) { const loc = gl.getAttribLocation(spkP.p, name); if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 32, off); } }
       gl.bindVertexArray(null); }
     const quadVao = gl.createVertexArray(); gl.bindVertexArray(quadVao);
     const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -6774,7 +6802,7 @@ void main() {
     const view = { x: 0, y: 0, z: 1 }, vt = { x: 0, y: 0, z: 1 };
     const m2s = (mx, my, v = view) => [cx + (mx - v.x) * K * v.z, cy - (my - v.y) * K * v.z];
     const s2m = (sx, sy, v = view) => [v.x + (sx - cx) / (K * v.z), v.y - (sy - cy) / (K * v.z)];
-    const zMaxAt = v => 6 + 8 * (1 - sstep(0.2, 0.5, Math.hypot(v.x, v.y)));       // on the middle you can come much closer: the nucleus
+    const zMaxAt = v => Math.exp(Math.log(90) + (Math.log(6) - Math.log(90)) * sstep(0.03, 0.24, Math.hypot(v.x, v.y)));       // on the very middle you can come a long way in: the nebula there
     function clampView(v) { v.z = clamp(v.z, 1, zMaxAt(v)); const lim = 0.1 + 1.0 * (1 - 1 / v.z), d = Math.hypot(v.x, v.y); if (d > lim) { v.x *= lim / d; v.y *= lim / d; } }
 
     // what the plate is showing: the reference arm of the outer ring, the marker ("you are here"), a focused space
@@ -6930,7 +6958,7 @@ void main() {
       // ---- B. the arms' centre lines: hairlines in their colour, dotted where the space was quiet
       for (const L of lanes) {
         const emph = focusSpace >= 0 ? (L.space === focusSpace ? 1.9 : 0.6) : 1;
-        const dr = 1.4 / Sv; let run = [], act = null;
+        const dr = Math.max(1.4 / Sv, (L.rEnd - RB) / 5000); let run = [], act = null;
         const flush = () => { if (run.length > 1) { B.setLineDash(act ? [] : [1, 3.5]); hair(B, (act ? 0.2 : 0.15) * emph, 0.6, L.lc); B.beginPath(); B.moveTo(run[0][0], run[0][1]); for (let i = 1; i < run.length; i++) B.lineTo(run[i][0], run[i][1]); B.stroke(); B.setLineDash([]); } };
         for (let r = RB; r <= L.rEnd + 1e-9; r += dr) {
           const th = theta(L, r), p = C(r * Math.cos(th), r * Math.sin(th)), a = laneActive(L, r);
@@ -7061,11 +7089,11 @@ void main() {
       const x = nctx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       const font = `${FPX}px ${MONO}`, mg = Math.max(24, Math.min(64, cw * 0.04)); x.font = font; x.textBaseline = 'middle';
       const put = (s, px, py, a, al) => { x.font = font; inked(x, s, px, py, css(WARM, a), al || 0, SPC, 3); };
-      let y = mg + 6; put('PLATE I · THE NUCLEUS', mg, y, 0.82); y += 22;
-      put(`THE NEWEST OF YOUR RECORD, SINCE ${fmtMonth(tOfR(RB))}, FROM CLOSE TO`, mg, y, 0.62); y += 15;
-      for (const s of ['ITS BRIGHT BAND IS THE BAR · THE NEWEST NOTE AT ITS HEART', 'ITS FLARES STAND WHERE THE ARMS LEAVE: THE LONGER,', 'THE BUSIER THAT SPACE HAS LATELY BEEN']) { put(s, mg, y, 0.42); y += 15; }
+      let y = mg + 6; put('PLATE I · THE NEBULA', mg, y, 0.82); y += 22;
+      put(`THE NEBULA AT THE MIDDLE: THE NEWEST OF YOUR RECORD, SINCE ${fmtDate(tOfR(RN * 1.4)).toUpperCase()}`, mg, y, 0.62); y += 15;
+      for (const s of ['THE NEWEST NOTE AT ITS HEART · ITS FLARES STAND TOWARD THE ARMS:', 'THE LONGER, THE BUSIER THAT SPACE HAS LATELY BEEN']) { put(s, mg, y, 0.42); y += 15; }
       put(`${fmtN(nNuc)} ENTRIES IN IT · THE MOST LINKED NOTES CARRY RAYS`, cw - mg, chh - mg - 21, 0.4, 1);
-      put('DRAW BACK FOR THE WHOLE GALAXY', cw - mg, chh - mg - 6, 0.4, 1);
+      put('DRAG TO TURN IT A LITTLE · DRAW BACK FOR THE GALAXY', cw - mg, chh - mg - 6, 0.4, 1);
     }
     function rebuild() { furnBoxes = drawFurniture(); drawNebCaps(); drawPlate(view); bFade = 1; aFade = 1; octxSig = ''; ovRect = null; }
 
@@ -7087,7 +7115,8 @@ void main() {
       const lab = labelAt(ptr.x, ptr.y);
       if (lab) { tip = lab; if (lab.kind === 'note') hover = lab.e; wrap.style.cursor = 'pointer'; return; }
       const [mx, my] = s2m(ptr.x, ptr.y);
-      hover = nearest(mx, my, 9 / (K * view.z));
+      if (turn.a || turn.b) { let bd = 81, be = -1; for (const e of nucList) { const [sx, sy] = scrOf(e), d = (sx - ptr.x) * (sx - ptr.x) + (sy - ptr.y) * (sy - ptr.y); if (d < bd * (CH[e] ? 0.5 : 1)) { bd = d; be = e; } } hover = be; }      // turned: the stars of the nebula are where their depth puts them
+      else hover = nearest(mx, my, 9 / (K * view.z));
       wrap.style.cursor = hover >= 0 ? 'pointer' : 'default';
     }
     const local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
@@ -7097,12 +7126,13 @@ void main() {
       if (drag) {
         const dx = x - drag.x, dy = y - drag.y;
         if (!dragged && Math.hypot(dx, dy) > 4) dragged = true;
-        if (dragged) { vt.x = drag.vx - dx / (K * vt.z); vt.y = drag.vy + dy / (K * vt.z); clampView(vt); view.x = vt.x; view.y = vt.y; settleAt = 0; plateStale = true; }
+        if (dragged && drag.turns) { turn.ta = clamp(drag.ta + dx * 0.0042, -0.62, 0.62); turn.tb = clamp(drag.tb + dy * 0.0034, -0.42, 0.42); }      // in the nebula: turn it a little (it does not spin)
+        else if (dragged) { vt.x = drag.vx - dx / (K * vt.z); vt.y = drag.vy + dy / (K * vt.z); clampView(vt); view.x = vt.x; view.y = vt.y; settleAt = 0; plateStale = true; }
       }
       updateHover();
       if (reduced) render(); else wake();
     }
-    function onDown(ev) { if (ev.button !== undefined && ev.button !== 0) return; const [x, y] = local(ev); drag = { x, y, vx: vt.x, vy: vt.y }; dragged = false; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
+    function onDown(ev) { if (ev.button !== undefined && ev.button !== 0) return; const [x, y] = local(ev); drag = { x, y, vx: vt.x, vy: vt.y, ta: turn.ta, tb: turn.tb, turns: nebNow > 0.5 }; dragged = false; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
     function onUp(ev) {
       const was = drag, moved = dragged; drag = null; dragged = false;
       try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
@@ -7128,7 +7158,10 @@ void main() {
       }
       outArmed = false; outAcc = 0;
       const [x, y] = local(ev), [mx, my] = s2m(x, y, vt);
-      vt.x = mx - (x - cx) / (K * z2); vt.y = my + (y - cy) / (K * z2); vt.z = z2; clampView(vt);
+      vt.x = mx - (x - cx) / (K * z2); vt.y = my + (y - cy) / (K * z2); vt.z = z2;
+      // coming in with the pointer about the middle, the view is drawn gently onto the middle itself: the nebula there is small, and would be missed
+      if (dy < 0 && z2 > 2.5) { const [g0x, g0y] = m2s(0, 0, vt); if (Math.hypot(x - g0x, y - g0y) < 0.3 * Math.min(cw, chh) || Math.hypot(vt.x, vt.y) < 2.5 * RN) { const pull = 1 - Math.min(0.22, -dy * 0.0016); vt.x *= pull; vt.y *= pull; } }
+      clampView(vt);
       if (reduced) { Object.assign(view, vt); rebuild(); updateHover(); render(); } else { plateStale = true; settleAt = 0; wake(); }
     }
     wrap.addEventListener('pointermove', onMove); wrap.addEventListener('pointerdown', onDown); wrap.addEventListener('pointerup', onUp);
@@ -7163,7 +7196,7 @@ void main() {
       gl.uniform1f(u.u_sizeMul, sizeMul); gl.uniform1f(u.u_alphaMul, alphaMul);
       gl.uniform1f(u.u_deep, sstep(1.5, 4, v.z)); gl.uniform1f(u.u_focus, focusSpace >= 0 ? focusSpace : -1); gl.uniform1f(u.u_dim, 0.45);
       gl.uniform1f(u.u_V0, 0.0013); gl.uniform1f(u.u_Rc, 0.55); gl.uniform1f(u.u_arc, 0.012); gl.uniform1f(u.u_RB, RB);
-      gl.uniform1f(u.u_lit, A.lit); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_field, A.field); gl.uniform1f(u.u_neb, nebNow); gl.uniform4f(u.u_ps, A.dist, A.zeta, A.rot, A.glow);
+      gl.uniform1f(u.u_lit, A.lit); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_field, A.field); gl.uniform1f(u.u_neb, nebNow); gl.uniform1f(u.u_RN, RN); { const q = tvec(); gl.uniform4f(u.u_turn, q[0] === 0 && q[2] === 0 ? 0 : q[0], q[1], q[2], q[3]); } gl.uniform4f(u.u_ps, A.dist, A.zeta, A.rot, A.glow);
       gl.uniform4f(u.u_ap, e ? e.x * dpr : 0, e ? e.y * dpr : 0, e ? e.r * dpr : 0, e ? e.f * dpr : 0); gl.uniform3fv(u.u_rc, RC4);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, siteTex); gl.uniform1i(u.u_sites, 1);
       gl.bindVertexArray(starVao); gl.drawArrays(gl.POINTS, 0, vi);
@@ -7177,13 +7210,18 @@ void main() {
       gl.bindVertexArray(quadVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     // how much of the nucleus's nebula there is: none until you come in on the middle of the plate, all of it from about three times closer
-    let nebNow = 0; const par = { x: 0, y: 0, tx: 0, ty: 0 };
-    const nebG = () => nebP && A.k >= 1 ? sstep(1.6, 3.2, view.z) * (1 - sstep(0.16, 0.42, Math.hypot(view.x, view.y))) : 0;
-    function drawGas(G) {
-      sizeGas(); const gs = gw / cw, [g0x, g0y] = m2s(0, 0), u = nebP.u;
+    /* nebNow: how much the nebula fills the window (0 while it is a fleck, 1 once it is most of the height). The plate's ink steps back by it,
+       the far stars come out by it, and from half of it the nebula can be turned. It is never what makes the nebula itself seen: that is always there. */
+    let nebNow = 0; const par = { x: 0, y: 0, tx: 0, ty: 0 }, turn = { a: 0, b: 0, ta: 0, tb: 0 };
+    const nebG = () => nebP && A.k >= 1 ? sstep(0.3, 0.85, RN * K * view.z / (0.42 * Math.min(cw, chh))) * (1 - sstep(2.5 * RN, 6 * RN, Math.hypot(view.x, view.y))) : 0;
+    const tvec = () => [Math.sin(turn.a), Math.cos(turn.a), Math.sin(turn.b), Math.cos(turn.b)];
+    // where an entry is drawn, turned as the nebula is turned
+    function scrOf(e) { let x = ex[e], y = ey[e]; if (turn.a || turn.b) { const r = Math.hypot(x, y), zN = eZ(e) * 0.55 * RN * (1 - sstep(1.3 * RN, 2.4 * RN, r)), q = tvec(); x = x * q[1] + zN * q[0]; y = y * q[3] + zN * q[2]; } return m2s(x, y); }
+    function drawGas(G, g0x, g0y, scl, amt) {
+      sizeGas(); const gs = gw / cw, u = nebP.u, q = tvec();
       gl.bindFramebuffer(gl.FRAMEBUFFER, gasFbo); gl.viewport(0, 0, gw, gh); gl.disable(gl.BLEND); gl.useProgram(nebP.p);
-      gl.uniform2f(u.u_res, gw, gh); gl.uniform2f(u.u_c, g0x * gs, g0y * gs); gl.uniform1f(u.u_s, RN * K * view.z * gs); gl.uniform1f(u.u_t, t * 3.2); gl.uniform1f(u.u_g, G);      // (its own, slow clock: a few px a second at this scale)
-      gl.uniform2f(u.u_par, par.x, par.y); gl.uniform1f(u.u_rot, BAR); gl.uniform4fv(u.u_lobe, lobeArr); gl.uniform1i(u.u_nl, nLobes); gl.uniform1f(u.u_fs, 46 * gs * Math.pow(Math.max(1, view.z) / 3.2, 0.5));
+      gl.uniform2f(u.u_res, gw, gh); gl.uniform2f(u.u_c, g0x * gs, g0y * gs); gl.uniform1f(u.u_s, RN * K * view.z * scl * gs); gl.uniform1f(u.u_t, t * 3.2); gl.uniform1f(u.u_g, amt); gl.uniform1f(u.u_fa, G); gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]);      // (its own, slow clock: a few px a second at this scale)
+      gl.uniform2f(u.u_par, par.x, par.y); gl.uniform1f(u.u_rot, BAR); gl.uniform4fv(u.u_lobe, lobeArr); gl.uniform1i(u.u_nl, nLobes); gl.uniform1f(u.u_fs, 46 * gs * Math.pow(Math.max(1, view.z) / 34, 0.5));
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, noiseTex); gl.uniform1i(u.u_noise, 0);
       gl.bindVertexArray(bareVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.enable(gl.BLEND);
@@ -7191,7 +7229,7 @@ void main() {
     function drawRays(G) {
       if (!spkP || !nSpk) return; gl.useProgram(spkP.p); const u = spkP.u;
       gl.uniform2f(u.u_view, view.x, view.y); gl.uniform2f(u.u_scr, cx * dpr, cy * dpr); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_k, K * view.z); gl.uniform1f(u.u_dpr, dpr);
-      gl.uniform1f(u.u_g, G); gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_max, maxPt); gl.uniform1f(u.u_zs, Math.pow(Math.max(1, view.z) / 3.2, 0.4));
+      gl.uniform1f(u.u_g, G); gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_max, maxPt); gl.uniform1f(u.u_zs, Math.pow(Math.max(1, view.z) / 34, 0.4)); gl.uniform1f(u.u_RN, RN); { const q = tvec(); gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]); }
       gl.bindVertexArray(spkVao); gl.drawArrays(gl.POINTS, 0, nSpk);
     }
     // the plate's own ink, in its order: the ring, its graduations swept on, the circles from the middle out, the names, the corner notes
@@ -7202,16 +7240,19 @@ void main() {
       const st = stage();
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (A.k <= 0) { furn.style.opacity = '0'; ncap.style.opacity = '0'; nebNow = 0; drawOverlay(); return; }
-      const G = nebG(); nebNow = G; if (G > 0.004) { drawGas(G); gl.clearColor(0, 0, 0, 0); }
+      const G = nebG(); nebNow = G;
       const s = 1 / A.dist, gx = A.free ? cx : A.gx, gy = A.free ? cy : A.gy;
       const at = (px, py) => [gx + (px - cx) * s, gy + (py - cy) * s];        // where a point of the plate at rest is drawn now
+      // the nebula: there from when the galaxy's lights are out, where the middle of the galaxy is drawn
+      const gasAmt = nebP ? (A.k >= 1 ? 1 : sstep(0.35, 0.95, A.lit)) : 0, gasOn = gasAmt > 0.004 && RN * K * view.z * s > 1.5;
+      if (gasOn) { const [g0x, g0y] = at(...m2s(0, 0)); drawGas(G, g0x, g0y, s, gasAmt); }
       gl.enable(gl.BLEND);
       if (A.eye && A.dark > 0.003) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); quad(texA, [0, 0, W, H], [0, 0, 1, 1], A.dark, 2, [A.eye.x * dpr, A.eye.y * dpr, A.eye.r * dpr, A.eye.f * dpr], [0, 0]); }
       gl.blendFunc(gl.ONE, gl.ONE);
-      if (G > 0.004) quad(gasTex, [0, 0, W, H], [0, 1, 1, -1], 1, 0, [0, 0, 0, 0], [0, 0]);      // the nucleus's gas, under its stars
+      if (gasOn) quad(gasTex, [0, 0, W, H], [0, 1, 1, -1], 1, 0, [0, 0, 0, 0], [0, 0]);      // the nebula's gas, under its stars
       // far off, each light is fainter and finer (not by the full inverse square: it has to be seen)
       stars(view, [gx * dpr, gy * dpr], Math.pow(view.z, 0.3) * (0.74 + 0.26 * Math.min(1, s)), Math.min(1, 1.18 * Math.pow(s, 0.62)));
-      if (G > 0.004) drawRays(G);
+      if (gasOn && G > 0.004) drawRays(G);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (plateOK && A.ink > 0.003 && G < 0.995) {
         // the plate as drawn for plateV, carried to the current view while the view moves
@@ -7252,7 +7293,7 @@ void main() {
     }
     // the star under the pointer: a reticle on it, a leader away from the middle of the plate, its name and date
     function reticle(x, e, font) {
-      const [px, py] = m2s(ex[e], ey[e]), R = 6 + eRad[e], [gx, gy] = m2s(0, 0), gold = e === marker;
+      const [px, py] = scrOf(e), R = 6 + eRad[e], [gx, gy] = m2s(0, 0), gold = e === marker;
       x.strokeStyle = css(gold ? GOLD : WARM, 0.85); x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, R, 0, TAU); x.stroke();
       x.strokeStyle = css(WARM, 0.5); x.lineWidth = 0.6; x.beginPath();
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { x.moveTo(px + dx * (R + 3), py + dy * (R + 3)); x.lineTo(px + dx * (R + 6.5), py + dy * (R + 6.5)); }
@@ -7312,8 +7353,13 @@ void main() {
       bFade += (bT - bFade) * (1 - Math.exp(-dt / (bT ? 0.16 : 0.07)));
       const aT = contentChanged ? 0 : 1; aFade += (aT - aFade) * (1 - Math.exp(-dt / (aT ? 0.2 : 0.09)));
       if (moving) updateHover();
-      par.tx = view.x / RN * 0.10 + (ptr.in ? (ptr.x - cx) / Math.max(1, cw) * 0.07 : 0); par.ty = view.y / RN * 0.10 - (ptr.in ? (ptr.y - cy) / Math.max(1, chh) * 0.07 : 0);
-      const pf = 1 - Math.exp(-dt / 0.4), parMove = Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > 0.0006; par.x += (par.tx - par.x) * pf; par.y += (par.ty - par.y) * pf;
+      par.tx = clamp(view.x / RN * 0.10, -0.15, 0.15); par.ty = clamp(view.y / RN * 0.10, -0.15, 0.15);
+      const pf = 1 - Math.exp(-dt / 0.4); par.x += (par.tx - par.x) * pf; par.y += (par.ty - par.y) * pf;
+      const tk = sstep(0.3, 0.7, nebNow), wantA = (turn.ta + (ptr.in && !drag ? (ptr.x - cx) / Math.max(1, cw) * 0.09 : 0)) * tk, wantB = (turn.tb + (ptr.in && !drag ? (ptr.y - cy) / Math.max(1, chh) * 0.07 : 0)) * tk, tf = 1 - Math.exp(-dt / 0.28);
+      if (tk <= 0) { turn.ta *= Math.exp(-dt / 0.5); turn.tb *= Math.exp(-dt / 0.5); }
+      const parMove = Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > 0.0006 || Math.abs(wantA - turn.a) + Math.abs(wantB - turn.b) > 0.0004;
+      turn.a += (wantA - turn.a) * tf; turn.b += (wantB - turn.b) * tf; if (Math.abs(turn.a) < 1e-5 && !wantA) turn.a = 0; if (Math.abs(turn.b) < 1e-5 && !wantB) turn.b = 0;
+      if (parMove && nebNow > 0.004) octxSig = '';
       const busy = revealDirty || moving || (nebNow > 0.004 && parMove) || (A.k > 0 && A.k < 1) || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
       if (busy || sinceDraw >= 1 / 24 - 0.004) { render(); sinceDraw = 0; revealDirty = false; }
       schedule();
@@ -7348,7 +7394,7 @@ void main() {
       arrive(k, eye) { setArrive(k, eye); if (k < 1) { hold = true; wheelT = performance.now(); } octxSig = ''; revealDirty = true; if (reduced || !raf) { render(); revealDirty = false; } },
       rim() { const [x, y] = m2s(0, 0); return { x, y, r: RL * K * view.z }; },
       // for the stills and the cost notes
-      _a: A, _view(v) { Object.assign(vt, v); clampView(vt); Object.assign(view, vt); rebuild(); render(); return { ...view, neb: nebNow }; },
+      _a: A, _view(v, tn) { Object.assign(vt, v); clampView(vt); Object.assign(view, vt); if (tn) { turn.ta = turn.a = tn[0]; turn.tb = turn.b = tn[1]; } rebuild(); render(); return { ...view, neb: +nebNow.toFixed(3), inIt: nNuc, rays: nSpk }; },
       _bench(nf = 20) { const t0 = performance.now(); for (let i = 0; i < nf; i++) { t += 1 / 24; render(); } const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t0) / nf; },
       _xy(e) { return m2s(ex[e], ey[e]); },
       _cpu(nf = 20) { const t0 = performance.now(); for (let i = 0; i < nf; i++) { t += 1 / 24; octxSig = ''; render(); } return (performance.now() - t0) / nf; },
