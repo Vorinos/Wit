@@ -3518,18 +3518,18 @@ void main(){
 uniform mat4 uVP; uniform vec3 uEye, uWc, uNestA, uJoin; uniform vec4 uNest, uWs; uniform float uLift, uEz;
 varying vec3 vP; varying float vD; varying vec2 vS;
 void main(){
-  float R = uWs.x, r0 = uWs.y, D = uWs.z, rmin = r0*.1, th = aRT.y; vec3 p;
+  float R = uWs.x, r0 = uWs.y, D = uWs.z, rmin = r0*.1, th = aRT.y, lidK = step(50., uLift), lf = uLift*(1. - lidK); vec3 p;      // (uLift 99: the lid)
   if (aRT.x >= 0.) {
-    float r = rmin*pow(R*2.7/rmin, aRT.x), q = r/r0, den = q*q + .15, dh = 2.*D*q/(r0*den*den), rn = r/R;
+    float r = rmin*pow(R*2.7/rmin, aRT.x), q = r/r0, den = max(q*q + .15, 1.15*lidK), dh = 2.*D*q/(r0*den*den), rn = r/R;
     /* it is not a flat plate. Its rim is bent a little, up on one side and down on the other, as such discs are; and it has depth: the same sheet lies again above and below it (uLift), furthest apart about the middle, and those are drawn when it is seen from the side */
     /* and it is not round: a brain is longer front to back than side to side, and the whirl fills it, so it is drawn out that way; but not at its middle, where the eye stays a circle */
-    p = uWc + vec3(r*cos(th), -D/den + R*.03*min(rn*rn, 1.6)*sin(th - .6) + uLift*R*(.01 + .016*min(rn, 1.2) + .085*exp(-rn*rn/.16)), r*sin(th)*(1. + (uEz - 1.)*smoothstep(r0*2.2, R*.55, r)));
+    p = uWc + vec3(r*cos(th), -D/den + R*.03*min(rn*rn, 1.6)*sin(th - .6) + lf*R*(.01 + .016*min(rn, 1.2) + .085*exp(-rn*rn/.16)), r*sin(th)*(1. + (uEz - 1.)*smoothstep(r0*2.2, R*.55, r)));
     vP = vec3(log(r/R), th, dot(normalize(vec3(-dh*cos(th), 1., -dh*sin(th))), normalize(uEye - (uNest.xyz + uNest.w*(p - uNestA))))); vS = vec2(0., 1. - smoothstep(.2, .5, normalize(uEye - (uNest.xyz + uNest.w*(uWc - uNestA))).y));      // vS.y: how nearly it is being looked at from the side
   } else {
     /* below the throat it goes on as a stem, down and back to where the cord comes up into the head: the way the body's light comes in */
     float s = -aRT.x; vec3 A = uWc + vec3(0., -D/.16, 0.), B = uJoin, C = vec3(A.x, mix(A.y, B.y, .6), A.z);
     vec3 c = mix(mix(A, C, s), mix(C, B, s), s), tg = normalize(mix(C - A, B - C, s)), e1 = normalize(cross(vec3(0., 0., 1.), tg)), e2 = cross(tg, e1);
-    p = c + rmin*mix(1., .5, smoothstep(0., .15, s))*(cos(th)*e1 + sin(th)*e2);
+    p = mix(c + rmin*mix(1., .5, smoothstep(0., .15, s))*(cos(th)*e1 + sin(th)*e2), uWc + vec3(0., -D/1.15, 0.), lidK);
     vP = vec3(log(rmin/R), th, 1.); vS = vec2(s, 1. - smoothstep(.2, .5, normalize(uEye - (uNest.xyz + uNest.w*(uWc - uNestA))).y));      // looked down on from above, the stem is not shown through the cloud
   }
   vec3 pw = uNest.xyz + uNest.w*(p - uNestA); vD = length(uEye - pw)/uNest.w;
@@ -3764,8 +3764,8 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
     gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB);
-    gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
-    if (lid) { gl.uniform1f(u.uLid, 0); return; }
+    gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, lid ? 99 : 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
+    if (lid) { gl.uniform1f(u.uLid, 0); gl.uniform1f(u.uLift, 0); return; }
     /* seen from the side it has depth: the same sheet again above and below */
     const th = w.thick || 0; if (th > 0.03) for (let i = 0; i < 4; i++) { gl.uniform1f(u.uLift, WHL[i]); gl.uniform1f(u.uK, w.k * gainT * WHW[i] * th); gl.drawArrays(gl.TRIANGLES, 0, whMain); }
   }
