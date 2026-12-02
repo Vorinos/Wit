@@ -3562,8 +3562,8 @@ void main(){
     vec3 tc = mix(uWB, vec3(1., .78, .42), .55)*(.006 + .03*fb) + vec3(1., .76, .4)*sgt*(.22 + .5*fb);      // hardly there until a signal is on it: it is a way, not a string
     gl_FragColor = vec4(tc*vS.y*uK*smoothstep(1., .82, vS.x)*smoothstep(.15, .5, uForm)*grain, 0.); return; }
   if (uLift != 0. && q < 1.7) discard;
-  float prof = 0.;                                                                                          // where the arms of stars lie: the cloud gathers a little under them
-  for (int i = 0; i < 16; i++) { if (float(i) >= uNA) break; float u = (sw - uArmA[i])/max(uArmA[i + 1] - uArmA[i], 1e-4); if (u >= 0. && u < 1.) prof = exp(-sq((u - .5)/.26)*.5); }
+  float prof = 0., ua = .5;                                                                                 // where the arms of stars lie: the cloud gathers a little under them (ua: how far across its arm, from the outer edge to the inner)
+  for (int i = 0; i < 16; i++) { if (float(i) >= uNA) break; float u = (sw - uArmA[i])/max(uArmA[i + 1] - uArmA[i], 1e-4); if (u >= 0. && u < 1.) { prof = exp(-sq((u - .5)/.26)*.5); ua = u; } }
   float rho = lr*1.5; vec2 q1 = vec2(rho*1.6, sw*6.);
   float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);
   float cl = 1. - smoothstep(uNear*.5, uNear*2.6, vD), fd = cl > .01 ? ff(vec2(rho*36. + wv*3., sw*192. + wv*5.), 192.) : .5;      // finer threads: there all along, and seen once the view is near
@@ -3617,12 +3617,27 @@ void main(){
     col = mix(col, nc*mix(1., lum, .5), nk);
   }
   col += mix(vec3(1., .14, .2), vec3(1., .5, .48), kt)*knot*smoothstep(.7, .84, kf)*(.4 + .5*kt)*.22*dt*(1. - .3*nk)*0.;      // where stars are being made: the pink of glowing hydrogen, in small knots
-  if (q > 1.7 && uLift == 0.) { /* and, barely, red: hydrogen lit by new stars. A few small round patches of it, each a faint pink-red cloud with two or three brighter points in it, as in a photograph of a great spiral. Most of the whirl has none.
-       (Laid out by distance and angle, which are square to one another on the sheet: laid out along the flow, a round thing comes out a long streak) */
-    float kr = fw(vec2(lr*15.92 + 7., vP.y*15.9155), 100.), patch = smoothstep(.77, .87, kr)*smoothstep(1.7, 2.6, q);
-    if (patch > .003) { vec2 sg1 = vec2(lr*63.66 + 3., vP.y*63.662), ci = floor(sg1); float hA = hf(ci, 400.), hB2 = hf(ci + vec2(31., 0.), 400.), hC2 = hf(ci + vec2(67., 0.), 400.), hD2 = hf(ci + vec2(113., 0.), 400.);
-      vec2 sc = fract(sg1) - (.3 + .4*vec2(hB2, hC2)); float sr = .12 + .2*hD2*hD2, spk = exp(-dot(sc, sc)/(sr*sr))*step(.55, hA);
-      col += (vec3(.55, .02, .1)*.3 + mix(vec3(.9, .04, .16), vec3(1., .45, .5), spk*spk)*spk*(.4 + .6*hD2))*patch*(.5 + .5*dt); } }
+  if (uLift == 0. && q > 1.5) {
+    /* the anatomy of an arm, as the Whirlpool shows it: a faint light of stars along it, the old stars' toward the middle and the young stars' further out;
+       a dark lane of dust along its inner edge, fine and broken, with feathers of it standing off outward at a steeper angle; just outside the lane a few
+       small beads of glowing hydrogen; and along the arm's outer edge its young blue clusters */
+    float th = vP.y, dsc = exp(-rr/.5)*smoothstep(1.6, 3.4, q), armL = (.16 + .84*prof)*(.4 + .6*smoothstep(.3, .7, n));
+    vec3 cM = mix(vec3(1., .74, .54), vec3(.5, .63, .98), smoothstep(.14, .5, rr)); cM = mix(cM, vec3(.62, .5, .82), .3*exp(-sq((rr - .3)/.09)));      // (a breath of mauve where the two lights meet)
+    vec3 ml = cM*dsc*armL*.09*mix(vec3(1.), vec3(.3, .13, .05), clamp(dust, 0., 1.));
+    float ul = .74 + .12*(wv - .5), cl2 = fw(vec2(rho*5. + 91., sw*24.), 24.), fr = pow(1. - abs(2.*fw(vec2(rho*2.2 + wv*1.5 + 33., sw*96. + wv*3.), 96.) - 1.), 5.);
+    float lg2 = smoothstep(.36, .6, fw(vec2(rho*1.2 + 71., sw*13. + 3.), 13.)), lane2 = (exp(-sq((ua - ul)/.028))*(.4 + .9*smoothstep(.3, .62, cl2)) + .8*fr*exp(-sq((ua - ul)/.12)))*(.12 + .88*lg2);      // (not on every arm, and not all along one)
+    float psi = (th - Wd*.35*lr)/6.2831853, sp = pow(1. - abs(2.*nw(vec2(lr*4. + 5., psi*128.), 128.) - 1.), 8.)*smoothstep(.45, .65, fw(vec2(lr*2. + 3., psi*16.), 16.))*smoothstep(ul - .4, ul - .06, ua)*step(ua, ul + .03);
+    float dA = clamp(lane2 + .7*sp, 0., 1.)*smoothstep(2.2, 3.6, q)*smoothstep(1.5, 1.1, rr);
+    vec3 dC = mix(vec3(1.), mix(vec3(.92, .46, .16), vec3(.12, .055, .03), smoothstep(.3, 1., dA)), smoothstep(0., .45, dA));      // thin, the light comes through it burnt orange; thick, it is dark
+    ml *= dC; col *= mix(vec3(1.), dC, .75);
+    vec2 gb = vec2(lr, th)*40.7437, ib = floor(gb);                                                           // (256 cells round, square on the sheet: these are round things)
+    float h0 = hf(ib, 256.), h1 = hf(ib + vec2(31., 0.), 256.), h2b = hf(ib + vec2(67., 0.), 256.), h3 = hf(ib + vec2(113., 0.), 256.);
+    vec2 db = fract(gb) - (.3 + .4*vec2(h1, h2b)); float sr = .13 + .17*h3, bl = exp(-dot(db, db)/(sr*sr));
+    float bandB = exp(-sq((ua - .3)/.12))*smoothstep(.3, .6, n), bandH = exp(-sq((ua - (ul - .1))/.045));
+    col += vec3(.5, .66, 1.)*bl*step(1. - .36*bandB, h0)*(.1 + .3*h3)*dsc*2.4*(1. - .7*dA);
+    col += mix(vec3(.95, .05, .16), vec3(1., .5, .55), bl*bl)*bl*step(1. - .09*bandH, h0)*(.2 + .3*h3)*smoothstep(2.4, 4., q)*smoothstep(1.3, .9, rr);
+    col += ml;
+  }
   /* the signal: gold along the flow as it goes out from the eye, and up the wall of the throat on its way there */
   col += vec3(1., .8, .46)*sg*((arms*(.2 + .95*ridg) + .03)*eye*(1. - nk) + (1. - eye)*(1. - nk)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye*(1. - nk);      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
   col *= edge*form*top*thin*uK*.9*mix(.6 + .4*smoothstep(0., .26, abs(face)), 1., smoothstep(.12, .55, uForm));      // seen along its edge from far off it is a quiet line
@@ -6198,6 +6213,7 @@ in vec4 a_q;   // radius (css px), alpha, then for notes and chats: when it come
 in vec3 a_c;
 uniform float u_t, u_k, u_dpr, u_sizeMul, u_alphaMul, u_deep, u_focus, u_dim, u_V0, u_Rc, u_arc, u_lit, u_tw, u_field, u_neb, u_RN;
 uniform vec4 u_turn;   // the nebula turned: sin, cos to the side; sin, cos up or down
+uniform vec4 u_edge;   // the same galaxy seen edge on: on; cos, sin of the line across the view; how much of its dust
 uniform vec2 u_view, u_scr, u_res;
 uniform vec4 u_ps;     // the approach: how far off (1 at rest), how deep the cloud still is, how far the arms are unwound (rad), the floor of the faint light
 uniform vec4 u_ap;     // the eye it is seen through: centre, radius, feather (device px); radius 0: none
@@ -6259,6 +6275,18 @@ void main() {
   }
   // the approach: the arms not yet wound (the inner parts turn further), the cloud not yet flat, all of it still far off
   if (u_ps.z != 0.0 && kind < 2.5) { float a = u_ps.z * (0.3 + 0.7 / (0.4 + 2.4 * length(xy))), c = cos(a), sn = sin(a); xy = vec2(c * xy.x - sn * xy.y, sn * xy.x + c * xy.y); }
+  if (u_edge.x > 0.5) {
+    /* seen from the side. Across the view: along the bar. Up the view: its height above the plane, which is what each light's depth always was;
+       the disc is thin (and a little thicker outward), the middle swells, and heights thin out upward as a real disc's do.
+       Its dust lies in the plane, thinner than its stars and not quite to the rim. It gives no light: it is the dark lane, and what is
+       behind it is not seen, while what lies on the near side of the middle stands in front of most of it. */
+    if (kind > 2.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+    float rr = length(xy), hs = 0.03 * (1.0 + 0.45 * rr) + 0.07 * (1.0 - smoothstep(0.45 * u_RB, 1.35 * u_RB, rr)), az = min(abs(zd), 0.985);
+    float zz = sign(zd) * hs * -log(1.0 - az) * 0.62, los = -xy.x * u_edge.z + xy.y * u_edge.y;
+    float lane = exp(-zz * zz / (0.011 * 0.011)) * (1.0 - smoothstep(0.78, 0.97, rr)) * u_edge.w;
+    alpha *= 1.0 - lane * mix(0.72, 0.99, smoothstep(-0.6, -0.15, los));
+    xy = vec2(xy.x * u_edge.y + xy.y * u_edge.z, zz); zd = 0.0;
+  }
   float sc = kind > 2.5 ? 1.0 / max(ahead, 0.04) : 1.0 / (u_ps.x * max(0.3, 1.0 - zd * u_ps.y));
   vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * sc * u_dpr;
   if (u_ap.z > 0.0) alpha *= 1.0 - smoothstep(u_ap.z - u_ap.w, u_ap.z, distance(s, u_ap.xy));
@@ -6887,6 +6915,14 @@ void main() {
     let furnBoxes = [], plateV = { x: 0, y: 0, z: 1 }, hitArms = [], hitNotes = [], hitSpaces = [], plateOK = false;
     const suffix = L => L.kind === 'spur' ? 'SPUR' : 'ARM';
 
+    /* The same, edge on. A survey gives a galaxy's plan and, where it can, its elevation: the two say different things. Seen along
+       its plane this one is a thin line of light with a swollen middle, and the bar, seen from its side, makes that middle long and boxy as
+       a bar does. And its dust, which face on is nowhere to be seen among so few points, is plain: the dark lane along the middle of the
+       disc. Nothing new is made for it: the same lights, each at the depth it has always had, drawn a second time from the side. */
+    function edgeBox() {
+      const mg = Math.max(24, Math.min(64, cw * 0.04)), x0 = cw / 2 + RL * K + 46, x1 = cw - mg; if (x1 - x0 < 170 || chh < 560) return null;      // in the margin right of the ring, under the note there (the left margin is where the sheet's own index stands)
+      const half = Math.min(150, (x1 - x0) / 2); return { x: x1 - half, y: mg + 21 + 56, half, s: half / 1.05 };
+    }
     function drawFurniture() {
       const x = fctx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       const font = `${FPX}px ${MONO}`; x.font = font; x.textBaseline = 'middle'; x.lineCap = 'round';
@@ -6898,6 +6934,14 @@ void main() {
       txt('PLATE I', mg, y, 0.82); y += 22;
       txt('THE GALAXY, FACE ON', mg, y, 0.62); y += 15;
       for (const s of ['YOUR RECORD AS A SPIRAL GALAXY, SEEN FROM ABOVE', 'THE NEWEST AT THE CENTRE, THE ARMS WINDING', 'OUTWARD INTO THE PAST · ROTATION CLOCKWISE']) { txt(s, mg, y, 0.42); y += 15; }
+      { const E = edgeBox(); if (E) { const yb = E.y + 50; boxes.push([E.x - E.half - 8, E.y - 34, E.x + E.half + 8, yb + 4]);
+        x.strokeStyle = css(WARM, 0.3); x.lineWidth = 0.6; x.beginPath(); x.moveTo(E.x - E.half, yb - 5); x.lineTo(E.x - E.half, yb); x.lineTo(E.x + E.half, yb); x.lineTo(E.x + E.half, yb - 5); x.moveTo(E.x, yb); x.lineTo(E.x, yb - 3.5); x.stroke();
+        for (const q of [-1, 1]) { const bx = E.x + q * 0.96 * RB * E.s; x.beginPath(); x.moveTo(bx, yb); x.lineTo(bx, yb - 3.5); x.stroke(); }
+        x.font = font; const wmax = cw - mg - (cw / 2 + RL * K + 30), wrap = t => { const out = []; let cur = ''; for (const w of t.split(' ')) { const u = cur ? cur + ' ' + w : w; if (cur && spacedW(x, u, SPC) > wmax) { out.push(cur); cur = w; } else cur = u; } if (cur) out.push(cur); return out; };      // its lines keep to the margin: they do not run in over the ring
+        let yc = yb + 15, wc = txt('THE SAME, EDGE ON', cw - mg, yc, 0.62, 1); yc += 15;
+        const bal = t => { const L = wrap(t); if (L.length !== 2) return L; const ws = t.split(' '); let best = L, bd = 1e9; for (let i = 1; i < ws.length; i++) { const p = ws.slice(0, i).join(' '), q = ws.slice(i).join(' '), wp = spacedW(x, p, SPC), wq = spacedW(x, q, SPC); if (wp <= wmax && wq <= wmax && Math.abs(wp - wq) < bd) { bd = Math.abs(wp - wq); best = [p, q]; } } return best; };      // (two lines of a length, not one and a word)
+        for (const t of [...bal('SEEN ALONG ITS PLANE, THE BAR ACROSS THE VIEW'), ...bal('ITS DUST: THE DARK LANE ALONG THE MIDDLE')]) { wc = Math.max(wc, txt(t, cw - mg, yc, 0.42, 1)); yc += 15; }
+        boxes.push([cw - mg - wc - 30, yb + 6, cw - mg + 4, yc - 6]); } }      // (and a callout does not run on from the start of one of them)
       const ref = lanes[refLane];
       if (ref) {
         x.font = font; const s1 = `OUTER RING: ${RING_DAYS ? 'DAYS' : 'MONTHS'} ALONG THE`, s2 = `${ref.name} ${suffix(ref)}, OUT FROM THE BAR`;
@@ -7263,7 +7307,7 @@ void main() {
 
     // =============================================== drawing
     let t = 40, octxSig = '', ovRect = null, revealDirty = false;
-    function stars(v, scr, sizeMul, alphaMul) {
+    function stars(v, scr, sizeMul, alphaMul, edge) {
       gl.useProgram(starP.p); const u = starP.u, e = A.eye;
       gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_dpr, dpr); gl.uniform2f(u.u_res, W, H);
       gl.uniform1f(u.u_k, K * v.z); gl.uniform2f(u.u_view, v.x, v.y); gl.uniform2f(u.u_scr, scr[0], scr[1]);
@@ -7271,6 +7315,7 @@ void main() {
       gl.uniform1f(u.u_deep, sstep(1.5, 4, v.z)); gl.uniform1f(u.u_focus, focusSpace >= 0 ? focusSpace : -1); gl.uniform1f(u.u_dim, 0.45);
       gl.uniform1f(u.u_V0, 0.0013); gl.uniform1f(u.u_Rc, 0.55); gl.uniform1f(u.u_arc, 0.012); gl.uniform1f(u.u_RB, RB);
       gl.uniform1f(u.u_lit, A.lit); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_field, A.field); gl.uniform1f(u.u_neb, nebNow); gl.uniform1f(u.u_RN, RN); { const q = tvec(); gl.uniform4f(u.u_turn, q[0] === 0 && q[2] === 0 ? 0 : q[0], q[1], q[2], q[3]); } gl.uniform4f(u.u_ps, A.dist, A.zeta, A.rot, A.glow);
+      gl.uniform4f(u.u_edge, edge ? 1 : 0, edge ? edge[0] : 1, edge ? edge[1] : 0, edge ? edge[2] : 0);
       gl.uniform4f(u.u_ap, 0, 0, 0, 0);      /* (the lights are not seen through an opening any more: the light of the eye lies over them until its dark opens) */ gl.uniform3fv(u.u_rc, RC4);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, siteTex); gl.uniform1i(u.u_sites, 1);
       gl.bindVertexArray(starVao); gl.drawArrays(gl.POINTS, 0, vi);
@@ -7333,6 +7378,7 @@ void main() {
       // far off, each light is fainter and finer (not by the full inverse square: it has to be seen)
       stars(view, [gx * dpr, gy * dpr], Math.pow(view.z, 0.3) * (0.74 + 0.26 * Math.min(1, s)), Math.min(1, 1.18 * Math.pow(s, 0.62)));
       if (gasOn && G > 0.004) drawRays(G);
+      { const E = st.corners > 0.003 ? edgeBox() : null; if (E && G < 0.98) { stars({ x: 0, y: 0, z: E.s / K }, [E.x * dpr, E.y * dpr], 0.62, 0.42 * st.corners * (1 - sstep(0, 0.4, G)), [Math.cos(BAR), Math.sin(BAR), 1]); gl.blendFunc(gl.ONE, gl.ONE); } }      // (the same lights, from the side)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (plateOK && A.ink > 0.003 && G < 0.995) {
         // the plate as drawn for plateV, carried to the current view while the view moves
