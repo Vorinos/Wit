@@ -3309,7 +3309,7 @@ void place(vec4 clip, float s, vec3 col, float occ, float cap){
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
-uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
+uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uFoc2, uFocK, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
 float sgh(float i, float j){ return fract(sin(i*127.1 + j*311.7)*43758.5453); }
 float sgn(float x, float j){ float i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return mix(sgh(mod(i, 7.), j), sgh(mod(i + 1., 7.), j), f); }
 float signalAt(float u, float sw, float T){ float s = 0.;
@@ -3380,6 +3380,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   col = mix(col, vec3(1.), grow*.7)*(1. + grow*2.); s *= 1. + grow*1.5;
   if (aMeta.z == uSel || aMeta.z == uHov) { col = mix(dc, vec3(1.), .55)*mix(2.2, 1.5, anch*smoothstep(14.*uDp, 30.*uDp, s)); s = max(s, 1.2*uPx)*mix(1.8, 1.12, smoothstep(5.*uDp, 16.*uDp, s)); }      // the one under the pointer, or chosen: lifted toward white; a point swells, a world hardly needs to
   col *= 1. + uFx.z*.5;
+  { float fz = dk*anch*max(step(abs(aMeta.z - uFoc), .5)*uFocK, step(abs(aMeta.z - uFoc2), .5)*(1. - uFocK))*smoothstep(7., 20., zk); if (fz > 0.) s = max(s, mix(s, 300.*uDp, fz)); }      // (the one before it goes back as this one comes)
   float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit)*(1. - uIn*body);
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
   col *= pk*seen*(1. - .94*uIn*body*(1. - .72*step(c, 2.5)*smoothstep(-2.6, -.6, pf.y)));                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
@@ -3409,6 +3410,61 @@ varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 }`;
   const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT; uniform float uDq, uGlyph, uPlate;
 float hs(float n){ return fract(sin(n*12.9898)*43758.5453); }
+/* A star, come close to: what is left round a star that has thrown off its shell. Hot gas filling the shell (blue), the shell itself broken
+   into knots drawn out away from the star (orange), an arc where the shell runs into what lies round it (pink), and the star at its heart.
+   p: -1..1 across the mark (y up); R: the mark's radius, css px; len 0..1: how long the entry is (more knots); lk: its links (companions,
+   and a longer arc); hh 0..1: which entry (no two alike); tm: seconds. Returns light (linear). */
+float nvh(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+float nvn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(nvh(i), nvh(i + vec2(1., 0.)), f.x), mix(nvh(i + vec2(0., 1.)), nvh(i + vec2(1., 1.)), f.x), f.y); }
+float nvf(vec2 p){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nvn(p); p = mat2(1.6, 1.2, -1.2, 1.6)*p; a *= .5; } return s/.9375; }
+float nvd(float a, float b){ return mod(a - b + 3.14159265, 6.2831853) - 3.14159265; }
+vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm){
+  const float RS = .5;                                            // the shell's radius in the mark: room left round it for what spills out
+  float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
+  vec2 p = vec2(cr*ps.x + sr*ps.y, cr*ps.y - sr*ps.x)/RS;         // in shell radii, each entry turned its own way
+  float r = length(p), a = atan(p.y, p.x), edge = smoothstep(1., .86, length(ps));
+  vec3 col = vec3(0.);
+  // ---- the hot gas: it fills the shell unevenly (bright reaches and dim hollows), is brightest about the star, and ends at the rim; a little of it, far fainter, has got out on one side
+  vec2 w = vec2(nvf(p*.9 + sd), nvf(p*.9 + sd + 31.7)) - .5, q = p + .3*w; float rq = length(q);
+  float lump = nvf(q*2.2 + sd*1.3 + vec2(tm*.012, -tm*.008)), lump2 = nvf(q*4.6 - sd + vec2(-tm*.01, tm*.014));
+  float body = smoothstep(1.2, .84, rq + .16*(lump2 - .5)), reach = smoothstep(.34, .62, lump), heart = exp(-rq*rq/.1);
+  float ap = sd*2.39, plume = exp(-pow((rq - 1.5)/.34, 2.))*smoothstep(.5, 1., cos(nvd(a, ap)))*(.3 + lump) + .5*exp(-pow((rq - 1.7)/.5, 2.))*smoothstep(.35, 1., cos(nvd(a, ap + 2.5)))*lump2;
+  float gas = body*(.13 + .62*reach + .26*lump2)*(.62 + .8*heart) + .07*exp(-pow((rq - 1.1)/.2, 2.));
+  col += vec3(.01, .05, .9)*gas*1.35 + vec3(.05, .2, 1.)*gas*gas*.4 + vec3(.16, .38, 1.)*heart*heart*(.3 + .45*lump) + vec3(.008, .028, .42)*plume*.34;
+  // ---- the arc where the shell runs into what lies round it: along one side of the rim, thick, bright, uneven
+  float a0 = sd*1.71 + 1.1, hs = .72 + .09*min(lk, 8.), da = nvd(a, a0), mott = nvf(vec2(q.x, q.y)*3.4 + sd*2.1);
+  float arc = smoothstep(hs, hs*.7, abs(da))*exp(-pow((rq - .95 + .1*(mott - .5))/.085, 2.))*(.2 + 1.5*smoothstep(.3, .66, mott));
+  arc += .7*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/.08, 2.))*smoothstep(.5, .7, lump2);      // and some of it thrown inward
+  col += vec3(.86, .05, .9)*arc*1.5 + vec3(1., .38, 1.)*arc*arc*.55;
+  // ---- the shell's knots: short wisps standing away from the star, a bright head toward it and a tail outward. In clumps, with stretches of none; no two the same size; thickest toward the rim
+  float dens = .4 + .5*len, kn = 0., hot = 0.; vec2 pk = p + .022*(vec2(nvn(p*23. + sd), nvn(p*23. + sd + 9.)) - .5);      // (not ruled lines: each a little bent)
+  for (int lay = 0; lay < 2; lay++) { float NR = lay == 0 ? 9. : 17., rk = length(pk), ak = atan(pk.y, pk.x), fr = (rk - .3)/.84*NR, jr = floor(fr), big = lay == 0 ? 1. : .5;
+    for (int dj = -1; dj <= 1; dj++) { float j = jr + float(dj); if (j < 0. || j >= NR) continue;
+      float rc0 = .3 + (j + .5)/NR*.84, N = floor(6.2831853*rc0*NR/.84*.8), ia = floor((ak/6.2831853 + .5)*N);
+      for (int di = -1; di <= 1; di++) { float i = mod(ia + float(di), N); vec2 id = vec2(i, j*7. + floor(sd) + float(lay)*131.);
+        float h1 = nvh(id), h3 = nvh(id + 17.3), h4 = nvh(id + 41.7), h5 = nvh(id + 71.1), ac = (i + .15 + .7*h4)/N*6.2831853 - 3.14159265, rc = rc0 + (h3 - .5)*.085;
+        vec2 er = vec2(cos(ac), sin(ac)), c = rc*er;
+        float clump = nvn(c*2.6 + sd*.7)*.65 + nvn(c*6.1 + sd)*.35, side = .5 + .5*cos(nvd(ac, ap + 1.9));       // (fewer on one side, as in the one it is drawn from)
+        if (h1 > dens*smoothstep(.4, .62, clump)*(.1 + .9*smoothstep(.4, .82, rc0))*(.3 + .7*side)*(lay == 0 ? 1.9 : 1.25)) continue;
+        vec2 et = vec2(-er.y, er.x); er = normalize(er + (h5 - .5)*1.3*et); et = vec2(-er.y, er.x);
+        vec2 d = pk - c; float dr = dot(d, er), dt = dot(d, et), L = big*(.012 + .085*h3*h3*h3), wd = max(big*(.0065 + .011*h4*h4), .65*px);
+        float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.85 + .15*sin(tm*(.5 + h3) + h4*40.));
+        kn += s; hot = max(hot, s*h5); } } }
+  col += mix(vec3(1., .26, .08), vec3(1., .5, .3), clamp(kn, 0., 1.))*kn*1.9 + vec3(1., .8, .68)*hot*hot*2.2;
+  // ---- its companions, one for a link (a few at most): well out past the rim, a small star with its rays, or a small knot of the pink in a faint pool of blue
+  for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.));
+    vec2 c = (1.5 + .32*hb)*vec2(cos(ha*6.2831853), sin(ha*6.2831853)), d = p - c; float dd = length(d);
+    if (mod(fk, 2.) > .5) { float aw = max(.009, .7*px), I = pow(1. + dd*dd/(aw*aw), -2.5); vec2 e = abs(vec2(.9205*d.x - .3907*d.y, .3907*d.x + .9205*d.y));
+      I += .05*(exp(-e.y*e.y/(aw*aw*.3))/(1. + pow(e.x/(2.5*aw), 1.6)) + exp(-e.x*e.x/(aw*aw*.3))/(1. + pow(e.y/(2.5*aw), 1.6))); col += vec3(1., .5, .22)*I*6.; }
+    else col += vec3(.85, .08, .95)*exp(-dd*dd/(.0024 + .0016*hb))*1.6 + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55; }
+  // ---- fine warm stars behind it: few, and no two alike
+  { vec2 g = p*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b); } }
+  // ---- the star: burnt out white, soft, a blue-white glow close round it, and four short rays
+  { float core = 1.4*exp(-r*r/.0009) + .5*exp(-r*r/.0045); vec2 e = abs(vec2(.9205*p.x - .3907*p.y, .3907*p.x + .9205*p.y)); float rw = max(.006, .6*px);
+    float rays = (exp(-e.y*e.y/(rw*rw)) + exp(-e.x*e.x/(rw*rw)))*exp(-r/.07)*(1. + .05*sin(tm*.7 + sd));
+    col += vec3(1., .97, .95)*(core*3.2 + rays*.6) + vec3(.34, .56, 1.)*(exp(-r/.05)*1.5 + exp(-r*r/.03)*.55); }
+  return col*edge;
+}
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
   float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
   if (vBk.z > 20.) {                             // a star of the whirl, as a telescope has it: every star the same tight image, only more or less of it; the brightest show the four rays of the mirror's vanes
@@ -3419,6 +3475,10 @@ void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) 
   if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
     float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
     vec2 p = vec2(q.x, -q.y);
+    if (vBk.z > 20.) {                           // a star of the whirl has no mark: it stays a star as it nears, and then it opens
+      float ra = amt*smoothstep(15., 38., R), a0 = vBk.y*sh; vec3 c0 = cc*sh;
+      if (ra > .003) { vec3 rem = remnant(p, R, len, lk, hh, tm)*min(max(vCol.r, max(vCol.g, vCol.b))/.8, 1.4); c0 = mix(c0, rem, ra); a0 = vBk.y*mix(sh, min(1.3*max(rem.r, max(rem.g, rem.b)), 1.), ra); }
+      gl_FragColor = vec4(c0, a0); return; }
     if (uGlyph < .5) {                           // a world: a ball of fine dots, turning, with a moon on one clean orbit for every link
       float rs = .34 + .2*vG.z, m = 0.;
       float tl = -.55 + 1.1*fract(vG.z*7.31 + vG.w*.377), ct = cos(tl), st = sin(tl);
@@ -3632,7 +3692,7 @@ void main(){
     ml *= dC; col *= mix(vec3(1.), dC, .75);
     vec2 gb = vec2(lr, th)*40.7437, ib = floor(gb);                                                           // (256 cells round, square on the sheet: these are round things)
     float h0 = hf(ib, 256.), h1 = hf(ib + vec2(31., 0.), 256.), h2b = hf(ib + vec2(67., 0.), 256.), h3 = hf(ib + vec2(113., 0.), 256.);
-    vec2 db = fract(gb) - (.3 + .4*vec2(h1, h2b)); float sr = .13 + .17*h3, bl = exp(-dot(db, db)/(sr*sr));
+    vec2 db = fract(gb) - (.3 + .4*vec2(h1, h2b)); float sr = .13 + .17*h3, bl = exp(-dot(db, db)/(sr*sr))*smoothstep(r0*3., r0*8., vD); { vec2 fb = fract(gb);      /* (these are small things seen from far: come right up to, they are let go, not blown up into soft balls) */ bl *= smoothstep(0., .14, min(min(fb.x, 1. - fb.x), min(fb.y, 1. - fb.y))); }      // (it ends inside its own cell: come close to, it was cut off square)
     float bandB = exp(-sq((ua - .3)/.12))*smoothstep(.3, .6, n), bandH = exp(-sq((ua - (ul - .1))/.045));
     col += vec3(.5, .66, 1.)*bl*step(1. - .36*bandB, h0)*(.1 + .3*h3)*dsc*2.4*(1. - .7*dA);
     col += mix(vec3(.95, .05, .16), vec3(1., .5, .55), bl*bl)*bl*step(1. - .09*bandH, h0)*(.2 + .3*h3)*smoothstep(2.4, 4., q)*smoothstep(1.3, .9, rr);
@@ -3826,6 +3886,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     lightCommon(u, gainT); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
+    { const f = U.foc == null ? -1 : U.foc; if (f !== U._f) { U._f2 = U._f == null ? -1 : U._f; U._f = f; U._ft = performance.now(); } const fk = Math.min(1, (performance.now() - (U._ft || 0)) / 420); gl.uniform1f(u.uFocK, fk * fk * (3 - 2 * fk)); gl.uniform1f(u.uFoc2, U._f2 == null ? -1 : U._f2); }
     gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
