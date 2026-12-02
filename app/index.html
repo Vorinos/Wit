@@ -3368,7 +3368,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float sfig = sb*uNest.w*uPxW/refp*min(zk, 2.2)*pow(zd, mix(.3, .8, anch));
   float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k);
   float dust = dk*(1. - anch), star = dk*anch, lng = clamp((aMeta.x - 1.5)/.6, 0., 1.);                       // in the whirl an entry's own points are fine dust beside it, and the entry is the star: most are pinpoints, and the longer the entry the larger and brighter its star
-  s *= mix(1., .46 + 1.2*lng*lng, star)*(1. - .5*dust)*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk); col *= mix(1., .85 + 1.5*lng, star)*(1. - .45*dust)*(1. + .2*dk*(1. - wx)*(1. - wx))*(1. + star*.12*sin(uT*(.7 + seed*1.9) + seed*50.));
+  s *= mix(1., (.46 + 1.2*lng*lng)*(1. + .45*pow(zd/3., 1.1)), star)*(1. - .5*dust)*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk);      // (a star is seen larger, the nearer the view: by the end of the wheel some 150 px across) col *= mix(1., .85 + 1.5*lng, star)*(1. - .45*dust)*(1. + .2*dk*(1. - wx)*(1. - wx))*(1. + star*.12*sin(uT*(.7 + seed*1.9) + seed*50.));
   if (dk > 0.) {                                                               // in the whirl: what comes up from the body lights the stars it passes (the same signal the cloud shows), and a few burn far brighter than the rest, as a few do on the brain
     vec2 wr = pf.xz - uWd.xz; wr.y /= 1. + (uWe - 1.)*smoothstep(uWd.w*.231, uWd.w*.55, length(wr)); wr.y = (pf.z - uWd.z)/(1. + (uWe - 1.)*smoothstep(uWd.w*.231, uWd.w*.55, length(wr))); float wrl = max(length(wr), 1e-4), sg = signalAt(log(wrl/(uWd.w*.13125)), fract((atan(wr.y, wr.x) - 2.55*log(wrl/uWd.w))/6.2831853), uT)*dk;
     col *= 1. + 3.2*sg; col = mix(col, vec3(1., .86, .6)*max(col.r, max(col.g, col.b)), .5*min(sg, 1.)); s *= 1. + .3*min(sg, 1.5);
@@ -3378,15 +3378,15 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float hot = uHot*step(.5, k); col *= 1. + hot*5.*body + hot*.5; s *= 1. + hot*.6*body;                      // while only some are lit, those stand out of the body like lamps
   if (aLit > 1.5) { col = mix(col, vec3(1.), .5)*2.4 + .04; s = max(s, 1.4)*1.8; }
   col = mix(col, vec3(1.), grow*.7)*(1. + grow*2.); s *= 1. + grow*1.5;
-  if (aMeta.z == uSel || aMeta.z == uHov) { col = mix(dc, vec3(1.), .55)*mix(2.2, 1.5, anch*smoothstep(14.*uDp, 30.*uDp, s)); s = max(s, 1.2*uPx)*mix(1.8, 1.12, smoothstep(5.*uDp, 16.*uDp, s)); }      // the one under the pointer, or chosen: lifted toward white; a point swells, a world hardly needs to
+  if (aMeta.z == uSel || aMeta.z == uHov) { col = mix(dc, vec3(1.), .55)*mix(2.2, 1.5, anch*smoothstep(14.*uDp, 30.*uDp, s)); s = max(s, 1.2*uPx)*mix(mix(1.8, 1.12, smoothstep(5.*uDp, 16.*uDp, s)), 1., star*smoothstep(4.*uDp, 9.*uDp, s)); }      // the one under the pointer, or chosen: lifted toward white; a point swells, a world hardly needs to
   col *= 1. + uFx.z*.5;
-  float fz = dk*anch*step(abs(aMeta.z - uOpenE), .5)*uOpen; if (fz > 0.) s = max(s, mix(s, 300.*uDp, 1. - (1. - fz)*(1. - fz)));      // the one being gone into: it comes nearer (quickly at first), and opens
+  float fz = dk*anch*step(abs(aMeta.z - uOpenE), .5)*uOpen; if (fz > 0.) s = max(s, mix(s, 165.*uDp, fz*fz*(3. - 2.*fz)));      // the one being gone into comes nearer
   float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit)*(1. - uIn*body);
-  if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
+  if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc*(1. - star)), gl); s *= 1. + .3*foc*gl*(1. - star); }
   col *= pk*seen*(1. - .94*uIn*body*(1. - .72*step(c, 2.5)*smoothstep(-2.6, -.6, pf.y)));                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
   if (hide) clip = vec4(2., 2., 2., 1.);
   gCoc = (1. - dk)*(1. - uIn);
-  place(clip, min(s*mix(1., 2., star*(1. - gl)), mix(78., uCap, gl)), col, uOcc*(1. - body)*pk*seen*(1. - uThin*dk*(1. - gl)), mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
+  place(clip, min(s*mix(1., 2., max(star*(1. - gl), star)), mix(mix(78., uCap, gl), min(uCap, 340.*uDp), star)), col, uOcc*(1. - body)*pk*seen*(1. - uThin*dk*(1. - gl)), mix(mix(96., uCap, gl), min(uCap, 340.*uDp), star)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
   vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star); if (fz > 0.) vBk.x = -fz;      // a star of the whirl: a fine white core, and its own colour faintly round it
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
@@ -3421,12 +3421,17 @@ float nvd(float a, float b){ return mod(a - b + 3.14159265, 6.2831853) - 3.14159
 /* op, 0..1: how far it has opened. It does not come all at once, and nothing of it comes by itself: op is the wheel's. First the star's own
    glow; then the hot gas, spreading from the star outward to the shell; then the knots, one after another from the inside out, each flickering
    as it catches and then burning steady; then the arc, running along the rim both ways from its middle; last what lies outside. */
-vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op){
+vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op, vec3 hcol){      // (hcol: the colour of the star at its heart)
   const float RS = .5;                                            // the shell's radius in the mark: room left round it for what spills out
   float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
   vec2 p = vec2(cr*ps.x + sr*ps.y, cr*ps.y - sr*ps.x)/RS;         // in shell radii, each entry turned its own way
   float r = length(p), a = atan(p.y, p.x), edge = smoothstep(1., .86, length(ps));
   vec3 col = vec3(0.);
+  /* It is the same thing at every size. Far off it is a point: the star, and the blue of its shell too close round it to be told apart. Nearer, a small
+     blue disc with the star in it; nearer again the knots and the arc can be made out. Nothing in it is drawn finer than the view can show. */
+  float hcore = 1.4*exp(-r*r/max(.0009, .6*px*px)) + .5*exp(-r*r/max(.0045, 2.*px*px));
+  if (px > .45) return (hcol*hcore*3.2 + vec3(.02, .08, .95)*.8*exp(-r*r/(.45 + .6*px*px)) + vec3(.34, .56, 1.)*.6*exp(-r*r/(.03 + px*px)))*edge;
+  float fine = smoothstep(.3, .1, px);                            // (how much of its fine parts the view can show: none under some 3 px of shell, all of them over 10)
   // ---- the hot gas: it fills the shell unevenly (bright reaches and dim hollows), is brightest about the star, and ends at the rim; a little of it, far fainter, has got out on one side
   vec2 w = vec2(nvf(p*.9 + sd), nvf(p*.9 + sd + 31.7)) - .5, q = p + .3*w; float rq = length(q);
   float lump = nvf(q*2.2 + sd*1.3 + vec2(tm*.012, -tm*.008)), lump2 = nvf(q*4.6 - sd + vec2(-tm*.01, tm*.014));
@@ -3439,12 +3444,13 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
   // ---- the arc where the shell runs into what lies round it: along one side of the rim, thick, bright, uneven
   float a0 = sd*1.71 + 1.1, hs = .72 + .09*min(lk, 8.), da = nvd(a, a0), mott = nvf(vec2(q.x, q.y)*3.4 + sd*2.1);
   float oA = smoothstep(.5, .96, op), hsA = hs*oA, tip = exp(-pow((abs(da) - hsA)/.09, 2.))*(1. - smoothstep(.9, 1., op))*smoothstep(.08, .35, oA);
-  float arc = smoothstep(hsA, hsA*.7, abs(da))*smoothstep(0., .12, oA)*(1. + .8*tip)*exp(-pow((rq - .95 + .1*(mott - .5))/.085, 2.))*(.2 + 1.5*smoothstep(.3, .66, mott));
-  arc += .7*oL*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/.08, 2.))*smoothstep(.5, .7, lump2);      // and some of it thrown inward
+  float arc = smoothstep(hsA, hsA*.7, abs(da))*smoothstep(0., .12, oA)*(1. + .8*tip)*exp(-pow((rq - .95 + .1*(mott - .5))/max(.085, .8*px), 2.))*min(1., .085/max(.8*px, 1e-4))*(.2 + 1.5*smoothstep(.3, .66, mott));
+  arc += .7*oL*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/max(.08, .8*px), 2.))*smoothstep(.5, .7, lump2)*fine;      // and some of it thrown inward
+  arc *= .45 + .55*fine;
   col += vec3(.86, .05, .9)*arc*1.5 + vec3(1., .38, 1.)*arc*arc*.55;
   // ---- the shell's knots: short wisps standing away from the star, a bright head toward it and a tail outward. In clumps, with stretches of none; no two the same size; thickest toward the rim
   float dens = .4 + .5*len, kn = 0., hot = 0.; vec2 pk = p + .022*(vec2(nvn(p*23. + sd), nvn(p*23. + sd + 9.)) - .5);      // (not ruled lines: each a little bent)
-  for (int lay = 0; lay < 2; lay++) { float NR = lay == 0 ? 9. : 17., rk = length(pk), ak = atan(pk.y, pk.x), fr = (rk - .3)/.84*NR, jr = floor(fr), big = lay == 0 ? 1. : .5;
+  if (px < .3) for (int lay = 0; lay < 2; lay++) { float NR = lay == 0 ? 9. : 17., rk = length(pk), ak = atan(pk.y, pk.x), fr = (rk - .3)/.84*NR, jr = floor(fr), big = lay == 0 ? 1. : .5;
     for (int dj = -1; dj <= 1; dj++) { float j = jr + float(dj); if (j < 0. || j >= NR) continue;
       float rc0 = .3 + (j + .5)/NR*.84, N = floor(6.2831853*rc0*NR/.84*.8), ia = floor((ak/6.2831853 + .5)*N);
       for (int di = -1; di <= 1; di++) { float i = mod(ia + float(di), N); vec2 id = vec2(i, j*7. + floor(sd) + float(lay)*131.);
@@ -3453,10 +3459,10 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
         float clump = nvn(c*2.6 + sd*.7)*.65 + nvn(c*6.1 + sd)*.35, side = .5 + .5*cos(nvd(ac, ap + 1.9));       // (fewer on one side, as in the one it is drawn from)
         if (h1 > dens*smoothstep(.4, .62, clump)*(.1 + .9*smoothstep(.4, .82, rc0))*(.3 + .7*side)*(lay == 0 ? 1.9 : 1.25)) continue;
         vec2 et = vec2(-er.y, er.x); er = normalize(er + (h5 - .5)*1.3*et); et = vec2(-er.y, er.x);
-        vec2 d = pk - c; float dr = dot(d, er), dt = dot(d, et), L = big*(.012 + .085*h3*h3*h3), wd = max(big*(.0065 + .011*h4*h4), .65*px);
+        vec2 d = pk - c; float dr = dot(d, er), dt = dot(d, et), L = big*(.012 + .085*h3*h3*h3), wn = big*(.0065 + .011*h4*h4), wd = max(wn, .65*px);
         float tau = .62*(rc0 - .3)/.84 + .38*h4, xk = smoothstep(.26, .92, op)*1.12 - tau; if (xk <= 0.) continue;
         float fresh = 1. - smoothstep(0., .16, xk), fl = mix(1., .25 + 1.9*step(.42, fract(tm*(7. + 9.*h3) + h4*31.)), fresh);      // just caught: it flickers, and is whiter
-        float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.85 + .15*sin(tm*(.5 + h3) + h4*40.))*smoothstep(0., .03, xk)*fl;
+        float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.85 + .15*sin(tm*(.5 + h3) + h4*40.))*smoothstep(0., .03, xk)*fl*min(1., wn/wd)*fine;      // (drawn wider than it is, it is that much fainter)
         hot = max(hot, s*fresh*.9);
         kn += s; hot = max(hot, s*h5); } } }
   col += mix(vec3(1., .26, .08), vec3(1., .5, .3), clamp(kn, 0., 1.))*kn*1.9 + vec3(1., .8, .68)*hot*hot*2.2;
@@ -3464,30 +3470,25 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
   for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.));
     vec2 c = (1.5 + .32*hb)*vec2(cos(ha*6.2831853), sin(ha*6.2831853)), d = p - c; float dd = length(d);
     if (mod(fk, 2.) > .5) { float aw = max(.009, .7*px), I = pow(1. + dd*dd/(aw*aw), -2.5); vec2 e = abs(vec2(.9205*d.x - .3907*d.y, .3907*d.x + .9205*d.y));
-      I += .05*(exp(-e.y*e.y/(aw*aw*.3))/(1. + pow(e.x/(2.5*aw), 1.6)) + exp(-e.x*e.x/(aw*aw*.3))/(1. + pow(e.y/(2.5*aw), 1.6))); col += vec3(1., .5, .22)*I*6.*smoothstep(.8 + .03*fk, .9 + .03*fk, op); }
-    else col += (vec3(.85, .08, .95)*exp(-dd*dd/(.0024 + .0016*hb))*1.6 + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55)*smoothstep(.8 + .03*fk, .92 + .03*fk, op); }
+      I += .05*(exp(-e.y*e.y/(aw*aw*.3))/(1. + pow(e.x/(2.5*aw), 1.6)) + exp(-e.x*e.x/(aw*aw*.3))/(1. + pow(e.y/(2.5*aw), 1.6))); col += vec3(1., .5, .22)*I*6.*smoothstep(.8 + .03*fk, .9 + .03*fk, op)*fine; }
+    else col += (vec3(.85, .08, .95)*exp(-dd*dd/(.0024 + .0016*hb + px*px))*1.6*fine + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55)*smoothstep(.8 + .03*fk, .92 + .03*fk, op); }
   // ---- fine warm stars behind it: few, and no two alike
-  { vec2 g = p*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b)*smoothstep(.3 + .5*b, .45 + .5*b, op); } }
+  { vec2 g = p*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b)*smoothstep(.3 + .5*b, .45 + .5*b, op)*smoothstep(.1, .04, px); } }
   // ---- the star: burnt out white, soft, a blue-white glow close round it, and four short rays
-  { float core = 1.4*exp(-r*r/.0009) + .5*exp(-r*r/.0045); vec2 e = abs(vec2(.9205*p.x - .3907*p.y, .3907*p.x + .9205*p.y)); float rw = max(.006, .6*px);
-    float rays = (exp(-e.y*e.y/(rw*rw)) + exp(-e.x*e.x/(rw*rw)))*exp(-r/.07)*(1. + .05*sin(tm*.7 + sd));
-    col += (vec3(1., .97, .95)*(core*3.2 + rays*.6) + vec3(.34, .56, 1.)*(exp(-r/.05)*1.5 + exp(-r*r/.03)*.55)*smoothstep(.05, .4, op))*smoothstep(0., .1, op); }      // (the star is there from the first, sharp: the glow comes round it)
+  { vec2 e = abs(vec2(.9205*p.x - .3907*p.y, .3907*p.x + .9205*p.y)); float rw = max(.006, .6*px);
+    float rays = (exp(-e.y*e.y/(rw*rw)) + exp(-e.x*e.x/(rw*rw)))*exp(-r/.07)*(1. + .05*sin(tm*.7 + sd))*fine;
+    col += (hcol*(hcore*3.2 + rays*.6) + vec3(.34, .56, 1.)*(exp(-r/.05)*1.5 + exp(-r*r/(.03 + px*px))*.55)*smoothstep(.05, .4, op))*smoothstep(0., .1, op); }      // (the star is there from the first, sharp: the glow comes round it)
   return col*edge;
 }
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
   float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
-  if (vBk.z > 20.) {                             // a star of the whirl, as a telescope has it: every star the same tight image, only more or less of it; the brightest show the four rays of the mirror's vanes
-    float S = vG.x, aW = min(.55 + .45*uDq, S/7.), d = r*S*.5, A = min(.0054*S*S/(aW*aW), 34.), mx = max(vCol.r, max(vCol.g, vCol.b));
-    float core = pow(1. + d*d/(aW*aW), -2.5), I = core + .001*pow(1. + d*d/(36.*aW*aW), -1.5);
-    if (A*mx > 2.) { vec2 e = abs(vec2(.9205*q.x - .3907*q.y, .3907*q.x + .9205*q.y))*S*.5; float w = .5*aW; I += .012*(exp(-e.y*e.y/(w*w))/(1. + pow(e.x/(2.5*aW), 1.6)) + exp(-e.x*e.x/(w*w))/(1. + pow(e.y/(2.5*aW), 1.6))); }
-    sh = A*I*smoothstep(1., .8, r); cc = mix(vCol, vec3(mx), .85*smoothstep(.03, .5, core)); }
+  if (vBk.z > 20.) {                             // a star of the whirl: what is left round a star that has thrown off its shell, at whatever size the view has it
+    float S = vG.x, aW = min(.55 + .45*uDq, S/7.), mx = max(vCol.r, max(vCol.g, vCol.b)), lum = clamp(.0054*S*S/(aW*aW)/6., 0., 1.), Rc = S*.5/uDq;      // (a faint far one is as faint as it was)
+    vec3 rem = remnant(vec2(q.x, -q.y), Rc, vG.z, vG.w, vT.y, vT.x, 1., mix(vec3(1., .97, .95), vCol/max(mx, 1e-4), mix(.55, .12, smoothstep(3., 14., Rc))))*lum*min(mx/.8, 1.4);
+    gl_FragColor = vec4(rem, vBk.y*min(1.3*max(rem.r, max(rem.g, rem.b)), 1.)); return; }
   if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
     float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
     vec2 p = vec2(q.x, -q.y);
-    if (vBk.z > 20.) {                           // a star of the whirl has no mark: it stays a star, and opens only as far as the wheel has opened it
-      float op = max(-vBk.x, 0.), a0 = vBk.y*sh; vec3 c0 = cc*sh;
-      if (op > .003) { vec3 rem = remnant(p, R, len, lk, hh, tm, op)*min(max(vCol.r, max(vCol.g, vCol.b))/.8, 1.4); float hk = smoothstep(0., .1, op); c0 = c0*(1. - hk) + rem; a0 = vBk.y*max(sh*(1. - hk), min(1.3*max(rem.r, max(rem.g, rem.b)), 1.)); }
-      gl_FragColor = vec4(c0, a0); return; }
     if (uGlyph < .5) {                           // a world: a ball of fine dots, turning, with a moon on one clean orbit for every link
       float rs = .34 + .2*vG.z, m = 0.;
       float tl = -.55 + 1.1*fract(vG.z*7.31 + vG.w*.377), ct = cos(tl), st = sin(tl);
