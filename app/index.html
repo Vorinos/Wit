@@ -3425,21 +3425,31 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
   const float RS = .5;                                            // the shell's radius in the mark: room left round it for what spills out
   float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
   vec2 p = vec2(cr*ps.x + sr*ps.y, cr*ps.y - sr*ps.x)/RS;         // in shell radii, each entry turned its own way
+  float fine = smoothstep(.3, .1, px);                            // (how much of its fine parts the view can show: none under some 3 px of shell, all of them over 10)
+  /* it breathes: once it is large enough to be seen to, the shell swells a very little and settles again, some eight seconds to a breath (each
+     its own time, and in a little quicker than out), and its light rises and falls with it */
+  float bph = tm*(.62 + .3*nvh(vec2(sd, 21.))) + sd, br = (sin(bph) + .3*sin(2.*bph + 1.))*fine;
+  p *= 1. - .04*br;
   float r = length(p), a = atan(p.y, p.x), edge = smoothstep(1., .86, length(ps));
+  /* its own tone. Most are near one blue-violet; fewer are further off, toward a clear blue one way and a purple the other; none far from the rest.
+     The arc and the knots have a little of their own too */
+  float tn = clamp(.5 + ((nvh(vec2(sd, 3.)) + nvh(vec2(sd*1.7, 7.)) + nvh(vec2(sd*2.3, 13.)))/3. - .5)*1.7, 0., 1.), t2 = nvh(vec2(sd, 31.)), t3 = nvh(vec2(sd, 47.));
+  vec3 cG = tn < .5 ? mix(vec3(.01, .15, .95), vec3(.1, .04, .95), tn/.5) : mix(vec3(.1, .04, .95), vec3(.42, .04, .9), (tn - .5)/.5);
+  vec3 cHi = cG + vec3(.03, .1, .02), cH = mix(vec3(.3, .58, 1.), vec3(.56, .46, 1.), tn), cA = mix(vec3(.95, .06, .66), vec3(.66, .12, 1.), t2), cK = mix(vec3(1., .32, .05), vec3(1., .24, .2), t3);
   vec3 col = vec3(0.);
   /* It is the same thing at every size. Far off it is a point: the star, and the blue of its shell too close round it to be told apart. Nearer, a small
      blue disc with the star in it; nearer again the knots and the arc can be made out. Nothing in it is drawn finer than the view can show. */
   float hcore = 1.4*exp(-r*r/max(.0009, .6*px*px)) + .5*exp(-r*r/max(.0045, 2.*px*px));
-  if (px > .45) return (hcol*hcore*3.2 + vec3(.02, .08, .95)*.8*exp(-r*r/(.45 + .6*px*px)) + vec3(.34, .56, 1.)*.6*exp(-r*r/(.03 + px*px)))*edge;
-  float fine = smoothstep(.3, .1, px);                            // (how much of its fine parts the view can show: none under some 3 px of shell, all of them over 10)
+  if (px > .45) return (hcol*hcore*3.2 + cG*1.1*exp(-r*r/(.45 + .6*px*px)) + cH*.8*exp(-r*r/(.03 + px*px)))*edge;
   // ---- the hot gas: it fills the shell unevenly (bright reaches and dim hollows), is brightest about the star, and ends at the rim; a little of it, far fainter, has got out on one side
   vec2 w = vec2(nvf(p*.9 + sd), nvf(p*.9 + sd + 31.7)) - .5, q = p + .3*w; float rq = length(q);
   float lump = nvf(q*2.2 + sd*1.3 + vec2(tm*.012, -tm*.008)), lump2 = nvf(q*4.6 - sd + vec2(-tm*.01, tm*.014));
   float body = smoothstep(1.2, .84, rq + .16*(lump2 - .5)), reach = smoothstep(.34, .62, lump), heart = exp(-rq*rq/.1);
   float ap = sd*2.39, plume = exp(-pow((rq - 1.5)/.34, 2.))*smoothstep(.5, 1., cos(nvd(a, ap)))*(.3 + lump) + .5*exp(-pow((rq - 1.7)/.5, 2.))*smoothstep(.35, 1., cos(nvd(a, ap + 2.5)))*lump2;
   float oG = smoothstep(.06, .62, op), front = 1.3*oG, spread = smoothstep(front, front*.55, rq + .12*(lump - .5))*smoothstep(.03, .2, op), oL = smoothstep(.72, 1., op);
-  float gas = spread*body*(.13 + .62*reach + .26*lump2)*(.62 + .8*heart) + .07*exp(-pow((rq - 1.1)/.2, 2.))*smoothstep(.55, .8, op);
-  col += vec3(.01, .05, .9)*gas*1.35 + vec3(.05, .2, 1.)*gas*gas*.4 + vec3(.16, .38, 1.)*heart*heart*(.3 + .45*lump)*smoothstep(.04, .3, op) + vec3(.008, .028, .42)*plume*.34*oL;
+  float gas = (spread*body*(.07 + .8*reach*reach + .3*lump2)*(.6 + 1.1*heart) + .07*exp(-pow((rq - 1.1)/.2, 2.))*smoothstep(.55, .8, op))*(1. + .16*br);
+  float limb = exp(-pow((rq - 1. + .16*(lump2 - .5))/.05, 2.))*(.1 + 1.2*smoothstep(.4, .75, lump))*fine*oL;      // where the hot gas ends: a rim to it, bright and broken, as such a shell has
+  col += cG*gas*1.8 + cHi*(gas*gas*.8 + limb*.8) + cH*heart*heart*(.5 + .7*lump)*smoothstep(.04, .3, op) + cG*.45*plume*.34*oL;
   col += vec3(.3, .5, 1.)*.2*exp(-pow((rq - front*.78)/.14, 2.))*body*(.2 + 1.2*lump*lump)*oG*(1. - smoothstep(.5, .8, op));      // (the front of it, while it is still spreading)
   // ---- the arc where the shell runs into what lies round it: along one side of the rim, thick, bright, uneven
   float a0 = sd*1.71 + 1.1, hs = .72 + .09*min(lk, 8.), da = nvd(a, a0), mott = nvf(vec2(q.x, q.y)*3.4 + sd*2.1);
@@ -3447,7 +3457,7 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
   float arc = smoothstep(hsA, hsA*.7, abs(da))*smoothstep(0., .12, oA)*(1. + .8*tip)*exp(-pow((rq - .95 + .1*(mott - .5))/max(.085, .8*px), 2.))*min(1., .085/max(.8*px, 1e-4))*(.2 + 1.5*smoothstep(.3, .66, mott));
   arc += .7*oL*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/max(.08, .8*px), 2.))*smoothstep(.5, .7, lump2)*fine;      // and some of it thrown inward
   arc *= .45 + .55*fine;
-  col += vec3(.86, .05, .9)*arc*1.5 + vec3(1., .38, 1.)*arc*arc*.55;
+  col += cA*arc*1.8 + mix(cA, vec3(1.), .5)*arc*arc*.9;
   // ---- the shell's knots: short wisps standing away from the star, a bright head toward it and a tail outward. In clumps, with stretches of none; no two the same size; thickest toward the rim
   float dens = .4 + .5*len, kn = 0., hot = 0.; vec2 pk = p + .022*(vec2(nvn(p*23. + sd), nvn(p*23. + sd + 9.)) - .5);      // (not ruled lines: each a little bent)
   if (px < .3) for (int lay = 0; lay < 2; lay++) { float NR = lay == 0 ? 9. : 17., rk = length(pk), ak = atan(pk.y, pk.x), fr = (rk - .3)/.84*NR, jr = floor(fr), big = lay == 0 ? 1. : .5;
@@ -3465,19 +3475,19 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
         float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.85 + .15*sin(tm*(.5 + h3) + h4*40.))*smoothstep(0., .03, xk)*fl*min(1., wn/wd)*fine;      // (drawn wider than it is, it is that much fainter)
         hot = max(hot, s*fresh*.9);
         kn += s; hot = max(hot, s*h5); } } }
-  col += mix(vec3(1., .26, .08), vec3(1., .5, .3), clamp(kn, 0., 1.))*kn*1.9 + vec3(1., .8, .68)*hot*hot*2.2;
+  col += mix(cK, cK + vec3(0., .26, .24), clamp(kn, 0., 1.))*kn*2.3 + vec3(1., .84, .72)*hot*hot*3.2;
   // ---- its companions, one for a link (a few at most): well out past the rim, a small star with its rays, or a small knot of the pink in a faint pool of blue
   for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.));
     vec2 c = (1.5 + .32*hb)*vec2(cos(ha*6.2831853), sin(ha*6.2831853)), d = p - c; float dd = length(d);
     if (mod(fk, 2.) > .5) { float aw = max(.009, .7*px), I = pow(1. + dd*dd/(aw*aw), -2.5); vec2 e = abs(vec2(.9205*d.x - .3907*d.y, .3907*d.x + .9205*d.y));
       I += .05*(exp(-e.y*e.y/(aw*aw*.3))/(1. + pow(e.x/(2.5*aw), 1.6)) + exp(-e.x*e.x/(aw*aw*.3))/(1. + pow(e.y/(2.5*aw), 1.6))); col += vec3(1., .5, .22)*I*6.*smoothstep(.8 + .03*fk, .9 + .03*fk, op)*fine; }
-    else col += (vec3(.85, .08, .95)*exp(-dd*dd/(.0024 + .0016*hb + px*px))*1.6*fine + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55)*smoothstep(.8 + .03*fk, .92 + .03*fk, op); }
+    else col += (cA*exp(-dd*dd/(.0024 + .0016*hb + px*px))*1.6*fine + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55)*smoothstep(.8 + .03*fk, .92 + .03*fk, op); }
   // ---- fine warm stars behind it: few, and no two alike
   { vec2 g = p*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b)*smoothstep(.3 + .5*b, .45 + .5*b, op)*smoothstep(.1, .04, px); } }
   // ---- the star: burnt out white, soft, a blue-white glow close round it, and four short rays
   { vec2 e = abs(vec2(.9205*p.x - .3907*p.y, .3907*p.x + .9205*p.y)); float rw = max(.006, .6*px);
-    float rays = (exp(-e.y*e.y/(rw*rw)) + exp(-e.x*e.x/(rw*rw)))*exp(-r/.07)*(1. + .05*sin(tm*.7 + sd))*fine;
-    col += (hcol*(hcore*3.2 + rays*.6) + vec3(.34, .56, 1.)*(exp(-r/.05)*1.5 + exp(-r*r/(.03 + px*px))*.55)*smoothstep(.05, .4, op))*smoothstep(0., .1, op); }      // (the star is there from the first, sharp: the glow comes round it)
+    float rays = (exp(-e.y*e.y/(rw*rw)) + exp(-e.x*e.x/(rw*rw)))*exp(-r/.085)*(1. + .05*sin(tm*.7 + sd))*fine;
+    col += (hcol*(hcore*3.2 + rays*.8 + 1.6*exp(-r*r/(.004 + px*px))*fine) + cH*(exp(-r/.035)*3.4 + exp(-r*r/(.022 + px*px))*1.1)*(1. + .2*br)*smoothstep(.05, .4, op))*smoothstep(0., .1, op); }      // (the star is there from the first, sharp: the glow comes round it)
   return col*edge;
 }
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
