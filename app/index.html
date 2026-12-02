@@ -33,10 +33,6 @@ svg{display:block}
 
 /* ---------- loading ---------- */
 @property --r{syntax:'<length>';inherits:false;initial-value:0px}
-#boot{position:fixed;inset:0;z-index:200;background:#000}
-#boot.drawn{background:transparent}
-body.booted #boot{pointer-events:none}
-#bootfx{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 /* ---------- pills, fields ---------- */
 .pill{height:34px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);color:var(--ink);font-weight:500;font-size:13.5px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .12s,border-color .12s,transform .12s}
@@ -1667,29 +1663,6 @@ html body.app.nx.jv.q.eyelit:not(.paged) #nav .navlist:not(.tools){background-co
 </style>
 </head>
 <body>
-<div id="boot" aria-hidden="true"><canvas id="bootfx"></canvas></div>
-<script>
-/* the opening (see the note at the head of its code): started here, before the rest of the page is read, and drawn off this thread where it can be */
-(function () {
-  const SRC = "/* The opening. The mark draws itself in dither: its heart first, from the middle out, then its six petals one after\n   another round from the top, each growing out of the heart. A pixel of it is set once the light reaching it passes\n   that pixel's place in a 4\u00d74 Bayer order, so every part comes up through a fine screen of pixels and settles solid. When Wit is ready the mark falls back into the screen, and the black opens from the middle as a\n   dithered iris, a fine edge of light running out ahead of it, until the last pixels in the corners go out.\n   It is drawn off the page's own thread where it can be (a worker with an offscreen canvas), so the record being read\n   and laid out does not make it stutter. `post` and `raf` are given to it; it returns { msg }. */\nconst api = (() => {\n  const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(b => (b + 0.5) / 16);\n  const ease = u => u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, out = u => 1 - Math.pow(1 - u, 3), clamp = (v, a, b) => v < a ? a : v > b ? b : v;\n  const mk = (w, h) => typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });\n  const BLACK = 0xff000000, WHITE = 0xffffffff, EDGE = 0x47ffffff;          // the edge of the iris: white at a little over a quarter\n  const DEV = 0.95, MOUT = 0.42, COVER0 = 0.06, COVER = 1.15, G = 2;          // seconds; the black is a screen of 2-pixel cells\n  let cv, x, W, H, dpr, MW, cov, ang, beg, mc, mx, md, mu, cc, cxx, cd, cu, ord, cw, ch, t0 = 0, exitAt = -1, wantExit = false, reduced = false, said = false;\n  function init(o) {\n    cv = o.canvas; W = o.w; H = o.h; dpr = o.dpr; MW = o.mw; reduced = !!o.reduced; x = cv.getContext('2d', { alpha: true });\n    /* how much of each pixel of a 1-pixel grid the mark covers */\n    const s = mk(MW, MW), sx = s.getContext('2d'); sx.translate(MW / 2, MW / 2); sx.scale(MW / 620, MW / 620); sx.fillStyle = '#fff'; sx.fill(new Path2D(o.path));\n    const d = sx.getImageData(0, 0, MW, MW).data; cov = new Float32Array(MW * MW); beg = new Float32Array(MW * MW);\n    /* when each pixel starts to come up: the heart from the middle out; a petal (a sixth of the turn, centred on its own\n       angle, so the turns between petals fall in the gaps) after the one before it, from its root outward */\n    for (let j = 0; j < MW; j++) for (let i = 0; i < MW; i++) {\n      const k = j * MW + i, dx = i + 0.5 - MW / 2, dy = j + 0.5 - MW / 2, r = Math.hypot(dx, dy) / (MW / 2); cov[k] = d[k * 4 + 3] / 255;\n      let a = Math.atan2(dx, -dy) / (Math.PI * 2); if (a < 0) a += 1; const pet = Math.floor(((a + 1 / 12) % 1) * 6);\n      beg[k] = r < 0.42 ? 0.02 + r * 0.26 : 0.14 + pet * 0.06 + (r - 0.42) * 0.3;\n    }\n    mc = mk(MW, MW); mx = mc.getContext('2d'); md = mx.createImageData(MW, MW); mu = new Uint32Array(md.data.buffer);\n    /* the black, as cells; each cell's turn to clear: mostly how far it is from the middle, a little its place in the Bayer order */\n    cw = Math.ceil(W / G); ch = Math.ceil(H / G); cc = mk(cw, ch); cxx = cc.getContext('2d'); cd = cxx.createImageData(cw, ch); cu = new Uint32Array(cd.data.buffer); ord = new Float32Array(cw * ch);\n    const R = Math.hypot(W, H) / 2;\n    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const r = Math.hypot((i + 0.5) * G - W / 2, (j + 0.5) * G - H / 2) / R; ord[j * cw + i] = r * 0.78 + BY[(j & 3) * 4 + (i & 3)] * 0.22; }\n    t0 = performance.now(); raf(frame);\n  }\n  function msg(m) { if (m.type === 'init') init(m); else if (m.type === 'exit') wantExit = true; }\n  function markAt(D, sc, devT) {                              // D: how much light the mark has (devT \u2265 0: still drawing itself in)\n    const c0 = MW / 2;\n    for (let j = 0; j < MW; j++) {\n      const sj = Math.round((j + 0.5 - c0) / sc + c0 - 0.5), br = (j & 3) * 4;\n      for (let i = 0; i < MW; i++) {\n        const si = Math.round((i + 0.5 - c0) / sc + c0 - 0.5); let v = 0;\n        if (si >= 0 && sj >= 0 && si < MW && sj < MW) { const k = sj * MW + si; v = cov[k]; if (v > 0) v *= devT >= 0 ? ease(clamp((devT - beg[k]) / 0.32, 0, 1)) : D; }\n        mu[j * MW + i] = v > BY[br + (i & 3)] ? WHITE : 0;\n      }\n    }\n    mx.putImageData(md, 0, 0); x.drawImage(mc, Math.round(W / 2 - MW / 2), Math.round(H / 2 - MW / 2), MW, MW);\n  }\n  function frame() {\n    const t = (performance.now() - t0) / 1000;\n    if (wantExit && exitAt < 0 && (t >= DEV || reduced)) exitAt = t;\n    const te = exitAt < 0 ? -1 : t - exitAt;\n    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false; x.clearRect(0, 0, W, H);\n    if (reduced) { if (te < 0) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); markAt(1, 1, -1); raf(frame); } else { x.clearRect(0, 0, W, H); post('done'); } if (!said) { said = true; post('ready'); } return; }\n    /* the black: whole until the mark has gone back into the screen, then the dithered iris */\n    if (te < COVER0) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }\n    else {\n      const u = clamp((te - COVER0) / COVER, 0, 1), p = (1 - Math.pow(1 - u, 2.6)) * (0.35 + 0.65 * Math.min(1, u * 9)) * 1.03, n = cw * ch;\n      for (let k = 0; k < n; k++) { const o = ord[k]; cu[k] = o >= p ? BLACK : p - o < 0.028 ? EDGE : 0; }\n      cxx.putImageData(cd, 0, 0); x.drawImage(cc, 0, 0, cw * G, ch * G);\n    }\n    /* the mark: drawing itself in, held, then falling back into the screen as it draws a little inward */\n    if (te < 0) markAt(1, 1, t);\n    else if (te < MOUT) { const u = clamp(te / MOUT, 0, 1); markAt(1 - out(u), 1 - 0.07 * ease(u), -1); }\n    if (!said) { said = true; post('ready'); }\n    if (te >= COVER0 + COVER + 0.05) { x.clearRect(0, 0, W, H); post('done'); return; }\n    raf(frame);\n  }\n  return { msg };\n})();\n";
-  const box = document.getElementById('boot'), cv = document.getElementById('bootfx'); if (!box || !cv) return;
-  const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight), dpr = Math.min(window.devicePixelRatio || 1, 2), reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  let send = null, ended = false;
-  const end = () => { if (ended) return; ended = true; box.remove(); }, said = m => { if (m === 'ready') box.classList.add('drawn'); else if (m === 'done') end(); };
-  const opts = { type: 'init', w: W, h: H, dpr, mw: 84, path: "M-48.82 -156.63A80 80 0 1 1 48.82 -156.63L39.15 -149.17A44 44 0 1 0 109.61 -108.49L111.23 -120.60A80 80 0 1 1 160.05 -36.03L148.76 -40.68A44 44 0 1 0 148.76 40.68L160.05 36.03A80 80 0 1 1 111.23 120.60L109.61 108.49A44 44 0 1 0 39.15 149.17L48.82 156.63A80 80 0 1 1 -48.82 156.63L-39.15 149.17A44 44 0 1 0 -109.61 108.49L-111.23 120.60A80 80 0 1 1 -160.05 36.03L-148.76 40.68A44 44 0 1 0 -148.76 -40.68L-160.05 -36.03A80 80 0 1 1 -111.23 -120.60L-109.61 -108.49A44 44 0 1 0 -39.15 -149.17L-48.82 -156.63Z", reduced };
-  try {
-    if (!cv.transferControlToOffscreen || typeof Worker !== 'function' || typeof OffscreenCanvas === 'undefined') throw 0;
-    const wk = new Worker(URL.createObjectURL(new Blob(['const post = m => postMessage(m), raf = cb => requestAnimationFrame(cb);\n' + SRC + '\nonmessage = e => api.msg(e.data);'], { type: 'text/javascript' })));
-    const off = cv.transferControlToOffscreen(); wk.onmessage = e => { said(e.data); if (e.data === 'done') wk.terminate(); };
-    wk.onerror = () => end(); wk.postMessage(Object.assign({ canvas: off }, opts), [off]); send = m => wk.postMessage(m);
-  } catch (e) {
-    try { const api = new Function('post', 'raf', SRC + '\nreturn api;')(said, cb => requestAnimationFrame(cb)); api.msg(Object.assign({ canvas: cv }, opts)); send = m => api.msg(m); }
-    catch (e2) { box.classList.add('drawn'); }                // no canvas at all: the page simply shows
-  }
-  window.__bootExit = () => { if (send) send({ type: 'exit' }); setTimeout(end, 3200); };   // and if it never says it is done, it goes anyway
-})();
-</script>
 <canvas id="backdrop" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mark" viewBox="-310 -310 620 620"><path fill="currentColor" d="M-48.82 -156.63A80 80 0 1 1 48.82 -156.63L39.15 -149.17A44 44 0 1 0 109.61 -108.49L111.23 -120.60A80 80 0 1 1 160.05 -36.03L148.76 -40.68A44 44 0 1 0 148.76 40.68L160.05 36.03A80 80 0 1 1 111.23 120.60L109.61 108.49A44 44 0 1 0 39.15 149.17L48.82 156.63A80 80 0 1 1 -48.82 156.63L-39.15 149.17A44 44 0 1 0 -109.61 108.49L-111.23 120.60A80 80 0 1 1 -160.05 36.03L-148.76 40.68A44 44 0 1 0 -148.76 -40.68L-160.05 -36.03A80 80 0 1 1 -111.23 -120.60L-109.61 -108.49A44 44 0 1 0 -39.15 -149.17L-48.82 -156.63Z"/></symbol>
@@ -5996,17 +5969,18 @@ var Far = (function () {
      No effect is laid over the sheet, and nothing here runs on a clock: the wheel leads all of it, eased and held to a
      calm pace, so a notched wheel, a trackpad and a hard flick all give one smooth movement; turned back, it all runs
      back to exactly where it was.
-     The sheet's own camera goes down into the eye and comes round to look straight along it. The far side is seen
-     through the eye from the first: the dark at the bottom of it is the dark the galaxy lies in, and it deepens and
-     widens as the eye's ring opens round the view and passes out of sight. The galaxy is there in that dark, far off
-     and small; the plate itself knows how it comes (its arrive(k, eye)): nearer, its lights coming out, settling into
+     The sheet's own camera goes down into the eye and comes round to look straight along it. The eye is lit, and going
+     in is going into its light: the plate lays that light over itself, swelling from the eye's heart until it is all
+     there is; then the dark of the far side opens at the heart of the light and widens, and the galaxy is there in that
+     dark, far off and small. The plate itself knows how all of it comes (its arrive(k, eye)): the light, the dark,
+     the galaxy nearer, its lights coming out, settling into
      its plane, and last its own lines and names. */
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const K1 = 0.3, LAMC = 3.84, KCAM = 0.4;                  // the camera closes on the eye at this rate (per unit of k): the ring is off the sheet a little before K1, and the camera stops at KCAM
+  const KW = 0.18, LAMC = 4.6, KCAM = 0.2;                  // the camera closes on the eye at this rate (per unit of k); by KW the eye's light is all there is, and a little after it the camera stops
   let kT = 0, fly = null, lastKp = -1, shutAt = -1e9, gone = false, eyeLast = null;
   function camAt(kk) {                                        // the sheet's camera, for k of the way in
     if (!fly) return;
-    const z = Math.exp(-LAMC * Math.min(kk, KCAM)), c = sm(0, 0.72 * K1, kk), q = sm(0, 1.15 * K1, kk);
+    const z = Math.exp(-LAMC * Math.min(kk, KCAM)), c = sm(0, 0.8 * KW, kk), q = sm(0, KW, kk);
     cam.d = goal.d = fly.d0 * z; cam.pitch = goal.pitch = fly.p0 + (fly.p1 - fly.p0) * q;
     for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i] + (fly.e[i] - fly.t0[i]) * c;
     try { lastTouch = perf() + 2; } catch (e) { /* no idle drift to hold off */ }
@@ -6015,27 +5989,23 @@ var Far = (function () {
      soft its edge), and the bottom of it. The opening stays inside the ring while the ring is in sight, and is all there is once it is not. */
   function eyeNow() {
     const Wh = lay && lay.whirl; if (!Wh || !fly) return null;
-    let C = null, Bm = null;
-    try { let q = project(Wh.c); if (q) C = [q[0], q[1], q[2]]; q = project(fly.b); if (q) Bm = [q[0], q[1]]; } catch (e) { return null; }
-    if (!C || !Bm) return null;
-    const Wd = el.clientWidth || innerWidth, Hd = el.clientHeight || innerHeight, diag = Math.hypot(Wd, Hd);
-    const rho = Wh.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(C[2], 1e-6));
-    const x = Bm[0] + fly.ox, y = Bm[1] + fly.oy, r = rho * (0.36 + 0.64 * sm(0.2 * diag, diag, rho)), f = 0.5 * r;
-    const far = Math.max(Math.hypot(x, y), Math.hypot(Wd - x, y), Math.hypot(x, Hd - y), Math.hypot(Wd - x, Hd - y));
-    return { x, y, r, f, bx: x, by: y, open: r - f > far + 2, rho, diag };
+    let C = null, Hm = null;
+    try { let q = project(Wh.c); if (q) C = [q[0], q[1], q[2]]; q = project([Wh.c[0], Wh.c[1] - (Wh.D || 0) / 1.15, Wh.c[2]]); if (q) Hm = [q[0], q[1]]; } catch (e) { return null; }      // the eye's heart: the middle of its light, level with its rim
+    if (!C || !Hm) return null;
+    const rho = Wh.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(C[2], 1e-6)), x = Hm[0] + fly.ox, y = Hm[1] + fly.oy;
+    return { x, y, rho, bx: x, by: y };
   }
   function apply() {
     if (fly) {
       camAt(k);
-      let e = k < KCAM + 0.02 ? eyeNow() : null;
-      if (e && !e.open) eyeLast = e; else if (!e && k < K1 * 0.6 && eyeLast) e = eyeLast;      // (a frame with nothing to measure, early on: as it last was)
-      gone = !e || e.open;
+      let e = k < KW + 0.03 ? eyeNow() : null;
+      if (e) eyeLast = e; else e = eyeLast || { x: (el.clientWidth || innerWidth) / 2, y: (el.clientHeight || innerHeight) / 2, rho: 0.25 * (el.clientHeight || innerHeight), bx: (el.clientWidth || innerWidth) / 2, by: (el.clientHeight || innerHeight) / 2 };      // (once the light has taken the view: as it last was)
+      gone = k >= KW;                                                     // the light is all there is: the sheet is out of sight behind it
       const own = !!(now && now.inst && now.inst.arrive);                 // the galaxy brings its own dark through the eye; another plate (going back out from it) has the shell's
       el.style.setProperty('--fb', own ? (gone ? '1' : '0') : sm(0.08, 0.45, k).toFixed(3));
       if (now) {
         now.host.style.transition = 'none'; now.host.classList.add('in');
-        const b = eyeLast || { bx: (el.clientWidth || innerWidth) / 2, by: (el.clientHeight || innerHeight) / 2 };
-        if (now.inst && now.inst.arrive) now.inst.arrive(k, gone ? { x: 0, y: 0, r: 0, f: 0, bx: b.bx, by: b.by } : e);
+        if (now.inst && now.inst.arrive) now.inst.arrive(k, e);
         else if (now.inst && now.inst.reveal) now.inst.reveal(sm(0.3, 1, k));
       }
       el.style.setProperty('--fu', sm(0.9, 1, k).toFixed(3));
@@ -6065,7 +6035,7 @@ var Far = (function () {
     e.preventDefault(); e.stopPropagation();
     /* the same way round as the sheet: the wheel turned in (deltaY < 0, as a pinch out on a trackpad) goes further in */
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 8 : 1);
-    const step = -Math.max(-0.035, Math.min(0.035, dy * (fly ? 0.0004 : 0.0011)));      // the way through the eye is long: some 2,500 px of the wheel, so it forms as you go and no faster
+    const step = -Math.max(-0.035, Math.min(0.035, dy * (fly ? 0.00085 : 0.0011)));      // the way through the eye is some 1,200 px of the wheel: it is led by the wheel all the way, and it does not drag
     kT = Math.max(0, Math.min(1, kT + step)); lastWheel = performance.now(); if (auto && Math.sign(step) !== Math.sign(auto)) auto = 0; kick();      // a turn the same way as it is already going leaves it going; a turn against it takes the lead
   }
   function settleOpen() { state = 'open'; auto = 0; k = kT = 1; gone = true; B.classList.remove('faring'); el.style.setProperty('--fb', '1'); el.style.setProperty('--fu', '1'); if (now) { now.host.style.transition = ''; if (fly && now.inst && now.inst.arrive) now.inst.arrive(1, null); } }
@@ -6119,7 +6089,7 @@ var Far = (function () {
     }
     elx.append(list);
   }
-  return { open, close, go, through, panel, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
+  return { open, close, go, through, panel, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
 })();
 if (typeof window === 'object') window.__far = Far;
 /* Wit · the far side · PLATE I · THE GALAXY
@@ -6525,9 +6495,28 @@ in vec2 v_uv; out vec4 o;
 uniform sampler2D u_tex; uniform float u_a, u_dpr; uniform vec2 u_res; uniform int u_mode;
 uniform vec4 u_m;     // centre (device px, y down), outer ring radius, front of the inner circles (device px)
 uniform vec2 u_rv;    // sweep of the ring's ticks and numbers (0..1), fade of the ring's hairlines
+float vh2(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vn2(vec2 p) { vec2 i = floor(p), g = fract(p); g = g * g * (3.0 - 2.0 * g); return mix(mix(vh2(i), vh2(i + vec2(1.0, 0.0)), g.x), mix(vh2(i + vec2(0.0, 1.0)), vh2(i + vec2(1.0, 1.0)), g.x), g.y); }
 void main() {
   vec2 f = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
-  if (u_mode == 2) { o = vec4(0.0, 0.0, 0.0, (1.0 - smoothstep(u_m.z - u_m.w, u_m.z, distance(f, u_m.xy))) * u_a); return; }   // the dark inside the eye, soft at its edge
+  if (u_mode == 3) {
+    /* the way in through the lit eye (u_m: the eye's heart, its radius on the sheet, the furthest corner from it; u_rv: how far in, the time).
+       Going in, the light at the heart swells until it is all there is. Its edge is drawn apart a little, as a lens draws light apart (red reaches
+       furthest), and it is never still. Further in, the dark of the far side opens at the heart of the light and widens, and at that edge the
+       light goes out as an ember does: blue first, red last. All of it is light with a grain, and the grain has colour wherever the light is
+       coming or going. Nothing here runs by itself but the flicker: how far in is the wheel's. */
+    vec2 q = f - u_m.xy; float d = length(q), rho = u_m.z, far = u_m.w, k = u_rv.x, t = u_rv.y; vec2 dir = q / max(d, 1.0);
+    float shv = (vn2(dir * 2.2 + vec2(t * 1.3, -t * 0.9)) - 0.5) + 0.5 * (vn2(dir * 7.0 + vec2(-t * 2.9, t * 2.3)) - 0.5), ray = vn2(dir * 13.0 + vec2(t * 5.1, -t * 4.3)) - 0.5;      // a slow unsteadiness, and fine rays that flicker, as a star's light does
+    float a1 = clamp(k / 0.18, 0.0, 1.0), grow = a1 * a1 * (3.0 - 2.0 * a1), Rw = mix(0.5 * rho, 2.4 * far, pow(grow, 1.5)) * (1.0 + (0.1 * shv + 0.13 * ray) * smoothstep(0.03, 0.3, grow) * (1.0 - grow));
+    vec3 Rc = Rw * mix(vec3(1.0), vec3(1.12, 1.0, 0.9), smoothstep(0.05, 0.5, grow));
+    vec3 L = (1.0 - smoothstep(mix(0.08, 0.45, grow) * Rc, Rc, vec3(d))) * smoothstep(0.0, 0.05, k);      // (at first only a breath more light at the heart, with no edge to it)
+    float b1 = clamp((k - 0.22) / 0.24, 0.0, 1.0);
+    if (b1 > 0.0) { float Rb = 1.3 * far * pow(b1, 1.6) * (1.0 + 0.01 * shv), w = (4.0 + 30.0 * b1) * u_dpr * (1.0 + 0.3 * ray + 0.3 * shv), u = (d - Rb) / w;      // a true circle, its limb thin: black, ember, amber, peach, white
+      L *= vec3(smoothstep(0.0, 1.0, u), smoothstep(0.16, 1.2, u), smoothstep(0.36, 1.5, u)); }
+    vec2 cell = floor(f / u_dpr); float fr = floor(t * 24.0), g1 = vh2(cell + fr * vec2(17.0, 31.0)), g2 = vh2(cell * 1.7 + fr * vec2(5.0, 11.0) + 9.0);
+    float edge = 1.0 - abs(2.0 * L.g - 1.0);
+    L *= 1.0 - (0.04 + 0.42 * edge) * g1 * (1.0 - mix(vec3(1.0, 0.7, 0.46), vec3(0.6, 0.78, 1.0), step(0.5, g2)));
+    o = vec4(L, max(L.r, max(L.g, L.b))); return; }
   vec4 c = texture(u_tex, v_uv) * u_a;
   if (u_mode == 1) {
     vec2 q = f - u_m.xy; float d = length(q), R = u_m.z, m;
@@ -6568,12 +6557,14 @@ void main() {
     function setArrive(k, eye) {
       k = clamp(+k || 0, 0, 1); A.k = k;
       if (k >= 1) { Object.assign(A, REST); return; }
-      A.dist = distAt(k); A.zeta = 0.3 * (1 - sstep(0.18, 0.92, k)); A.rot = -1.15 * (1 - sstep(0.03, 0.94, k));
-      A.lit = lin(0.01, 0.91, k); A.glow = 0.2 * sstep(0, 0.1, k) * (1 - sstep(0.5, 0.9, k)); A.ink = lin(0.74, 1, k); A.field = 1;
-      if (eye) { if (eye.bx != null) { const f = A.count && k > 0.01 ? 0.22 : 1; A.bx += (eye.bx - A.bx) * f; A.by += (eye.by - A.by) * f; }      /* the bottom of the eye is followed gently, not point for point */ A.eye = eye.r > 0 ? { x: eye.x, y: eye.y, r: eye.r, f: eye.f } : null; A.dark = A.eye ? sstep(0, 0.1, k) : 0; }
+      /* through the lit eye (eye given): nothing of the galaxy is seen until the dark has begun to open in the light (k 0.22), so its lights start coming then */
+      const k0 = eye ? 0.22 : 0;
+      A.dist = distAt(k); A.zeta = 0.3 * (1 - sstep(0.18 + 0.3 * k0, 0.92, k)); A.rot = -1.15 * (1 - sstep(0.03 + 0.8 * k0, 0.94, k));
+      A.lit = lin(0.01 + k0, 0.91 - 0.14 * k0, k); A.glow = 0.2 * sstep(k0, k0 + 0.1, k) * (1 - sstep(0.5, 0.9, k)); A.ink = lin(0.74, 1, k); A.field = eye ? sstep(0.2, 0.26, k) : 1;
+      if (eye) { if (eye.bx != null) { const f = A.count && k > 0.01 ? 0.22 : 1; A.bx += (eye.bx - A.bx) * f; A.by += (eye.by - A.by) * f; }      /* the bottom of the eye is followed gently, not point for point */ A.eye = eye.rho > 0 ? { x: eye.x, y: eye.y, rho: eye.rho } : null; A.dark = 0; }
       else { A.eye = null; A.dark = 0; A.bx = cx; A.by = cy; }
       A.count = true;
-      const e = sstep(0.06, 0.8, k); A.free = false; A.gx = A.bx + (cx - A.bx) * e; A.gy = A.by + (cy - A.by) * e;   // from the bottom of the eye to the middle of the plate
+      const e = sstep(eye ? 0.24 : 0.06, 0.8, k); A.free = false; A.gx = A.bx + (cx - A.bx) * e; A.gy = A.by + (cy - A.by) * e;   // from the bottom of the eye to the middle of the plate
     }
     function setReveal(k) {
       k = clamp(+k || 0, 0, 1); A.k = k;
@@ -7280,7 +7271,7 @@ void main() {
       gl.uniform1f(u.u_deep, sstep(1.5, 4, v.z)); gl.uniform1f(u.u_focus, focusSpace >= 0 ? focusSpace : -1); gl.uniform1f(u.u_dim, 0.45);
       gl.uniform1f(u.u_V0, 0.0013); gl.uniform1f(u.u_Rc, 0.55); gl.uniform1f(u.u_arc, 0.012); gl.uniform1f(u.u_RB, RB);
       gl.uniform1f(u.u_lit, A.lit); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_field, A.field); gl.uniform1f(u.u_neb, nebNow); gl.uniform1f(u.u_RN, RN); { const q = tvec(); gl.uniform4f(u.u_turn, q[0] === 0 && q[2] === 0 ? 0 : q[0], q[1], q[2], q[3]); } gl.uniform4f(u.u_ps, A.dist, A.zeta, A.rot, A.glow);
-      gl.uniform4f(u.u_ap, e ? e.x * dpr : 0, e ? e.y * dpr : 0, e ? e.r * dpr : 0, e ? e.f * dpr : 0); gl.uniform3fv(u.u_rc, RC4);
+      gl.uniform4f(u.u_ap, 0, 0, 0, 0);      /* (the lights are not seen through an opening any more: the light of the eye lies over them until its dark opens) */ gl.uniform3fv(u.u_rc, RC4);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, siteTex); gl.uniform1i(u.u_sites, 1);
       gl.bindVertexArray(starVao); gl.drawArrays(gl.POINTS, 0, vi);
     }
@@ -7336,7 +7327,6 @@ void main() {
       const gasAmt = nebP ? (A.k >= 1 ? 1 : sstep(0.35, 0.95, A.lit)) : 0, gasOn = gasAmt > 0.004 && RN * K * view.z * s > 1.5;
       if (gasOn) { const [g0x, g0y] = at(...m2s(0, 0)); drawGas(G, g0x, g0y, s, gasAmt); }
       gl.enable(gl.BLEND);
-      if (A.eye && A.dark > 0.003) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); quad(texA, [0, 0, W, H], [0, 0, 1, 1], A.dark, 2, [A.eye.x * dpr, A.eye.y * dpr, A.eye.r * dpr, A.eye.f * dpr], [0, 0]); }
       gl.blendFunc(gl.ONE, gl.ONE);
       if (gasOn && G > 0.004) drawFar(G);
       if (gasOn) quad(gasTex, [0, 0, W, H], [0, 1, 1, -1], 1, 0, [0, 0, 0, 0], [0, 0]);      // the nebula's gas, under its stars
@@ -7351,6 +7341,8 @@ void main() {
         quad(texA, rect, [0, 0, 1, 1], aFade * (1 - 0.94 * G), 1, [qx * dpr, qy * dpr, RR * dpr, (st.circles * (RR + 30)) * dpr], [st.sweep, st.ringFade]);
         const la = st.labels * bFade * (1 - G); if (la > 0.003) quad(texB, rect, [0, 0, 1, 1], la, 0, [0, 0, 0, 0], [0, 0]);
       }
+      if (A.eye && A.k < 0.48) { const e = A.eye, far = Math.hypot(Math.max(e.x, W / dpr - e.x), Math.max(e.y, H / dpr - e.y));      // the light of the eye, over all of it, and the dark that opens in it
+        quad(texA, [0, 0, W, H], [0, 0, 1, 1], 1, 3, [e.x * dpr, e.y * dpr, e.rho * dpr, far * dpr], [A.k, reduced ? 0 : t]); }
       furn.style.opacity = String(st.corners * (1 - sstep(0, 0.4, G))); ncap.style.opacity = G > 0.6 ? sstep(0.6, 1, G).toFixed(3) : '0';      // one set of corner notes goes before the other comes
       gl.bindVertexArray(null);
       drawOverlay();
@@ -7358,7 +7350,7 @@ void main() {
 
     // ------------------------------------------------ the live layer: the reticle and name of the star under the pointer, a lit label, the count on the way in
     function drawOverlay() {
-      const cnt = A.count && A.k > 0.02 && A.k < 0.96 ? litCount(A.lit) : -1, ca = cnt >= 0 && !A.eye ? sstep(0.26, 0.38, A.k) * (1 - sstep(0.8, 0.93, A.k)) : 0;
+      const cnt = A.count && A.k > 0.02 && A.k < 0.96 ? litCount(A.lit) : -1, ca = cnt >= 0 ? sstep(A.eye ? 0.46 : 0.26, A.eye ? 0.54 : 0.38, A.k) * (1 - sstep(0.8, 0.93, A.k)) : 0;
       const sig = [revealed(), cnt, ca.toFixed(2), hover, tip && (tip.kind + (tip.e ?? tip.space)), ptr.x | 0, ptr.y | 0, view.x.toFixed(5), view.y.toFixed(5), view.z.toFixed(4), W, H].join('|');
       if (sig === octxSig) return; octxSig = sig;
       // clear only what was drawn last time
@@ -12183,7 +12175,7 @@ var Finder = (function () {
 })();
 /* the eye is lit. While it is, its caption is in ink; and while it is large on the sheet, what is read over it stands on a dark ground */
 ;(function () { var ink = false, lit = false; setInterval(function () { var a = false, b = false;
-  try { var W = lay && lay.whirl; if (W && cur && cur.inner && cur.form === 'brain' && Math.sin(cam.pitch) > 0.36) { var q = project(W.c); if (q) { a = true; b = W.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(q[2], 1e-6)) > 0.2 * vh && !(typeof Far === 'object' && Far && Far.covering && Far.covering()); } } } catch (e) {}      /* (not once the far side has covered it) */
+  try { var F = typeof Far === 'object' && Far, W = lay && lay.whirl; if (W && cur && cur.inner && cur.form === 'brain' && Math.sin(cam.pitch) > 0.36) { var q = project(W.c); if (q) { a = true; b = W.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(q[2], 1e-6)) > 0.2 * vh && !(F && F.covering && F.covering()); } } if (F && F.lit && F.lit()) b = true; } catch (e) {}      /* (not once the far side has covered it; but all the while its light is up on the way through) */
   if (a !== ink) { ink = a; document.body.classList.toggle('eyeink', a); } if (b !== lit) { lit = b; document.body.classList.toggle('eyelit', b); } }, 180); })();
 var Q = (function () {
   const B = document.body, marks = new Map(); let corner = null, on = false, t = 0;
@@ -14300,9 +14292,7 @@ async function boot() {
   if (!VIB && !st.app) Backdrop.set(true);
   requestAnimationFrame(frame);
   requestAnimationFrame(() => requestAnimationFrame(() => { sizeCanvas(); refit(true); Object.assign(cam, { d: goal.d }); cam.t = goal.t.slice(); document.body.classList.add('ready'); }));
-  /* the mark has about a second to draw itself in; then the black opens as a dithered iris and the record draws itself in behind it */
-  if (/[?&]holdboot/.test(location.search)) return;       // for looking at the loading mark: leave it up
-  setTimeout(() => { document.body.classList.add('booted'); openBrain(); if (window.__bootExit) window.__bootExit(); else { const b = $('#boot'); if (b) b.remove(); } }, Math.max(0, 1050 - (performance.now() - T0)));
+  document.body.classList.add('booted'); openBrain();      // nothing is put up to wait behind: the record is opened at once
   try { if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { downloads = d || null; }).catch(() => { }); } catch (e) { /* outside the viewer */ }
   deskBoot();
 }
