@@ -3309,7 +3309,7 @@ void place(vec4 clip, float s, vec3 col, float occ, float cap){
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
-uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uFoc2, uFocK, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
+uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uOpenE, uOpen, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
 float sgh(float i, float j){ return fract(sin(i*127.1 + j*311.7)*43758.5453); }
 float sgn(float x, float j){ float i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return mix(sgh(mod(i, 7.), j), sgh(mod(i + 1., 7.), j), f); }
 float signalAt(float u, float sw, float T){ float s = 0.;
@@ -3380,14 +3380,14 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   col = mix(col, vec3(1.), grow*.7)*(1. + grow*2.); s *= 1. + grow*1.5;
   if (aMeta.z == uSel || aMeta.z == uHov) { col = mix(dc, vec3(1.), .55)*mix(2.2, 1.5, anch*smoothstep(14.*uDp, 30.*uDp, s)); s = max(s, 1.2*uPx)*mix(1.8, 1.12, smoothstep(5.*uDp, 16.*uDp, s)); }      // the one under the pointer, or chosen: lifted toward white; a point swells, a world hardly needs to
   col *= 1. + uFx.z*.5;
-  { float fz = dk*anch*max(step(abs(aMeta.z - uFoc), .5)*uFocK, step(abs(aMeta.z - uFoc2), .5)*(1. - uFocK))*smoothstep(7., 20., zk); if (fz > 0.) s = max(s, mix(s, 300.*uDp, fz)); }      // (the one before it goes back as this one comes)
+  float fz = dk*anch*step(abs(aMeta.z - uOpenE), .5)*uOpen; if (fz > 0.) s = max(s, mix(s, 300.*uDp, 1. - (1. - fz)*(1. - fz)));      // the one being gone into: it comes nearer (quickly at first), and opens
   float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit)*(1. - uIn*body);
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc), gl); s *= 1. + .3*foc*gl; }
   col *= pk*seen*(1. - .94*uIn*body*(1. - .72*step(c, 2.5)*smoothstep(-2.6, -.6, pf.y)));                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
   if (hide) clip = vec4(2., 2., 2., 1.);
   gCoc = (1. - dk)*(1. - uIn);
   place(clip, min(s*mix(1., 2., star*(1. - gl)), mix(78., uCap, gl)), col, uOcc*(1. - body)*pk*seen*(1. - uThin*dk*(1. - gl)), mix(96., uCap, gl)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
-  vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star);      // a star of the whirl: a fine white core, and its own colour faintly round it
+  vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star); if (fz > 0.) vBk.x = -fz;      // a star of the whirl: a fine white core, and its own colour faintly round it
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
 uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD, uIn;
@@ -3418,7 +3418,10 @@ float nvh(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33)
 float nvn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(nvh(i), nvh(i + vec2(1., 0.)), f.x), mix(nvh(i + vec2(0., 1.)), nvh(i + vec2(1., 1.)), f.x), f.y); }
 float nvf(vec2 p){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nvn(p); p = mat2(1.6, 1.2, -1.2, 1.6)*p; a *= .5; } return s/.9375; }
 float nvd(float a, float b){ return mod(a - b + 3.14159265, 6.2831853) - 3.14159265; }
-vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm){
+/* op, 0..1: how far it has opened. It does not come all at once, and nothing of it comes by itself: op is the wheel's. First the star's own
+   glow; then the hot gas, spreading from the star outward to the shell; then the knots, one after another from the inside out, each flickering
+   as it catches and then burning steady; then the arc, running along the rim both ways from its middle; last what lies outside. */
+vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op){
   const float RS = .5;                                            // the shell's radius in the mark: room left round it for what spills out
   float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
   vec2 p = vec2(cr*ps.x + sr*ps.y, cr*ps.y - sr*ps.x)/RS;         // in shell radii, each entry turned its own way
@@ -3429,12 +3432,15 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm){
   float lump = nvf(q*2.2 + sd*1.3 + vec2(tm*.012, -tm*.008)), lump2 = nvf(q*4.6 - sd + vec2(-tm*.01, tm*.014));
   float body = smoothstep(1.2, .84, rq + .16*(lump2 - .5)), reach = smoothstep(.34, .62, lump), heart = exp(-rq*rq/.1);
   float ap = sd*2.39, plume = exp(-pow((rq - 1.5)/.34, 2.))*smoothstep(.5, 1., cos(nvd(a, ap)))*(.3 + lump) + .5*exp(-pow((rq - 1.7)/.5, 2.))*smoothstep(.35, 1., cos(nvd(a, ap + 2.5)))*lump2;
-  float gas = body*(.13 + .62*reach + .26*lump2)*(.62 + .8*heart) + .07*exp(-pow((rq - 1.1)/.2, 2.));
-  col += vec3(.01, .05, .9)*gas*1.35 + vec3(.05, .2, 1.)*gas*gas*.4 + vec3(.16, .38, 1.)*heart*heart*(.3 + .45*lump) + vec3(.008, .028, .42)*plume*.34;
+  float oG = smoothstep(.06, .62, op), front = 1.3*oG, spread = smoothstep(front, front*.55, rq + .12*(lump - .5))*smoothstep(.03, .2, op), oL = smoothstep(.72, 1., op);
+  float gas = spread*body*(.13 + .62*reach + .26*lump2)*(.62 + .8*heart) + .07*exp(-pow((rq - 1.1)/.2, 2.))*smoothstep(.55, .8, op);
+  col += vec3(.01, .05, .9)*gas*1.35 + vec3(.05, .2, 1.)*gas*gas*.4 + vec3(.16, .38, 1.)*heart*heart*(.3 + .45*lump)*smoothstep(.04, .3, op) + vec3(.008, .028, .42)*plume*.34*oL;
+  col += vec3(.3, .5, 1.)*.2*exp(-pow((rq - front*.78)/.14, 2.))*body*(.2 + 1.2*lump*lump)*oG*(1. - smoothstep(.5, .8, op));      // (the front of it, while it is still spreading)
   // ---- the arc where the shell runs into what lies round it: along one side of the rim, thick, bright, uneven
   float a0 = sd*1.71 + 1.1, hs = .72 + .09*min(lk, 8.), da = nvd(a, a0), mott = nvf(vec2(q.x, q.y)*3.4 + sd*2.1);
-  float arc = smoothstep(hs, hs*.7, abs(da))*exp(-pow((rq - .95 + .1*(mott - .5))/.085, 2.))*(.2 + 1.5*smoothstep(.3, .66, mott));
-  arc += .7*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/.08, 2.))*smoothstep(.5, .7, lump2);      // and some of it thrown inward
+  float oA = smoothstep(.5, .96, op), hsA = hs*oA, tip = exp(-pow((abs(da) - hsA)/.09, 2.))*(1. - smoothstep(.9, 1., op))*smoothstep(.08, .35, oA);
+  float arc = smoothstep(hsA, hsA*.7, abs(da))*smoothstep(0., .12, oA)*(1. + .8*tip)*exp(-pow((rq - .95 + .1*(mott - .5))/.085, 2.))*(.2 + 1.5*smoothstep(.3, .66, mott));
+  arc += .7*oL*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/.08, 2.))*smoothstep(.5, .7, lump2);      // and some of it thrown inward
   col += vec3(.86, .05, .9)*arc*1.5 + vec3(1., .38, 1.)*arc*arc*.55;
   // ---- the shell's knots: short wisps standing away from the star, a bright head toward it and a tail outward. In clumps, with stretches of none; no two the same size; thickest toward the rim
   float dens = .4 + .5*len, kn = 0., hot = 0.; vec2 pk = p + .022*(vec2(nvn(p*23. + sd), nvn(p*23. + sd + 9.)) - .5);      // (not ruled lines: each a little bent)
@@ -3448,36 +3454,39 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm){
         if (h1 > dens*smoothstep(.4, .62, clump)*(.1 + .9*smoothstep(.4, .82, rc0))*(.3 + .7*side)*(lay == 0 ? 1.9 : 1.25)) continue;
         vec2 et = vec2(-er.y, er.x); er = normalize(er + (h5 - .5)*1.3*et); et = vec2(-er.y, er.x);
         vec2 d = pk - c; float dr = dot(d, er), dt = dot(d, et), L = big*(.012 + .085*h3*h3*h3), wd = max(big*(.0065 + .011*h4*h4), .65*px);
-        float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.85 + .15*sin(tm*(.5 + h3) + h4*40.));
+        float tau = .62*(rc0 - .3)/.84 + .38*h4, xk = smoothstep(.26, .92, op)*1.12 - tau; if (xk <= 0.) continue;
+        float fresh = 1. - smoothstep(0., .16, xk), fl = mix(1., .25 + 1.9*step(.42, fract(tm*(7. + 9.*h3) + h4*31.)), fresh);      // just caught: it flickers, and is whiter
+        float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.85 + .15*sin(tm*(.5 + h3) + h4*40.))*smoothstep(0., .03, xk)*fl;
+        hot = max(hot, s*fresh*.9);
         kn += s; hot = max(hot, s*h5); } } }
   col += mix(vec3(1., .26, .08), vec3(1., .5, .3), clamp(kn, 0., 1.))*kn*1.9 + vec3(1., .8, .68)*hot*hot*2.2;
   // ---- its companions, one for a link (a few at most): well out past the rim, a small star with its rays, or a small knot of the pink in a faint pool of blue
   for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.));
     vec2 c = (1.5 + .32*hb)*vec2(cos(ha*6.2831853), sin(ha*6.2831853)), d = p - c; float dd = length(d);
     if (mod(fk, 2.) > .5) { float aw = max(.009, .7*px), I = pow(1. + dd*dd/(aw*aw), -2.5); vec2 e = abs(vec2(.9205*d.x - .3907*d.y, .3907*d.x + .9205*d.y));
-      I += .05*(exp(-e.y*e.y/(aw*aw*.3))/(1. + pow(e.x/(2.5*aw), 1.6)) + exp(-e.x*e.x/(aw*aw*.3))/(1. + pow(e.y/(2.5*aw), 1.6))); col += vec3(1., .5, .22)*I*6.; }
-    else col += vec3(.85, .08, .95)*exp(-dd*dd/(.0024 + .0016*hb))*1.6 + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55; }
+      I += .05*(exp(-e.y*e.y/(aw*aw*.3))/(1. + pow(e.x/(2.5*aw), 1.6)) + exp(-e.x*e.x/(aw*aw*.3))/(1. + pow(e.y/(2.5*aw), 1.6))); col += vec3(1., .5, .22)*I*6.*smoothstep(.8 + .03*fk, .9 + .03*fk, op); }
+    else col += (vec3(.85, .08, .95)*exp(-dd*dd/(.0024 + .0016*hb))*1.6 + vec3(.01, .035, .5)*exp(-dd*dd/.07)*.55)*smoothstep(.8 + .03*fk, .92 + .03*fk, op); }
   // ---- fine warm stars behind it: few, and no two alike
-  { vec2 g = p*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b); } }
+  { vec2 g = p*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b)*smoothstep(.3 + .5*b, .45 + .5*b, op); } }
   // ---- the star: burnt out white, soft, a blue-white glow close round it, and four short rays
   { float core = 1.4*exp(-r*r/.0009) + .5*exp(-r*r/.0045); vec2 e = abs(vec2(.9205*p.x - .3907*p.y, .3907*p.x + .9205*p.y)); float rw = max(.006, .6*px);
     float rays = (exp(-e.y*e.y/(rw*rw)) + exp(-e.x*e.x/(rw*rw)))*exp(-r/.07)*(1. + .05*sin(tm*.7 + sd));
-    col += vec3(1., .97, .95)*(core*3.2 + rays*.6) + vec3(.34, .56, 1.)*(exp(-r/.05)*1.5 + exp(-r*r/.03)*.55); }
+    col += (vec3(1., .97, .95)*(core*3.2 + rays*.6) + vec3(.34, .56, 1.)*(exp(-r/.05)*1.5 + exp(-r*r/.03)*.55)*smoothstep(.05, .4, op))*smoothstep(0., .1, op); }      // (the star is there from the first, sharp: the glow comes round it)
   return col*edge;
 }
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
   float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
   if (vBk.z > 20.) {                             // a star of the whirl, as a telescope has it: every star the same tight image, only more or less of it; the brightest show the four rays of the mirror's vanes
-    float S = vG.x, aW = min(.55 + .45*uDq, S/7.), d = r*S*.5, A = .0054*S*S/(aW*aW), mx = max(vCol.r, max(vCol.g, vCol.b));
+    float S = vG.x, aW = min(.55 + .45*uDq, S/7.), d = r*S*.5, A = min(.0054*S*S/(aW*aW), 34.), mx = max(vCol.r, max(vCol.g, vCol.b));
     float core = pow(1. + d*d/(aW*aW), -2.5), I = core + .001*pow(1. + d*d/(36.*aW*aW), -1.5);
     if (A*mx > 2.) { vec2 e = abs(vec2(.9205*q.x - .3907*q.y, .3907*q.x + .9205*q.y))*S*.5; float w = .5*aW; I += .012*(exp(-e.y*e.y/(w*w))/(1. + pow(e.x/(2.5*aW), 1.6)) + exp(-e.x*e.x/(w*w))/(1. + pow(e.y/(2.5*aW), 1.6))); }
     sh = A*I*smoothstep(1., .8, r); cc = mix(vCol, vec3(mx), .85*smoothstep(.03, .5, core)); }
   if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
     float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
     vec2 p = vec2(q.x, -q.y);
-    if (vBk.z > 20.) {                           // a star of the whirl has no mark: it stays a star as it nears, and then it opens
-      float ra = amt*smoothstep(15., 38., R), a0 = vBk.y*sh; vec3 c0 = cc*sh;
-      if (ra > .003) { vec3 rem = remnant(p, R, len, lk, hh, tm)*min(max(vCol.r, max(vCol.g, vCol.b))/.8, 1.4); c0 = mix(c0, rem, ra); a0 = vBk.y*mix(sh, min(1.3*max(rem.r, max(rem.g, rem.b)), 1.), ra); }
+    if (vBk.z > 20.) {                           // a star of the whirl has no mark: it stays a star, and opens only as far as the wheel has opened it
+      float op = max(-vBk.x, 0.), a0 = vBk.y*sh; vec3 c0 = cc*sh;
+      if (op > .003) { vec3 rem = remnant(p, R, len, lk, hh, tm, op)*min(max(vCol.r, max(vCol.g, vCol.b))/.8, 1.4); float hk = smoothstep(0., .1, op); c0 = c0*(1. - hk) + rem; a0 = vBk.y*max(sh*(1. - hk), min(1.3*max(rem.r, max(rem.g, rem.b)), 1.)); }
       gl_FragColor = vec4(c0, a0); return; }
     if (uGlyph < .5) {                           // a world: a ball of fine dots, turning, with a moon on one clean orbit for every link
       float rs = .34 + .2*vG.z, m = 0.;
@@ -3886,7 +3895,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     lightCommon(u, gainT); gl.uniform1f(u.uSpan, span); gl.uniform1f(u.uIO, io); gl.uniform1f(u.uSwirl, sw); gl.uniform3fv(u.uC, U.centre || [0, 0, 0]);
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
-    { const f = U.foc == null ? -1 : U.foc; if (f !== U._f) { U._f2 = U._f == null ? -1 : U._f; U._f = f; U._ft = performance.now(); } const fk = Math.min(1, (performance.now() - (U._ft || 0)) / 420); gl.uniform1f(u.uFocK, fk * fk * (3 - 2 * fk)); gl.uniform1f(u.uFoc2, U._f2 == null ? -1 : U._f2); }
+    gl.uniform1f(u.uOpenE, U.openE == null ? -1 : U.openE); gl.uniform1f(u.uOpen, U.open || 0);
     gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
@@ -13544,7 +13553,8 @@ const Dive = (function () {
   /* what the outer shape showed and the inner one does not is left where it was, to go dark there */
   function mark(vis1) { const lp = Store.litPoints(litE, lay.vis, null), M = S.model, v2 = lay.vis; for (let i = 0; i < S.n; i++) if (vis1[i] && !v2[i]) for (let j = 0, p = M.eStart[i]; j < M.eCount[i]; j++, p++) lp[p] = -0.25; R.setLit(lp); }
   function arm(P) { pass = P; P.cur = cur; P.side = P.t < 0.3 ? 0 : 1; document.body.classList.add('passing'); U.far = 4e5; U.nest = new Float32Array([P.C[0], P.C[1], P.C[2], P.s]); U.nestA = new Float32Array(P.A); R.tune(0.34, 1, 0.5); e = -1; U.foc = P.en; links = new Set(); st.hov = -1; drive(0); }
-  function disarm() { pass = null; document.body.classList.remove('passing'); U.scrub = null; U.far = null; U.nest = null; U.nestA = null; U.leave = 1; U.refP = null; U.birth = 0; U.seed = 0; U.foc = -1; }
+  function disarm() { if (!(pass && pass.en === opnE && pass.t != null && pass.t < 0.03)) { opn = 0; opnE = -1; opn0 = null; U.open = 0; U.openE = -1; }      /* (gone inside: it is behind now. Come back out without going in: it is still open) */
+    pass = null; document.body.classList.remove('passing'); U.scrub = null; U.far = null; U.nest = null; U.nestA = null; U.leave = 1; U.refP = null; U.birth = 0; U.seed = 0; U.foc = -1; }
   /* for the backdrop: where the pool of light lies (with the outer shape for the first part of the way, then with the inner one, and dark while it changes over) */
   const BG1 = { w: null, k: 1, cut: false }, BGP = { w: null, k: 1, cut: false };
   function bg() { const P = pass; if (!P) return BG1; const t = P.t, sd = t < 0.3 ? 0 : 1; BGP.cut = sd !== P.side; P.side = sd; BGP.w = sd ? null : P.M0; BGP.k = Math.max(1 - smooth(0.1, 0.26, t), smooth(0.36, 0.62, t)); return BGP; }
@@ -13631,9 +13641,19 @@ const Dive = (function () {
     goal.t = [to[0], to[1], to[2]]; goal.d = clamp(hop * 1.15, d0, Math.max(d0, fitDist * 0.16)); back0 = hop > d0 * 2 ? perf() + 0.75 : 0;      // a long way off: draw back to see the way, then come in again
     e = nextE; hold = perf() + 1.6; U.foc = e; fill(); return true;
   }
+  /* opening a star. At the closest the wheel goes, the star in hand is still a point. Turning the wheel further opens it (some 400 px of the wheel),
+     and the view comes onto it; turning it back closes it again. It is that star and no other for as long as it is open at all: the hand does not
+     pass to its neighbours. Only when it is fully open does the wheel go inside. Turn the view away from it and it closes. */
+  var opn = 0, opnE = -1, opn0 = null;      // (var: disarm, above, names them)
+  function opnSet(v, cam_) {
+    opn = v; U.open = v; U.openE = opnE; hold = perf() + 1.2;
+    if (cam_ && opn0 && opnE >= 0) { const p = anchorPos(opnE), k = v * v * (3 - 2 * v); for (let i = 0; i < 3; i++) goal.t[i] = opn0[i] + (p[i] - opn0[i]) * k; }
+    if (v <= 0) { opnE = -1; opn0 = null; U.openE = -1; }
+  }
   function wheel(dy, pt) {
     lastWheel = perf();
     if (pass) { pass.auto = 0; pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true; }
+    if (opn > 0 && (dy > 0 || opn < 1)) { opnSet(clamp(opn - dy * 0.0026, 0, 1), true); return true; }
     if (dy > 0 && pEye != null && !dragging) { if (cur.inner && inFormed && lay && lay.whirl) { if (goal.d < discFit(lay.whirl) * 0.75) goal.pitch += (pEye - goal.pitch) * Math.min(0.5, dy * 0.004); else pEye = null; } }      // drawing back from the eye, the view comes round to how it was before it looked down it
     if (dy < 0 && cur.inner && inFormed && lay && lay.whirl && goal.d < discFit(lay.whirl) * 0.7) {                   // in the whirl, going in with the pointer on the eye: the view is drawn to the eye, and at the eye the wheel goes through
       const W = lay.whirl, A = holeAt(W);
@@ -13648,6 +13668,7 @@ const Dive = (function () {
       pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true;
     }
     if (!deep() || e < 0 || goal.d > floor() * 1.06) { push = 0; return false; }
+    if (dy < 0 && opn < 1) { if (opn <= 0) { opnE = e; opn0 = goal.t.slice(); } opnSet(clamp(opn - dy * 0.0026, 0, 1), true); return true; }
     const tgt = inside(e);
     if (tgt) { if (begin(e, tgt)) pass.tg = clamp(pass.tg - dy * RATE, 0, 1); return true; }
     push -= dy; if (push > 280) { push = 0; go(); } return true;                    // nothing smaller to go into: on along a link
@@ -13657,7 +13678,8 @@ const Dive = (function () {
     if (!card) return; const t = perf();
     if (pass) { if (e >= 0) { e = -1; links = new Set(); } }
     if (back0 && t > back0) { back0 = 0; goal.d = floor(); }
-    if (ms - last > 170) { last = ms; const was = e; if (!deep() && !(hold > t && e >= 0 && lay && lightOn())) e = -1; else if (t > hold) e = nearest(); if (e !== was) { U.foc = e; if (e >= 0) { fill(); cardH = card.offsetHeight || cardH; } else links = new Set(); } if (e >= 0) side = pickSide(); }
+    if (opn > 0 && !pass) { const s_ = opnE >= 0 && lay ? project(anchorPos(opnE)) : null, m_ = viewMid(); if (!deep() || !s_ || (dragging && Math.hypot(s_[0] - m_[0], s_[1] - m_[1]) > 240)) opnSet(Math.max(0, opn - 0.06), false); }      // turned away from, or drawn back from by other means: it closes
+    if (ms - last > 170) { last = ms; const was = e; if (!deep() && !(hold > t && e >= 0 && lay && lightOn())) e = -1; else if (t > hold && !(opn > 0)) e = nearest(); if (e !== was) { U.foc = e; if (e >= 0) { fill(); cardH = card.offsetHeight || cardH; } else links = new Set(); } if (e >= 0) side = pickSide(); }
     let show = false;
     if (e >= 0 && e < S.n && lay && lay.vis[e]) { const s = project(anchorPos(e)); if (s) { const Z = fitDist / Math.max(cam.d, 1e-6), off = Math.max(54, Math.min(190, 2.2 * Math.pow(Math.min(Z, 2.2), 0.45) * Math.pow(Math.max(Z / 2.2, 1), 0.8) * U.mark) + 18), w = 272, x = (side < 0 || s[0] + off + w > vw - insC.r - 8) && s[0] - off - w > insC.l + 8 ? s[0] - off - w : s[0] + off, y = clamp(s[1] - 34, insC.t + 8, vh - insC.b - 190); card.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)'; show = true; box = [x - 6, y - 6, x + w + 6, y + cardH + 6]; } }
     if (!show) box = null;
