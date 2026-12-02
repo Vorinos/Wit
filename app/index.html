@@ -1590,6 +1590,75 @@ body.far .bar:not(.low) :is(h2,#viewSub,#qread,#crumbs,label.search,.pills,#samp
 .oldcharts>summary::after{content:" +";color:rgba(255,255,255,.24)}
 .oldcharts[open]>summary::after{content:" \2212"}
 .oldcharts[open]>summary{margin-bottom:10px}
+/* ---------- 0.18: the index, the finder, the key ----------
+   The chrome takes the plate's hand. The pages are an index down the left: a numeral and a name for each, set along the
+   hairline, the page you are on marked in gold where the plate marks now. The corner is a finder chart of the plate that
+   lies through the eye. The spaces are the plate's key: a name, a count, and a measured line with a tick at its end. The
+   record's time is a row of fine lines and not of blocks. Nothing here moves on its own. */
+html body.app.nx.jv.q{--q-film:linear-gradient(90deg,#ffb877,#fff3e4 30%,#8cc4ff 62%,#c9a2ff)}
+
+/* ----- the index (wide windows; narrower, the icons stand as they did) */
+@media (min-width:1100px){
+html body.app.nx.jv.q #nav .navlist:not(.tools){counter-reset:pg;align-items:flex-start;padding-left:6px;gap:0}
+html body.app.nx.jv.q #nav .navlist:not(.tools) button,html body.app.nx.jv.q #nav .navlist:not(.tools) button:hover,html body.app.nx.jv.q #nav .navlist:not(.tools) button[aria-selected="true"],html body.app.nx.jv.q #nav .navlist:not(.tools) button[aria-selected="true"]:hover{counter-increment:pg;width:46px;height:31px;padding:0 0 0 13px;border-radius:0;justify-content:flex-start;gap:11px;display:flex;align-items:center}
+html body.app.nx.jv.q #nav .navlist:not(.tools) button .ni{width:auto;height:auto;display:block}
+html body.app.nx.jv.q #nav .navlist:not(.tools) button .ni svg,html body.app.nx.jv.q #nav .navlist:not(.tools) button .ni svg.o{display:none}
+html body.app.nx.jv.q #nav .navlist:not(.tools) button .ni::before{content:counter(pg,decimal-leading-zero);font:500 8.5px/1 var(--mono);letter-spacing:.1em;color:rgba(255,243,228,.3);transition:color .2s}
+html body.app.nx.jv.q #nav .navlist:not(.tools) button:hover .ni::before{color:rgba(255,243,228,.7)}
+html body.app.nx.jv.q #nav .navlist:not(.tools) button[aria-selected="true"] .ni::before{color:#ffb877}
+/* the names are written out while the sky is open; with a page over it they are there only under the pointer, as before */
+html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button,html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button:hover,html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button[aria-selected="true"],html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button[aria-selected="true"]:hover{width:max-content;min-width:120px;padding-right:10px}
+html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button::after,html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button[aria-selected="true"]::after{position:static;left:auto;top:auto;opacity:1;transform:none;padding:6px 0 6px;margin:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font:500 9.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.56);text-shadow:0 0 8px #000,0 0 3px #000;transition:color .2s;z-index:auto}
+html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button:hover::after,html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button:focus-visible::after{color:#fff;transform:none}
+/* where you are: the name in white on a line of thin-film colour, its numeral and its mark on the axis in gold */
+html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools) button[aria-selected="true"]::after{color:#fff;background:var(--q-film) 0 100%/100% 1px no-repeat}
+html body.app.nx.jv.q #nav .navlist.tools{margin-top:26px}
+}
+html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]::before,html body.app.nx.jv.q #nav .navlist button[aria-selected="true"]:hover::before{box-shadow:inset 0 0 0 1px #ffb877;background:radial-gradient(circle,#ffb877 0 1.15px,#000 1.75px)}
+/* the axis is graduated: a fine tick every few pixels, as on the limb of an instrument */
+html body.app.nx.jv.q #nav .navlist::after{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;background:repeating-linear-gradient(rgba(255,255,255,.16) 0 1px,transparent 1px 6px);-webkit-mask:linear-gradient(transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(transparent,#000 16%,#000 84%,transparent);pointer-events:none}
+
+/* ----- the corner: the finder, and under it what the record is doing */
+#finder{display:none}
+html body.app.nx.jv.q #corner #atlas{display:none}
+html body.app.nx.jv.q #corner{left:70px;bottom:8px;width:252px}
+html body.app.nx.jv.q #finder{display:block;position:relative;width:236px;aspect-ratio:1;margin:0 0 2px 8px;padding:0;border:0;border-radius:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0}
+html body.app.nx.jv.q #finder canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+html body.app.nx.jv.q #finder .fk{position:absolute;font:500 8.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;color:rgba(255,243,228,.36);pointer-events:none;transition:color .25s}
+html body.app.nx.jv.q #finder .fk.a{left:0;top:0;color:rgba(255,243,228,.74)}
+html body.app.nx.jv.q #finder .fk.b{right:0;top:0}
+html body.app.nx.jv.q #finder .fk.c{left:0;bottom:0}
+html body.app.nx.jv.q #finder .fk.d{right:0;bottom:0}
+html body.app.nx.jv.q #finder .fk.d::after{content:"  \2192";letter-spacing:0}
+html body.app.nx.jv.q #finder:hover .fk.d,html body.app.nx.jv.q #finder:focus-visible .fk.d{color:#fff}
+/* under the pointer its ring takes the colours of the eye's */
+html body.app.nx.jv.q #finder::after{content:"";position:absolute;left:50%;top:50%;width:var(--fr,200px);height:var(--fr,200px);transform:translate(-50%,-50%);border-radius:50%;padding:1px;box-sizing:border-box;background:conic-gradient(from 210deg,#ffb877,#fff3e4 18%,#8cc4ff 38%,#c9a2ff 62%,#ffd9a8 82%,#ffb877);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .3s;pointer-events:none}
+html body.app.nx.jv.q #finder:hover::after,html body.app.nx.jv.q #finder:focus-visible::after{opacity:.95}
+@media (max-height:860px){html body.app.nx.jv.q #finder{width:204px}}
+@media (max-height:760px){html body.app.nx.jv.q #finder{width:170px}html body.app.nx.jv.q #finder .fk.b{display:none}}
+@media (max-height:660px){html body.app.nx.jv.q #finder{width:138px}html body.app.nx.jv.q #finder .fk.c{display:none}}
+html body.app.nx.jv.q #corner #status{padding:9px 6px 4px 8px;gap:0 9px;font:500 8.5px/1.7 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,243,228,.34)}
+html body.app.nx.jv.q #corner #status b{font-weight:500;color:rgba(255,243,228,.82)}
+html body.app.nx.jv.q #corner #status button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:#fff;text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.4);justify-self:start;width:auto;padding:0}
+html body.app.nx.jv.q #time{left:340px}
+html body.app.nx.jv.q .bar.low{left:340px}
+
+/* ----- the spaces, as the plate's key */
+html body.app.nx.jv.q #spaces{width:196px;gap:0;bottom:178px}
+html body.app.nx.jv.q #spaces::before{content:"Spaces";display:block;margin:0 0 6px;padding:0 0 9px;font:500 8.5px/1 var(--mono);letter-spacing:.26em;color:rgba(255,243,228,.74);background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) 0 100%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 0 100%/1px 5px no-repeat,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 100% 100%/1px 5px no-repeat}
+html body.app.nx.jv.q #spaces .rg{padding:8px 0 8px;row-gap:8px;font:400 13px/1.15 var(--font);letter-spacing:-.006em;color:rgba(255,255,255,.78)}
+html body.app.nx.jv.q #spaces .rg em{padding:0;margin:0;text-indent:0}
+html body.app.nx.jv.q #spaces .rg>span{font:500 9px/1 var(--mono);letter-spacing:.08em;color:rgba(255,243,228,.4)}
+html body.app.nx.jv.q #spaces .rg .sb{background:rgba(255,255,255,.07);overflow:visible}
+html body.app.nx.jv.q #spaces .rg .sb i{overflow:visible}
+html body.app.nx.jv.q #spaces .rg .sb i::after{content:"";position:absolute;right:0;top:-3px;width:1px;height:7px;background:var(--c)}
+html body.app.nx.jv.q #spaces .rg:hover .sb,html body.app.nx.jv.q #spaces .rg:focus-visible .sb{background:rgba(255,255,255,.16)}
+html body.app.nx.jv.q #spaces .rg:hover>span{color:#fff}
+/* the zoom, as a readout and not a capsule */
+html body.app.nx.jv.q #zoomCtl{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);height:32px;border-radius:16px;bottom:124px}
+html body.app.nx.jv.q #zoomCtl :is(output,span,b){font-family:var(--mono);letter-spacing:.08em}
+/* the timeline's name, in the plate's hand */
+html body.app.nx.jv.q #tl{opacity:.62}
 </style>
 </head>
 <body>
@@ -2689,7 +2758,7 @@ const Layouts = (function () {
             if (inn) lab(name, c[0] + Rd * 1.04 * Math.cos(am), c[1] + warp(Rd * 1.04, am), c[2] + Rd * 1.04 * Math.sin(am) * ez, 'call', { sub: fmtN(m) + ' ' + (m === 1 ? word : word === 'entry' ? 'entries' : word + 's'), w: 1e14 + m, col, sel: { f: ['space'], k: [name] }, small: 1, fl: 1, kr: [0.9, 9] });
             a0 += w;
           });
-          if (inn) lab('Through the eye', c[0], c[1] - D * 0.7, c[2], 'eye', { sub: 'all ' + fmtN(nh) + ' ' + (word === 'entry' ? 'entries' : word + 's') + ', strung through time', w: 3e15, dr: [r0 * 3, r0 * 12.5] });
+          if (inn) lab('Through the eye', c[0], c[1] - D * 0.7, c[2], 'eye', { sub: 'keep going in: the record, face on', w: 3e15, dr: [r0 * 3, r0 * 12.5] });
           const nA = Math.min(arms.length, 16), armC = new Float32Array(48), armA = new Float32Array(17).fill(1), ramp = new Float32Array(21);
           for (let i = 0; i < nA; i++) { const q = arms[i].col || [0.6, 0.72, 1]; armC[i * 3] = q[0]; armC[i * 3 + 1] = q[1]; armC[i * 3 + 2] = q[2]; armA[i] = arms[i].a0 / TAU; }
           /* the light of its stars, from the eye out to the rim: a warm white turning to a cool one. The colour in the whirl is the cloud's */
@@ -5052,8 +5121,11 @@ function drawTimeline() {
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, hgt);
   const lit = new Float32Array(TL.bins); for (let i = 0; i < S.n; i++) if (lay.vis[i] && litE[i] && inRange(i)) lit[Math.min(TL.bins - 1, Math.floor(S.dateN[i] * TL.bins))]++;
   const padX = 12, top = 9, base = hgt - 17, bw = (w - padX * 2) / TL.bins, k = (base - top) / Math.sqrt(TL.max);
-  for (let b = 0; b < TL.bins; b++) { const X = padX + b * bw, ha = Math.sqrt(TL.all[b]) * k, hl = Math.sqrt(lit[b]) * k; x.globalAlpha = 0.2; x.fillStyle = ink; x.fillRect(X, base - ha, Math.max(1, bw - 1), ha); x.globalAlpha = 0.92; x.fillRect(X, base - hl, Math.max(1, bw - 1), hl); }
+  const fine = document.body.classList.contains('q');                // the open sky: a fine line for each stretch of time, capped where it is lit, on a hairline
+  for (let b = 0; b < TL.bins; b++) { const X = padX + b * bw, ha = Math.sqrt(TL.all[b]) * k, hl = Math.sqrt(lit[b]) * k; x.fillStyle = ink; if (fine) { const sx = Math.round(X + bw / 2 - 0.5); x.globalAlpha = 0.26; x.fillRect(sx, base - ha, 1, ha); x.globalAlpha = 0.95; x.fillRect(sx, base - hl, 1, hl); if (hl > 2 && hl < ha - 0.5) x.fillRect(sx - 1, Math.round(base - hl) - 1, 3, 1); } else { x.globalAlpha = 0.2; x.fillRect(X, base - ha, Math.max(1, bw - 1), ha); x.globalAlpha = 0.92; x.fillRect(X, base - hl, Math.max(1, bw - 1), hl); } }
+  if (fine) { x.globalAlpha = 0.2; x.fillStyle = ink; x.fillRect(padX, base, w - padX * 2, 1); }
   x.globalAlpha = 1; x.fillStyle = ink3; x.font = '10.5px ' + (cs.getPropertyValue('--font') || 'sans-serif'); x.textBaseline = 'alphabetic';
+  if (fine) { x.fillStyle = 'rgba(255,243,228,.72)'; x.font = '500 8.5px ' + (cs.getPropertyValue('--mono') || 'monospace'); try { x.letterSpacing = '1.3px'; } catch (e) { /* older canvas */ } }
   for (let y = S.y0; y <= S.y1 + 1; y++) { const d = new Date(y, 0, 1).getTime(), f = (d - S.t0) / (S.t1 - S.t0); if (f < 0 || f > 1) continue; const X = padX + f * (w - padX * 2); x.globalAlpha = 0.5; x.fillRect(X, base + 2, 1, 4); x.globalAlpha = 1; if (X < w - 30) x.fillText(String(y), X + 4, hgt - 4); }
   if (st.playing) { x.fillStyle = ink; x.fillRect(padX + clamp(U.range[1], 0, 1) * (w - padX * 2), 2, 1, hgt - 4); }
   const br = $('#brush'); if (st.range && !st.playing) { br.hidden = false; br.style.left = (padX + st.range[0] * (w - padX * 2)) + 'px'; br.style.width = Math.max(2, (st.range[1] - st.range[0]) * (w - padX * 2)) + 'px'; } else br.hidden = true;
@@ -5806,6 +5878,7 @@ var Far = (function () {
     open: e => { if (e >= 0 && e < S.n) { try { select(e); } catch (x) { try { openEntry(e); } catch (y) { /* nothing to open */ } } } },
     select: e => { try { select(e); } catch (x) { /* nothing to light */ } },
     go: (id, arg) => go(id, arg),
+    back: () => close(),
     seen: (kind, v) => {
       if (kind === 'star') st8.stars++;
       else if (kind === 'space' && st8.spaces.indexOf(v) < 0) st8.spaces.push(v);
@@ -5867,33 +5940,56 @@ var Far = (function () {
   }
 
   /* ---------- the way in ----------
-     No effect is laid over the sheet. The camera of the sheet itself goes on into the eye: the whirl's light opens round
-     it and streams past, the eye's ring of thin-film light passes over, and it is dark inside, with a few stars. In that
-     dark the plate draws itself in: its rim, its rings, its points of light from the middle outward, its names. The wheel
-     leads all of it, eased, so a notched wheel and a trackpad both give one smooth movement; turned back, the camera comes
-     back out to exactly where it was. */
+     No effect is laid over the sheet, and nothing here runs on a clock: the wheel leads all of it, eased and held to a
+     calm pace, so a notched wheel, a trackpad and a hard flick all give one smooth movement; turned back, it all runs
+     back to exactly where it was.
+     The sheet's own camera goes down into the eye and comes round to look straight along it. The far side is seen
+     through the eye from the first: the dark at the bottom of it is the dark the galaxy lies in, and it deepens and
+     widens as the eye's ring opens round the view and passes out of sight. The galaxy is there in that dark, far off
+     and small; the plate itself knows how it comes (its arrive(k, eye)): nearer, its lights coming out, settling into
+     its plane, and last its own lines and names. */
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  let kT = 0, fly = null, lastKp = -1, shutAt = -1e9;
-  function rimOf() {
-    const W = el.clientWidth || innerWidth, H = el.clientHeight || innerHeight;
-    try { const r = now && now.inst && now.inst.rim && now.inst.rim(); if (r && r.r > 0) return r; } catch (e) { /* no rim given */ }
-    return { x: W / 2, y: H / 2, r: Math.min(W, H) * 0.42 };
-  }
-  function camAt(f) {                                         // the sheet's camera, f of the way down into the eye
+  const K1 = 0.3, LAMC = 3.84, KCAM = 0.4;                  // the camera closes on the eye at this rate (per unit of k): the ring is off the sheet a little before K1, and the camera stops at KCAM
+  let kT = 0, fly = null, lastKp = -1, shutAt = -1e9, gone = false, eyeLast = null;
+  function camAt(kk) {                                        // the sheet's camera, for k of the way in
     if (!fly) return;
-    const d = fly.d0 * Math.pow(fly.d1 / fly.d0, f), c = sm(0, 0.6, f);
-    cam.d = goal.d = d;
+    const z = Math.exp(-LAMC * Math.min(kk, KCAM)), c = sm(0, 0.72 * K1, kk), q = sm(0, 0.8 * K1, kk);
+    cam.d = goal.d = fly.d0 * z; cam.pitch = goal.pitch = fly.p0 + (fly.p1 - fly.p0) * q;
     for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i] + (fly.e[i] - fly.t0[i]) * c;
     try { lastTouch = perf() + 2; } catch (e) { /* no idle drift to hold off */ }
   }
+  /* the eye as it is on the sheet now, in the far side's own box: the dark opening seen through it (centre, radius, how
+     soft its edge), and the bottom of it. The opening stays inside the ring while the ring is in sight, and is all there is once it is not. */
+  function eyeNow() {
+    const Wh = lay && lay.whirl; if (!Wh || !fly) return null;
+    let C = null, Bm = null;
+    try { let q = project(Wh.c); if (q) C = [q[0], q[1], q[2]]; q = project(fly.b); if (q) Bm = [q[0], q[1]]; } catch (e) { return null; }
+    if (!C || !Bm) return null;
+    const Wd = el.clientWidth || innerWidth, Hd = el.clientHeight || innerHeight, diag = Math.hypot(Wd, Hd);
+    const rho = Wh.r0 * vh / (2 * Math.tan(FOV / 2) * Math.max(C[2], 1e-6));
+    const x = Bm[0] + fly.ox, y = Bm[1] + fly.oy, r = rho * (0.36 + 0.64 * sm(0.2 * diag, diag, rho)), f = 0.5 * r;
+    const far = Math.max(Math.hypot(x, y), Math.hypot(Wd - x, y), Math.hypot(x, Hd - y), Math.hypot(Wd - x, Hd - y));
+    return { x, y, r, f, bx: x, by: y, open: r - f > far + 2, rho, diag };
+  }
   function apply() {
-    const kp = sm(0.5, 1, k);
-    el.style.setProperty('--fb', (fly ? 0.88 * sm(0.42, 0.72, k) : 0.94 * sm(0.02, 0.5, k)).toFixed(3));
-    el.style.setProperty('--fu', sm(0.86, 1, k).toFixed(3));
-    if (fly) camAt(sm(0, 0.56, k));
-    if (now && Math.abs(kp - lastKp) > 0.0008) {
-      lastKp = kp; now.host.classList.add('in');
-      if (now.inst && now.inst.reveal) now.inst.reveal(kp); else now.host.style.opacity = kp.toFixed(3);
+    if (fly) {
+      camAt(k);
+      let e = k < KCAM + 0.02 ? eyeNow() : null;
+      if (e && !e.open) eyeLast = e; else if (!e && k < K1 * 0.6 && eyeLast) e = eyeLast;      // (a frame with nothing to measure, early on: as it last was)
+      gone = !e || e.open;
+      const own = !!(now && now.inst && now.inst.arrive);                 // the galaxy brings its own dark through the eye; another plate (going back out from it) has the shell's
+      el.style.setProperty('--fb', own ? (gone ? '1' : '0') : sm(0.08, 0.45, k).toFixed(3));
+      if (now) {
+        now.host.style.transition = 'none'; now.host.classList.add('in');
+        const b = eyeLast || { bx: (el.clientWidth || innerWidth) / 2, by: (el.clientHeight || innerHeight) / 2 };
+        if (now.inst && now.inst.arrive) now.inst.arrive(k, gone ? { x: 0, y: 0, r: 0, f: 0, bx: b.bx, by: b.by } : e);
+        else if (now.inst && now.inst.reveal) now.inst.reveal(sm(0.3, 1, k));
+      }
+      el.style.setProperty('--fu', sm(0.9, 1, k).toFixed(3));
+    } else {
+      const kp = sm(0.25, 1, k); gone = k > 0.8;
+      el.style.setProperty('--fb', sm(0.02, 0.5, k).toFixed(3)); el.style.setProperty('--fu', sm(0.88, 1, k).toFixed(3));
+      if (now && Math.abs(kp - lastKp) > 0.0008) { lastKp = kp; now.host.classList.add('in'); if (now.inst && now.inst.reveal) now.inst.reveal(kp); else now.host.style.opacity = kp.toFixed(3); }
     }
     ring.style.display = 'none';
   }
@@ -5903,7 +5999,8 @@ var Far = (function () {
     if (state !== 'revealing') return;
     if (auto) kT = Math.max(0, Math.min(1, kT + auto * dt / (auto > 0 ? 2.6 : 1.8)));
     else if (t - lastWheel > 1600 && kT >= 0.5 && kT < 1) kT = Math.min(1, kT + dt * 0.3);   // left past half-way, it finishes on its own, slowly
-    k += (kT - k) * (1 - Math.exp(-dt * 5)); if (Math.abs(kT - k) < 0.0015) k = kT;
+    const vmax = (fly ? 0.42 : 0.6) * dt;                        // never faster than this, however hard the wheel is thrown: the way in takes its time
+    k += Math.max(-vmax, Math.min(vmax, (kT - k) * (1 - Math.exp(-dt * 5)))); if (Math.abs(kT - k) < 0.0015) k = kT;
     apply();
     if (k >= 1) { settleOpen(); return; }
     if (k <= 0 && kT <= 0) { shut(); return; }
@@ -5914,12 +6011,13 @@ var Far = (function () {
     e.preventDefault(); e.stopPropagation();
     /* the same way round as the sheet: the wheel turned in (deltaY < 0, as a pinch out on a trackpad) goes further in */
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 8 : 1);
-    kT = Math.max(0, Math.min(1, kT - Math.max(-0.06, Math.min(0.06, dy * 0.0011)))); lastWheel = performance.now(); auto = 0; kick();
+    const step = -Math.max(-0.06, Math.min(0.06, dy * 0.0011));
+    kT = Math.max(0, Math.min(1, kT + step)); lastWheel = performance.now(); if (auto && Math.sign(step) !== Math.sign(auto)) auto = 0; kick();      // a turn the same way as it is already going leaves it going; a turn against it takes the lead
   }
-  function settleOpen() { state = 'open'; auto = 0; k = kT = 1; B.classList.remove('faring'); el.style.setProperty('--fb', fly ? '0.88' : '0.94'); el.style.setProperty('--fu', '1'); }
+  function settleOpen() { state = 'open'; auto = 0; k = kT = 1; gone = true; B.classList.remove('faring'); el.style.setProperty('--fb', '1'); el.style.setProperty('--fu', '1'); if (now) { now.host.style.transition = ''; if (fly && now.inst && now.inst.arrive) now.inst.arrive(1, null); } }
   function shut() {
     state = 'closed'; auto = 0; k = kT = 0; lastKp = -1; shutAt = performance.now(); B.classList.remove('far', 'faring'); el.setAttribute('aria-hidden', 'true');
-    if (fly) { cam.d = goal.d = fly.d0; for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i]; fly = null; }
+    if (fly) { cam.d = goal.d = fly.d0; cam.pitch = goal.pitch = fly.p0; for (let i = 0; i < 3; i++) cam.t[i] = goal.t[i] = fly.t0[i]; fly = null; } gone = false; eyeLast = null;
     if (now) { try { now.inst && now.inst.stop && now.inst.stop(); } catch (e) { /* gone already */ } now.host.remove(); now = null; }
     stage.textContent = '';
   }
@@ -5928,13 +6026,14 @@ var Far = (function () {
     if (!(window.WitPlaces && WitPlaces[id])) return false;
     fly = null;
     if (eyeHere) {                                            // at the eye: the sheet's own camera will carry the way in
-      const Wh = lay && lay.whirl; const e = Wh && Wh.c ? Wh.c : cam.t;
-      fly = { d0: cam.d, d1: Math.max(0.0035, cam.d * 0.012), t0: [cam.t[0], cam.t[1], cam.t[2]], e: [e[0], e[1], e[2]] };
+      const Wh = lay && lay.whirl, c = Wh && Wh.c ? Wh.c : cam.t, dep = Wh && Wh.D ? Wh.D : 0, aim = [c[0], c[1] - 0.7 * dep, c[2]], bot = [c[0], c[1] - 3 * dep, c[2]];      // a little way down the eye is where the camera looks; its bottom, where the stars in it are, is further down
+      let ox = 0, oy = 0; try { const cv = document.getElementById('specimen').getBoundingClientRect(), fr = document.getElementById('win').getBoundingClientRect(); ox = cv.left - fr.left; oy = cv.top - fr.top; } catch (e) { /* the sheet fills the window */ }
+      fly = { d0: cam.d, t0: [cam.t[0], cam.t[1], cam.t[2]], e: aim, b: bot, p0: cam.pitch, p1: Math.max(cam.pitch, 1.42), ox, oy };
     }
     if (st.page !== 'brain') setPage('brain');
     B.classList.add('far', 'faring'); el.setAttribute('aria-hidden', 'false'); state = 'revealing';
     if (!mount(id, arg, false)) { shut(); return false; }
-    k = 0; kT = play ? 0 : 0.06; lastKp = -1; auto = play ? 1 : 0; lastWheel = performance.now(); apply(); kick();
+    k = 0; kT = play ? 0 : 0.05; lastKp = -1; gone = false; eyeLast = null; auto = play ? 1 : 0; lastWheel = performance.now(); apply(); kick();
     return true;
   }
   /* through the eye: called by the sheet on the turn of the wheel that reaches the eye; from then on the wheel leads */
@@ -5948,6 +6047,7 @@ var Far = (function () {
   function close(instant) {
     if (!el || state === 'closed') return;
     if (instant) { shut(); return; }
+    try { if (now && now.inst && now.inst.focus) now.inst.focus({}); } catch (e) { /* as it is */ }      // back to the whole plate first, so it leaves as it came
     state = 'revealing'; B.classList.add('faring'); auto = -1; kick();
   }
   /* the panel's way in: the plates, as far as they are open */
@@ -5965,7 +6065,7 @@ var Far = (function () {
     }
     elx.append(list);
   }
-  return { open, close, go, through, panel, covering: () => state === 'open' || (state === 'revealing' && k > 0.8), on: () => state !== 'closed', state: () => state, k: () => k, places: PLACES };
+  return { open, close, go, through, panel, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
 })();
 if (typeof window === 'object') window.__far = Far;
 /* Wit · the far side · PLATE I · THE GALAXY
@@ -5974,8 +6074,17 @@ if (typeof window === 'object') window.__far = Far;
    Made from the line study "The annotated galaxy" (study/lines/galaxy.js, its PLATE III): the same point-sprite stars,
    the same plate language (hairline circles, a graduated outer ring with ticks and numbers, names set along the arms,
    catalogue labels on leader lines with glyph-shaped halos, a scale bar, spaced-mono corner notes, one gold accent),
-   the same loupe with its thin-film ring, and the same slow differential drift of starlight through a fixed arm pattern.
-   What changed: the Milky Way model is gone. Every point of light is the person's record.
+   and the same slow differential drift of starlight through a fixed arm pattern.
+   What changed: the Milky Way model is gone. Every point of light is the person's record. There is no magnifying glass:
+   to see more, come closer (the wheel); a star under the pointer gets a reticle and its name.
+
+   How it arrives (arrive(k, eye), led by the wheel on the way in through the eye)
+   - It is first seen far off, through the eye, at the bottom of it: small, in the dark that deepens as you come.
+   - Its lights come out the way stars do at nightfall, or as a galaxy resolves when you near it: the brightest first
+     (the most linked notes), then the fainter notes, the chats, and last the faint light of the words. A light that has
+     just come out scintillates for a moment, in brightness and in colour (the thin-film colours), and then is steady.
+   - It is still a deep, loose cloud, its arms not yet wound: coming nearer it settles into its plane and winds up.
+   - Only when it is nearly there does the plate ink itself in: the ring, the circles, the names.
 
    How the record maps onto the galaxy
    - Radius is time. The newest entry sits at the centre; going outward is going back, and the oldest entry is at the rim.
@@ -5991,14 +6100,14 @@ if (typeof window === 'object') window.__far = Far;
    - The faint unresolved starlight is the words: one point for every ~9 words, born on its arm's centre line beside its
      entry and spread along the arm (so each arm is a continuous ribbon and the lanes between stay dark), drifting slowly along
      its orbit (faster than the arms inside corotation, slower outside, still in the bar) and fading, as stars move through
-     spiral arms. Under the loupe the words resolve twice as finely.
+     spiral arms. From close to, the words resolve more finely.
    - The outer ring is graduated in months along one arm (the largest, or the focused one): the month written at each
      position angle on that arm. Dotted sight lines show where each year crosses it.
    - Catalogue labels mark the most-linked notes (about six at rest, more as you come closer), numbered W-0001… in the order
      they were written.
 
    Plain script, no libraries, no network. WebGL2 for the light, Canvas 2D for the plate (drawn once per view into textures).
-   WitPlaces.galaxy.mount(host, rec, api, arg) -> { stop, resize, focus, reveal, rim }.
+   WitPlaces.galaxy.mount(host, rec, api, arg) -> { stop, resize, focus, reveal, arrive, rim }.
 */
 (function () {
   'use strict';
@@ -6008,7 +6117,6 @@ if (typeof window === 'object') window.__far = Far;
   const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const RB = 0.24;          // edge of the bulge and bar, as a fraction of the disc radius
   const RL = 1.085;         // the outer graduated ring
-  const MAG = 4.5;          // the loupe
   const BAR = 62 * DEG;     // position angle of the bar
   const CAP = 150000;       // most entries drawn as points (above it: every note and a sample of the chats)
   const DUST_MAX = 140000;  // most points of faint starlight
@@ -6070,12 +6178,14 @@ if (typeof window === 'object') window.__far = Far;
 
   const STAR_VS = `#version 300 es
 precision highp float; precision highp int;
-in vec4 a_p;   // kind (0 note, 1 chat, 2 starlight), space, x | entry, y | phase
-in vec4 a_q;   // radius (css px), alpha, life (s), depth (deep starlight shows only in the loupe)
+in vec4 a_p;   // kind (0 note, 1 chat, 2 starlight, 3 a star of the field on the way in), space, x | entry, y | phase
+in vec4 a_q;   // radius (css px), alpha, then for notes and chats: when it comes out (0..1), how deep it lies (-1..1); for starlight: life (s), depth (the deepest shows only from close to)
 in vec3 a_c;
-uniform float u_t, u_k, u_dpr, u_sizeMul, u_alphaMul, u_deep, u_focus, u_dim, u_V0, u_Rc, u_arc, u_front, u_lightOnly;
+uniform float u_t, u_k, u_dpr, u_sizeMul, u_alphaMul, u_deep, u_focus, u_dim, u_V0, u_Rc, u_arc, u_lit, u_tw, u_field;
 uniform vec2 u_view, u_scr, u_res;
-uniform vec3 u_clip;
+uniform vec4 u_ps;     // the approach: how far off (1 at rest), how deep the cloud still is, how far the arms are unwound (rad), the floor of the faint light
+uniform vec4 u_ap;     // the eye it is seen through: centre, radius, feather (device px); radius 0: none
+uniform vec3 u_rc[4];  // the colours a light passes through as it comes out
 uniform highp sampler2D u_sites;
 out vec3 v_c; out float v_a; out float v_r; out float v_size;
 uint hash(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
@@ -6084,9 +6194,14 @@ float h01(uint x) { return float(hash(x) & 16777215u) / 16777216.0; }
 uniform float u_RB;
 float omegaRel(float R) { return (u_V0 / max(R, 0.01) - u_V0 / u_Rc) * smoothstep(0.85 * u_RB, 1.5 * u_RB, R); }
 void main() {
-  float kind = a_p.x, alpha = a_q.y; vec2 xy;
-  if (kind < 1.5) { if (u_lightOnly > 0.5) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; } xy = a_p.zw; }
-  else {
+  float kind = a_p.x, alpha = a_q.y, tau, zd, ahead = 0.0; vec2 xy;
+  uint hv = hash(uint(gl_VertexID) * 2654435761u);
+  if (kind < 1.5) { xy = a_p.zw; tau = a_q.z; zd = a_q.w; }
+  else if (kind > 2.5) {
+    // the field between the eye and the galaxy: each star at its own depth, passed on the way and left behind
+    xy = a_p.zw; tau = a_q.z; zd = 0.0; ahead = u_ps.x - a_q.w;
+    alpha *= u_field * smoothstep(0.05, 0.4, ahead) * min(1.5, 0.22 + 1.0 / max(ahead, 0.2));
+  } else {
     // starlight: born near its entry, drifts along its orbit, fades, and is born again (a new place each time)
     float life = a_q.z, u = u_t / life + a_p.w, gen = floor(u), age = u - gen;
     uint h = hash(uint(gl_VertexID) * 747796405u ^ hash(uint(int(gen) + 65536)));
@@ -6101,24 +6216,39 @@ void main() {
     xy = R * vec2(cos(th), sin(th));
     alpha *= smoothstep(0.0, 0.08, age) * pow(1.0 - age, 1.2);
     if (a_q.w > 0.8) alpha *= u_deep;
+    tau = 0.3 + 0.48 * h01(hv ^ 0x51ed270bu); zd = (h01(hv ^ 0x2545f491u) - 0.5) * 1.3;
   }
   if (u_focus > -0.5) alpha *= abs(a_p.y - u_focus) > 0.5 ? u_dim : 1.3;
-  alpha *= 1.0 - smoothstep(u_front - 0.07, u_front, length(xy));     // the reveal: light emerges from the centre outward
-  vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * u_dpr;
-  float r = a_q.x * u_sizeMul * u_dpr;
+  // coming out: not there, then there and unsteady (fresh), then steady
+  float x = (u_lit - tau) / 0.2, on = smoothstep(0.0, 0.16, x), fresh = (1.0 - smoothstep(0.12, 1.0, x)) * step(0.0, x);
+  if (kind > 1.5 && kind < 2.5) { on = max(on, u_ps.w); fresh *= 0.85; }               // from far off the faint light is one unresolved glow
+  alpha *= on;
+  if (alpha < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+  vec3 col = a_c;
+  if (fresh > 0.002) {
+    float ph = h01(hv) * 6.2831853, h2 = h01(hv ^ 0x9e3779b9u);
+    float f = 0.6 * sin(u_t * (4.2 + 3.6 * h2) + ph) + 0.4 * sin(u_t * (9.0 + 5.0 * h2) + 1.7 * ph);
+    alpha *= mix(1.0, 0.3 + 0.7 * (1.0 + f), fresh * u_tw) * (1.0 + 0.85 * fresh);
+    float Rr = length(xy), hue = fract(Rr * 2.3 + 0.11 * sin(2.0 * atan(xy.y, xy.x) + 5.0 * Rr) - 1.4 * u_lit + 0.1 * h2 + (0.035 * u_t + 0.07 * f) * u_tw) * 4.0; int i0 = int(hue);
+    col = mix(a_c, mix(u_rc[i0 & 3], u_rc[(i0 + 1) & 3], smoothstep(0.0, 1.0, fract(hue))), min(1.0, 1.1 * fresh));
+  }
+  // the approach: the arms not yet wound (the inner parts turn further), the cloud not yet flat, all of it still far off
+  if (u_ps.z != 0.0 && kind < 2.5) { float a = u_ps.z * (0.3 + 0.7 / (0.4 + 2.4 * length(xy))), c = cos(a), sn = sin(a); xy = vec2(c * xy.x - sn * xy.y, sn * xy.x + c * xy.y); }
+  float sc = kind > 2.5 ? 1.0 / max(ahead, 0.04) : 1.0 / (u_ps.x * max(0.3, 1.0 - zd * u_ps.y));
+  vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * sc * u_dpr;
+  if (u_ap.z > 0.0) alpha *= 1.0 - smoothstep(u_ap.z - u_ap.w, u_ap.z, distance(s, u_ap.xy));
+  float r = a_q.x * u_sizeMul * u_dpr * (1.0 + 0.55 * fresh) * (kind > 2.5 ? clamp(0.7 + 0.45 / max(ahead, 0.2), 0.7, 1.75) : 1.0);
   float size = 2.0 * max(r, 0.5) + 2.0;
-  if (alpha < 0.003 || (u_clip.z > 0.0 && distance(s, u_clip.xy) > u_clip.z + size)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
-  v_c = a_c; v_a = alpha * u_alphaMul; v_r = r; v_size = size;
+  if (alpha < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+  v_c = col; v_a = alpha * u_alphaMul; v_r = r; v_size = size;
   gl_PointSize = size;
   gl_Position = vec4(s.x / u_res.x * 2.0 - 1.0, 1.0 - s.y / u_res.y * 2.0, 0.0, 1.0);
 }`;
   const STAR_FS = `#version 300 es
 precision highp float;
 in vec3 v_c; in float v_a; in float v_r; in float v_size;
-uniform vec3 u_clip; uniform vec2 u_res;
 out vec4 o;
 void main() {
-  if (u_clip.z > 0.0 && distance(vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y), u_clip.xy) > u_clip.z) discard;
   vec2 q = (gl_PointCoord - 0.5) * v_size; float d = length(q);
   float r = max(v_r, 0.5);
   float a = clamp(r + 0.5 - d, 0.0, 1.0) * min(1.0, v_r * v_r / 0.25) * v_a;
@@ -6128,7 +6258,7 @@ void main() {
   const QUAD_VS = `#version 300 es
 in vec2 a; uniform vec4 u_rect; uniform vec2 u_res; uniform vec4 u_uv; out vec2 v_uv;
 void main() { vec2 p = u_rect.xy + a * u_rect.zw; v_uv = u_uv.xy + a * u_uv.zw; gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0); }`;
-  // the plate's two layers. mode 1 is the graticule with the reveal's masks: the outer ring's hairlines fade in while its ticks
+  // the plate's two layers (and, mode 2, the dark of the eye it is first seen through). mode 1 is the graticule with the reveal's masks: the outer ring's hairlines fade in while its ticks
   // and numbers are drawn on clockwise from the top; the hairline circles inside appear from the centre outward.
   const QUAD_FS = `#version 300 es
 precision highp float;
@@ -6138,7 +6268,7 @@ uniform vec4 u_m;     // centre (device px, y down), outer ring radius, front of
 uniform vec2 u_rv;    // sweep of the ring's ticks and numbers (0..1), fade of the ring's hairlines
 void main() {
   vec2 f = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
-  if (u_mode == 2) { float d = distance(f, u_m.xy); o = vec4(0.0, 0.0, 0.0, clamp(u_m.z + 0.5 - d, 0.0, 1.0) * u_a); return; }
+  if (u_mode == 2) { o = vec4(0.0, 0.0, 0.0, (1.0 - smoothstep(u_m.z - u_m.w, u_m.z, distance(f, u_m.xy))) * u_a); return; }   // the dark inside the eye, soft at its edge
   vec4 c = texture(u_tex, v_uv) * u_a;
   if (u_mode == 1) {
     vec2 q = f - u_m.xy; float d = length(q), R = u_m.z, m;
@@ -6160,7 +6290,36 @@ void main() {
     const RINGC = Array.isArray(api.ring) && api.ring.length >= 4 ? api.ring : ['#ffb877', '#fff3e4', '#8cc4ff', '#c9a2ff'];
     const GOLD = hexRgb(RINGC[0]) || [1, 0.722, 0.467];
     const reduced = !!api.reduced;
-    let alive = true, K_ = typeof arg.reveal === 'number' ? clamp(arg.reveal, 0, 1) : 1;   // reveal k
+    let alive = true;
+    /* How much of the plate is there. At rest, all of it. On the way in through the eye (arrive) and when it is opened
+       from the panel (reveal) it comes by these numbers, and they only ever follow k, which the wheel leads:
+         dist  how far off the galaxy still is (1: where the plate is drawn from)     zeta  how deep its cloud of lights still is
+         rot   how far its arms are still unwound                                     lit   which lights are out; glow: the faint light's floor
+         ink   the plate's own lines and names                                        eye   the opening it is seen through, and how dark it is in there */
+    const A = { k: 1, dist: 1, zeta: 0, rot: 0, lit: 1, glow: 0, ink: 1, eye: null, dark: 0, free: true, gx: 0, gy: 0, bx: 0, by: 0, count: false, field: 0 };
+    const REST = { dist: 1, zeta: 0, rot: 0, lit: 1, glow: 0, ink: 1, eye: null, dark: 0, free: true, count: false, field: 0 };
+    // the way in (the same numbers as the shell's camera: the eye's ring is six times as large at K1, and gone)
+    const K1 = 0.3, KE = 0.94, LAMK = Math.log(6) / K1, LG = 0.5, UEND = 0.25, lin = (a, b, x) => clamp((x - a) / (b - a), 0, 1);
+    function distAt(k) {
+      if (k <= K1) return (LG + Math.exp(-LAMK * k)) / UEND;                    // up to the eye: the galaxy lies LG beyond it
+      // past it: on toward the galaxy, the pace taken up from where it was and brought to rest (a Hermite curve in log distance)
+      const u1 = LG + Math.exp(-LAMK * K1), y0 = Math.log(u1), y1 = Math.log(UEND), m0 = -LAMK * Math.exp(-LAMK * K1) / u1 * (KE - K1), t = lin(K1, KE, k), t2 = t * t, t3 = t2 * t;
+      return Math.exp(y0 * (2 * t3 - 3 * t2 + 1) + m0 * (t3 - 2 * t2 + t) + y1 * (3 * t2 - 2 * t3)) / UEND;
+    }
+    function setArrive(k, eye) {
+      k = clamp(+k || 0, 0, 1); A.k = k;
+      if (k >= 1) { Object.assign(A, REST); return; }
+      A.dist = distAt(k); A.zeta = 0.3 * (1 - sstep(0.18, 0.92, k)); A.rot = -1.15 * (1 - sstep(0.03, 0.94, k));
+      A.lit = lin(0.01, 0.91, k); A.glow = 0.2 * sstep(0, 0.1, k) * (1 - sstep(0.5, 0.9, k)); A.ink = lin(0.74, 1, k); A.count = true; A.field = 1;
+      if (eye) { if (eye.bx != null) { A.bx = eye.bx; A.by = eye.by; } A.eye = eye.r > 0 ? { x: eye.x, y: eye.y, r: eye.r, f: eye.f } : null; A.dark = A.eye ? sstep(0, 0.1, k) : 0; }
+      else { A.eye = null; A.dark = 0; A.bx = cx; A.by = cy; }
+      const e = sstep(0.06, 0.8, k); A.free = false; A.gx = A.bx + (cx - A.bx) * e; A.gy = A.by + (cy - A.by) * e;   // from the bottom of the eye to the middle of the plate
+    }
+    function setReveal(k) {
+      k = clamp(+k || 0, 0, 1); A.k = k;
+      if (k >= 1) { Object.assign(A, REST); return; }
+      Object.assign(A, REST, { dist: 1 + 0.2 * (1 - sstep(0, 0.9, k)), zeta: 0.2 * (1 - sstep(0.1, 0.9, k)), rot: -0.45 * (1 - sstep(0, 0.9, k)), lit: lin(0, 0.86, k), ink: lin(0.5, 1, k) });
+    }
 
     // ------------------------------------------------ DOM: the light (WebGL), the plate's corner notes, the live layer
     const wrap = document.createElement('div');
@@ -6173,7 +6332,7 @@ void main() {
     if (!gl) {
       const r = wrap.getBoundingClientRect(); over.width = r.width; over.height = r.height;
       octx.font = `9px ${MONO}`; octx.fillStyle = 'rgba(255,243,228,0.5)'; octx.textBaseline = 'middle'; spacedDraw(octx, 'PLATE I · THIS PLATE NEEDS WEBGL2', 32, 40, 1.6, 0, false);
-      return { stop() { wrap.remove(); }, resize() {}, focus() {}, reveal() {}, rim() { return { x: r.width / 2, y: r.height / 2, r: Math.min(r.width, r.height) * 0.43 }; } };
+      return { stop() { wrap.remove(); }, resize() {}, focus() {}, reveal() {}, arrive() {}, rim() { return { x: r.width / 2, y: r.height / 2, r: Math.min(r.width, r.height) * 0.43 }; } };
     }
 
     // =============================================== the record -> the galaxy
@@ -6346,7 +6505,7 @@ void main() {
     const dTarget = Math.min(DUST_MAX, Wtot / 7), WPD = dTarget >= 1 ? Math.max(6, Wtot / dTarget) : Infinity;
     const nd = new Uint8Array(n); let ND = 0;
     for (let e = 0; e < n; e++) if (use[e]) { const c = Math.min(40, Math.floor(WD[e] / WPD + h01(e * 13 + 5))); nd[e] = c; ND += c; }
-    const NV = nUse + ND, VB = new Float32Array(NV * 11), eRad = new Float32Array(n);
+    const NF = 2200, NV = nUse + ND + NF, VB = new Float32Array(NV * 11), eRad = new Float32Array(n), eTau = new Float32Array(n).fill(9);
     const gainD = clamp(Math.pow(9000 / Math.max(1, nUse), 0.35), 0.4, 1), gainN = clamp(Math.pow(9000 / Math.max(1, nUse), 0.3), 0.45, 1);
     let vi = 0;
     // the bulge and bar in the study's warm gold, blending into the disc's colours at the bulge's edge
@@ -6357,10 +6516,10 @@ void main() {
       const q = clamp((t1 - T[e]) / span, 0, 1), s = spOf(e), sc = s >= 0 ? scol[s] : WARM, df = densF(e);
       if (!CH[e]) {
         const b = Math.log1p(DG[e]) / lmax, rad = 0.4 + 1.1 * Math.pow(b, 1.6);
-        eRad[e] = rad; put(0, s, ex[e], ey[e], rad, (0.5 + 0.5 * b) * gainN, 0, 0, mix3(mix3(ageCol(q), sc, 0.42), goldOf(e), goldK(e) * 0.85));
+        eRad[e] = rad; eTau[e] = 0.02 + 0.5 * Math.pow(1 - b, 1.3) + 0.06 * h01(e * 19 + 7); put(0, s, ex[e], ey[e], rad, (0.5 + 0.5 * b) * gainN, eTau[e], 2 * h01(e * 23 + 11) - 1, mix3(mix3(ageCol(q), sc, 0.42), goldOf(e), goldK(e) * 0.85));
       } else {
-        const rad = 0.3 + 0.13 * h01(e * 5 + 1); eRad[e] = rad;
-        put(1, s, ex[e], ey[e], rad, (0.3 + 0.22 * h01(e * 3 + 1)) * (0.72 + 0.28 * df) * gainD, 0, 0, mix3(mix3(mix3(ageCol(q), WARM, 0.3), sc, 0.3), goldOf(e), goldK(e) * 0.9));
+        const rad = 0.3 + 0.13 * h01(e * 5 + 1); eRad[e] = rad; eTau[e] = 0.26 + 0.48 * h01(e * 19 + 7);
+        put(1, s, ex[e], ey[e], rad, (0.3 + 0.22 * h01(e * 3 + 1)) * (0.72 + 0.28 * df) * gainD, eTau[e], 2 * h01(e * 23 + 11) - 1, mix3(mix3(mix3(ageCol(q), WARM, 0.3), sc, 0.3), goldOf(e), goldK(e) * 0.9));
       }
     }
     for (let e = 0; e < n; e++) {
@@ -6373,6 +6532,17 @@ void main() {
         put(2, s, e, h01(e * 31 + j * 17 + 3), (0.24 + 0.24 * b) * (re < RB ? 1.12 : 1), (0.26 + 0.5 * b) * (0.7 + 0.3 * df) * gainD * lift_, 14 + 14 * h01(e * 53 + j * 29 + 11), h01(e * 71 + j * 37 + 13), col);
       }
     }
+
+    // the field: a few stars between the eye and the galaxy, each passed at its own moment of the way in (spread evenly along it)
+    for (let i = 0; i < NF; i++) {
+      const rr = 8.5 * Math.sqrt(h01(i * 41 + 17)), th = TAU * h01(i * 59 + 29), b = Math.pow(h01(i * 67 + 31), 3), kk = 0.05 + 0.8 * (i + h01(i * 83 + 5)) / NF;
+      put(3, -1, rr * Math.cos(th), rr * Math.sin(th), 0.42 + 0.62 * b, 0.42 + 0.56 * b, 0.2 * h01(i * 97 + 3), distAt(kk), mix3([0.74, 0.85, 1.0], [1.0, 0.9, 0.76], h01(i * 101 + 43)));
+    }
+
+    // how many of the entries' lights are out at a given 'lit' (for the count shown on the way in)
+    const tauS = Float32Array.from(eTau).filter(v => v < 9).sort();
+    const litCount = lit => { let lo = 0, hi = tauS.length; const v = lit - 0.03; while (lo < hi) { const m_ = (lo + hi) >> 1; if (tauS[m_] <= v) lo = m_ + 1; else hi = m_; } return lo; };
+    const RC4 = new Float32Array(12); RINGC.slice(0, 4).forEach((h, i) => { const c = hexRgb(h) || WARM, L = lum(c); for (let j = 0; j < 3; j++) RC4[i * 3 + j] = clamp(L + (c[j] - L) * 1.6, 0, 1.2); });   // the ring's colours, a little purer
 
     // ------------------------------------------------ GL resources
     const starP = program(gl, STAR_VS, STAR_FS), quadP = program(gl, QUAD_VS, QUAD_FS);
@@ -6411,7 +6581,7 @@ void main() {
     }
 
     // =============================================== view, layout
-    let W = 0, H = 0, dpr = 1, cw = 0, chh = 0, K = 300, cx = 0, cy = 0, LR = 70;
+    let W = 0, H = 0, dpr = 1, cw = 0, chh = 0, K = 300, cx = 0, cy = 0;
     const view = { x: 0, y: 0, z: 1 }, vt = { x: 0, y: 0, z: 1 };
     const m2s = (mx, my, v = view) => [cx + (mx - v.x) * K * v.z, cy - (my - v.y) * K * v.z];
     const s2m = (sx, sy, v = view) => [v.x + (sx - cx) / (K * v.z), v.y - (sy - cy) / (K * v.z)];
@@ -6686,22 +6856,6 @@ void main() {
       plateV = { x: v.x, y: v.y, z: v.z }; plateOK = true;
     }
 
-    // ------------------------------------------------ the loupe's ring, drawn once per size
-    const ringCv = document.createElement('canvas'); let ringSize = 0;
-    function drawRing() {
-      const pad = 30, size = Math.ceil((LR + pad) * 2); ringSize = size;
-      ringCv.width = Math.ceil(size * dpr); ringCv.height = Math.ceil(size * dpr);
-      const x = ringCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); const c = size / 2;
-      const stops = [[0, RINGC[0]], [0.25, RINGC[1]], [0.5, RINGC[2]], [0.75, RINGC[3]], [1, RINGC[0]]];
-      if (x.createConicGradient) { const g = x.createConicGradient(-Math.PI / 2, c, c); for (const [o, s] of stops) g.addColorStop(o, s); x.strokeStyle = g; } else x.strokeStyle = RINGC[1];
-      x.globalAlpha = 0.85; x.lineWidth = 0.9; x.beginPath(); x.arc(c, c, LR, 0, TAU); x.stroke();
-      x.globalAlpha = 1; x.strokeStyle = 'rgba(255,243,228,0.3)'; x.lineWidth = 0.6; x.beginPath(); x.arc(c, c, LR + 6, 0, TAU); x.stroke();
-      for (let a = 0; a < 360; a += 5) { const len = a % 45 === 0 ? 5 : 2.5, s = Math.sin(a * DEG), q = Math.cos(a * DEG); x.strokeStyle = `rgba(255,243,228,${a % 45 === 0 ? 0.55 : 0.3})`; x.beginPath(); x.moveTo(c + s * (LR + 6), c - q * (LR + 6)); x.lineTo(c + s * (LR + 6 + len), c - q * (LR + 6 + len)); x.stroke(); }
-      x.strokeStyle = 'rgba(255,243,228,0.3)'; x.lineWidth = 0.6;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { x.beginPath(); x.moveTo(c + dx * 10, c + dy * 10); x.lineTo(c + dx * (LR - 8), c + dy * (LR - 8)); x.stroke(); }
-      for (let i = -4; i <= 4; i++) { if (!i) continue; const p = i * LR / 5; x.beginPath(); x.moveTo(c + p, c - 2); x.lineTo(c + p, c + 2); x.moveTo(c - 2, c + p); x.lineTo(c + 2, c + p); x.stroke(); }
-    }
-
     // ------------------------------------------------ size
     function measure() {
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -6709,19 +6863,18 @@ void main() {
       if (w === W && h === H) return false;
       W = w; H = h; cw = W / dpr; chh = H / dpr;
       for (const c of [canvas, furn, over]) { c.width = W; c.height = H; }
-      const mapR = Math.min(chh * 0.455, cw * (cw > 900 ? 0.33 : 0.46));
-      K = mapR * 0.946 / RL; cx = cw / 2; cy = chh / 2;
-      LR = clamp(Math.min(cw, chh) * 0.098, 58, 100); drawRing();
+      const mapR = Math.min((chh - 56) * 0.47, cw * (cw > 900 ? 0.33 : 0.46));
+      K = mapR * 0.946 / RL; cx = cw / 2; cy = (chh - 44) / 2 + 2;                 // a little above the middle: the atlas's bar of plates lies along the foot
       rebuild(); return true;
     }
     function rebuild() { furnBoxes = drawFurniture(); drawPlate(view); bFade = 1; aFade = 1; octxSig = ''; ovRect = null; }
 
     // =============================================== interaction
-    const ptr = { x: 0, y: 0, in: false }, lp = { x: 0, y: 0 };
-    let shown = 0, showT = 0, hover = -1, tip = null, drag = null, dragged = false, bFade = 1, bT = 1, aFade = 1, settleAt = 0, plateStale = false;
-    const revealed = () => K_ >= 0.97;
+    const ptr = { x: 0, y: 0, in: false };
+    let hover = -1, tip = null, drag = null, dragged = false, bFade = 1, bT = 1, aFade = 1, settleAt = 0, plateStale = false;
+    const revealed = () => A.k >= 0.97;
     function labelAt(px, py) {
-      if (!plateOK || bFade < 0.5 || K_ < 0.9) return null;
+      if (!plateOK || bFade < 0.5 || A.k < 0.9) return null;
       const [mx, my] = s2m(px, py), [qx, qy] = m2s(mx, my, plateV), inb = b => qx >= b[0] && qx <= b[2] && qy >= b[1] && qy <= b[3];
       for (const h of hitNotes) if (inb(h.box)) return { kind: 'note', e: h.e };
       for (const h of hitArms) if (h.boxes.some(inb)) return { kind: 'space', space: h.space, name: h.name, glyphs: h.glyphs, L: h.L };
@@ -6730,19 +6883,16 @@ void main() {
     }
     function updateHover() {
       tip = null; hover = -1;
-      if (!ptr.in || drag && dragged || !revealed()) { showT = 0; wrap.style.cursor = drag && dragged ? 'grabbing' : 'default'; return; }
+      if (!ptr.in || drag && dragged || !revealed()) { wrap.style.cursor = drag && dragged ? 'grabbing' : 'default'; return; }
       const lab = labelAt(ptr.x, ptr.y);
-      if (lab) { showT = 0; tip = lab; if (lab.kind === 'note') hover = lab.e; wrap.style.cursor = 'pointer'; return; }
-      const [mx, my] = s2m(ptr.x, ptr.y), Sv = K * view.z;
-      const inRing = Math.hypot(mx, my) < RL + 18 / Sv;
-      showT = inRing ? 1 : 0;
-      hover = nearest(mx, my, (inRing ? 9 / MAG : 6) / Sv);
+      if (lab) { tip = lab; if (lab.kind === 'note') hover = lab.e; wrap.style.cursor = 'pointer'; return; }
+      const [mx, my] = s2m(ptr.x, ptr.y);
+      hover = nearest(mx, my, 9 / (K * view.z));
       wrap.style.cursor = hover >= 0 ? 'pointer' : 'default';
     }
     const local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
     function onMove(ev) {
       const [x, y] = local(ev);
-      if (!ptr.in && shown < 0.02) { lp.x = x; lp.y = y; }
       ptr.x = x; ptr.y = y; ptr.in = true;
       if (drag) {
         const dx = x - drag.x, dy = y - drag.y;
@@ -6750,7 +6900,7 @@ void main() {
         if (dragged) { vt.x = drag.vx - dx / (K * vt.z); vt.y = drag.vy + dy / (K * vt.z); clampView(vt); view.x = vt.x; view.y = vt.y; settleAt = 0; plateStale = true; }
       }
       updateHover();
-      if (reduced) { lp.x = x; lp.y = y; shown = showT; render(); } else wake();
+      if (reduced) render(); else wake();
     }
     function onDown(ev) { if (ev.button !== undefined && ev.button !== 0) return; const [x, y] = local(ev); drag = { x, y, vx: vt.x, vy: vt.y }; dragged = false; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
     function onUp(ev) {
@@ -6761,12 +6911,22 @@ void main() {
       if (tip && tip.kind === 'space') { api.seen && api.seen('space', spaceId(tip.space)); api.go && api.go('nebula', { space: spaceId(tip.space) }); return; }
       if (hover >= 0) { api.open && api.open(hover); api.seen && api.seen('star', hover); }
     }
-    function onLeave() { ptr.in = false; if (!drag) { showT = 0; hover = -1; tip = null; } if (reduced) { shown = 0; render(); } else wake(); }
+    function onLeave() { ptr.in = false; if (!drag) { hover = -1; tip = null; } if (reduced) render(); else wake(); }
+    let wheelT = 0, outArmed = false, outAcc = 0, hold = false;
     function onWheel(ev) {
       if (!revealed()) return;
       ev.preventDefault();
-      const dy = clamp(ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1), -240, 240);
-      const z2 = clamp(vt.z * Math.exp(-dy * 0.0016), 1, 6); if (z2 === vt.z) return;
+      const dy = clamp(ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * (ev.ctrlKey ? 8 : 1), -240, 240);      // a pinch on a trackpad comes as the wheel with ctrl, in small steps
+      const nowT = performance.now(), fresh = nowT - wheelT > 180; wheelT = nowT;
+      if (hold) { if (fresh) hold = false; else return; }                 // the turn of the wheel that brought you in does not carry on into the plate
+      const z2 = clamp(vt.z * Math.exp(-dy * 0.0016), 1, 6);
+      if (z2 === vt.z) {
+        /* at the whole plate, drawing back further is the way back out through the eye: but only a turn of the wheel begun
+           afresh (not the tail of the one that brought the view out to here), and a good length of it */
+        if (dy > 0 && vt.z <= 1.0001 && api.back) { if (fresh) { outArmed = true; outAcc = 0; } if (outArmed) { outAcc += dy; if (outAcc > 320) { outArmed = false; outAcc = 0; api.back(); } } }
+        return;
+      }
+      outArmed = false; outAcc = 0;
       const [x, y] = local(ev), [mx, my] = s2m(x, y, vt);
       vt.x = mx - (x - cx) / (K * z2); vt.y = my + (y - cy) / (K * z2); vt.z = z2; clampView(vt);
       if (reduced) { Object.assign(view, vt); rebuild(); updateHover(); render(); } else { plateStale = true; settleAt = 0; wake(); }
@@ -6796,13 +6956,15 @@ void main() {
 
     // =============================================== drawing
     let t = 40, octxSig = '', ovRect = null, revealDirty = false;
-    function stars(v, scr, sizeMul, alphaMul, clip, deep, front, lightOnly = 0, tOff = 0) {
-      gl.useProgram(starP.p); const u = starP.u;
-      gl.uniform1f(u.u_t, t + tOff); gl.uniform1f(u.u_lightOnly, lightOnly); gl.uniform1f(u.u_dpr, dpr); gl.uniform2f(u.u_res, W, H);
+    function stars(v, scr, sizeMul, alphaMul) {
+      gl.useProgram(starP.p); const u = starP.u, e = A.eye;
+      gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_dpr, dpr); gl.uniform2f(u.u_res, W, H);
       gl.uniform1f(u.u_k, K * v.z); gl.uniform2f(u.u_view, v.x, v.y); gl.uniform2f(u.u_scr, scr[0], scr[1]);
-      gl.uniform1f(u.u_sizeMul, sizeMul); gl.uniform1f(u.u_alphaMul, alphaMul); gl.uniform3f(u.u_clip, clip[0], clip[1], clip[2]);
-      gl.uniform1f(u.u_deep, deep); gl.uniform1f(u.u_focus, focusSpace >= 0 ? focusSpace : -1); gl.uniform1f(u.u_dim, 0.45);
-      gl.uniform1f(u.u_V0, 0.0013); gl.uniform1f(u.u_Rc, 0.55); gl.uniform1f(u.u_arc, 0.012); gl.uniform1f(u.u_RB, RB); gl.uniform1f(u.u_front, front);
+      gl.uniform1f(u.u_sizeMul, sizeMul); gl.uniform1f(u.u_alphaMul, alphaMul);
+      gl.uniform1f(u.u_deep, sstep(1.5, 4, v.z)); gl.uniform1f(u.u_focus, focusSpace >= 0 ? focusSpace : -1); gl.uniform1f(u.u_dim, 0.45);
+      gl.uniform1f(u.u_V0, 0.0013); gl.uniform1f(u.u_Rc, 0.55); gl.uniform1f(u.u_arc, 0.012); gl.uniform1f(u.u_RB, RB);
+      gl.uniform1f(u.u_lit, A.lit); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_field, A.field); gl.uniform4f(u.u_ps, A.dist, A.zeta, A.rot, A.glow);
+      gl.uniform4f(u.u_ap, e ? e.x * dpr : 0, e ? e.y * dpr : 0, e ? e.r * dpr : 0, e ? e.f * dpr : 0); gl.uniform3fv(u.u_rc, RC4);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, siteTex); gl.uniform1i(u.u_sites, 1);
       gl.bindVertexArray(starVao); gl.drawArrays(gl.POINTS, 0, vi);
     }
@@ -6814,62 +6976,52 @@ void main() {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.u_tex, 0);
       gl.bindVertexArray(quadVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    // the reveal's stages
-    const stage = () => {
-      const k = K_;
-      return {
-        ringFade: sstep(0.0, 0.1, k), sweep: sstep(0.02, 0.26, k), circles: sstep(0.12, 0.42, k),
-        front: k >= 0.999 ? 9 : 1.12 * sstep(0.24, 0.78, k), labels: sstep(0.74, 0.9, k), corners: sstep(0.88, 1.0, k)
-      };
-    };
+    // the plate's own ink, in its order: the ring, its graduations swept on, the circles from the middle out, the names, the corner notes
+    const stage = () => { const i = A.ink; return { ringFade: sstep(0, 0.3, i), sweep: sstep(0.18, 0.8, i), circles: sstep(0.28, 0.85, i), labels: sstep(0.78, 0.96, i), corners: sstep(0.9, 1, i) }; };
     function render() {
       if (!alive) return;
-      if (measure()) {}
+      measure();
       const st = stage();
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (K_ <= 0) { furn.style.opacity = '0'; drawOverlay(); return; }
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      const zs = Math.pow(view.z, 0.3);
-      stars(view, [cx * dpr, cy * dpr], zs, 1, [0, 0, 0], 0, st.front);
+      if (A.k <= 0) { furn.style.opacity = '0'; drawOverlay(); return; }
+      const s = 1 / A.dist, gx = A.free ? cx : A.gx, gy = A.free ? cy : A.gy;
+      const at = (px, py) => [gx + (px - cx) * s, gy + (py - cy) * s];        // where a point of the plate at rest is drawn now
+      gl.enable(gl.BLEND);
+      if (A.eye && A.dark > 0.003) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); quad(texA, [0, 0, W, H], [0, 0, 1, 1], A.dark, 2, [A.eye.x * dpr, A.eye.y * dpr, A.eye.r * dpr, A.eye.f * dpr], [0, 0]); }
+      gl.blendFunc(gl.ONE, gl.ONE);
+      // far off, each light is fainter and finer (not by the full inverse square: it has to be seen)
+      stars(view, [gx * dpr, gy * dpr], Math.pow(view.z, 0.3) * (0.74 + 0.26 * Math.min(1, s)), Math.min(1, 1.18 * Math.pow(s, 0.62)));
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      if (plateOK) {
+      if (plateOK && A.ink > 0.003) {
         // the plate as drawn for plateV, carried to the current view while the view moves
-        const sc = view.z / plateV.z, [ox, oy] = m2s(...s2m(0, 0, plateV));
-        const rect = [ox * dpr, oy * dpr, W * sc, H * sc], [gx, gy] = m2s(0, 0), RR = RL * K * view.z;
-        quad(texA, rect, [0, 0, 1, 1], aFade, 1, [gx * dpr, gy * dpr, RR * dpr, (st.circles * (RR + 30)) * dpr], [st.sweep, st.ringFade]);
+        const sc = view.z / plateV.z, [ox, oy] = at(...m2s(...s2m(0, 0, plateV)));
+        const rect = [ox * dpr, oy * dpr, W * sc * s, H * sc * s], [qx, qy] = at(...m2s(0, 0)), RR = RL * K * view.z * s;
+        quad(texA, rect, [0, 0, 1, 1], aFade, 1, [qx * dpr, qy * dpr, RR * dpr, (st.circles * (RR + 30)) * dpr], [st.sweep, st.ringFade]);
         const la = st.labels * bFade; if (la > 0.003) quad(texB, rect, [0, 0, 1, 1], la, 0, [0, 0, 0, 0], [0, 0]);
       }
       furn.style.opacity = String(st.corners);
-      if (shown > 0.01 && revealed()) {
-        const Rr = LR * dpr, LX = lp.x * dpr, LY = lp.y * dpr;
-        quad(texA, [LX - Rr - 2, LY - Rr - 2, 2 * Rr + 4, 2 * Rr + 4], [0, 0, 1, 1], shown, 2, [LX, LY, Rr, 0], [0, 0]);
-        gl.blendFunc(gl.ONE, gl.ONE);
-        const [mx, my] = s2m(lp.x, lp.y);
-        // under the glass the words' starlight resolves twice as finely: a second exposure of it, at another phase
-        stars({ x: mx, y: my, z: view.z * MAG }, [LX, LY], 1.6 * zs, 1.25 * shown, [LX, LY, Rr - 0.5 * dpr], 1, 9);
-        stars({ x: mx, y: my, z: view.z * MAG }, [LX, LY], 1.45 * zs, 1.0 * shown, [LX, LY, Rr - 0.5 * dpr], 1, 9, 1, 517.3);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      }
       gl.bindVertexArray(null);
       drawOverlay();
     }
 
-    // ------------------------------------------------ the live layer: inside the loupe, its ring and readout, hover labels
+    // ------------------------------------------------ the live layer: the reticle and name of the star under the pointer, a lit label, the count on the way in
     function drawOverlay() {
-      const sig = [K_ >= 0.97, shown.toFixed(3), lp.x.toFixed(1), lp.y.toFixed(1), hover, tip && (tip.kind + (tip.e ?? tip.space)), ptr.x | 0, ptr.y | 0, view.x.toFixed(5), view.y.toFixed(5), view.z.toFixed(4), W, H].join('|');
+      const cnt = A.count && A.k > 0.02 && A.k < 0.96 ? litCount(A.lit) : -1, ca = cnt >= 0 && !A.eye ? sstep(0.26, 0.38, A.k) * (1 - sstep(0.8, 0.93, A.k)) : 0;
+      const sig = [revealed(), cnt, ca.toFixed(2), hover, tip && (tip.kind + (tip.e ?? tip.space)), ptr.x | 0, ptr.y | 0, view.x.toFixed(5), view.y.toFixed(5), view.z.toFixed(4), W, H].join('|');
       if (sig === octxSig) return; octxSig = sig;
-      // clear only what was drawn last time (the loupe and its readout, or a tip)
+      // clear only what was drawn last time
       const x = octx; x.setTransform(1, 0, 0, 1, 0, 0);
       if (ovRect) x.clearRect(ovRect[0], ovRect[1], ovRect[2], ovRect[3]); else x.clearRect(0, 0, W, H);
       ovRect = [0, 0, 0, 0]; x.setTransform(dpr, 0, 0, dpr, 0, 0);
       const mark = (x0, y0, x1, y1) => { x0 = Math.max(0, Math.floor(x0 * dpr)); y0 = Math.max(0, Math.floor(y0 * dpr)); x1 = Math.min(W, Math.ceil(x1 * dpr)); y1 = Math.min(H, Math.ceil(y1 * dpr)); ovRect = [x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)]; };
-      if (!revealed()) return;
-      if (shown > 0.01) mark(lp.x - 440, lp.y - LR - 120, lp.x + 440, lp.y + LR + 120);
-      else if (tip || hover >= 0) mark(ptr.x - 480, ptr.y - 240, ptr.x + 580, ptr.y + 240);
       x.textBaseline = 'middle'; x.lineCap = 'round';
-      const font = `${FPX}px ${MONO}`, small = `8px ${MONO}`;
-      if (shown > 0.01) drawLoupe(x, font, small);
-      else if (tip || hover >= 0) drawTip(x, font);
+      const font = `${FPX}px ${MONO}`;
+      if (!revealed()) {
+        // on the way in: how many of the record's lights are out so far. It follows the wheel, like everything else here
+        if (ca > 0.01) { const yy = chh - 30; mark(cx - 260, yy - 12, cx + 260, yy + 12); x.font = font; inked(x, `${fmtN(cnt)} OF ${fmtN(tauS.length)} STARS RESOLVED`, cx, yy, css(WARM, 0.5 * ca), 0.5, FPX * 0.3, 3); }
+        return;
+      }
+      if (tip || hover >= 0) { mark(ptr.x - 520, ptr.y - 240, ptr.x + 620, ptr.y + 240); drawTip(x, font); }
     }
     function infoLines(e) {
       const s = spOf(e), fo = rec.folders && rec.folders[FO[e]], where = (s >= 0 ? spaceName(s) : '') + (fo && fo.label && String(fo.label).toUpperCase() !== (s >= 0 ? spaceName(s) : '') ? ' / ' + String(fo.label).toUpperCase() : '');
@@ -6877,94 +7029,48 @@ void main() {
       const sub = `${fmtDate(T[e])} · ${where}` + (CH[e] ? '' : ` · ${fmtN(DG[e])} LINK${DG[e] === 1 ? '' : 'S'}`);
       return [head, sub];
     }
-    function block(x, lines, px, py, align, font) {
-      x.font = font; const ws = lines.map(l => spacedW(x, l[0], 1.3)), w = Math.max(...ws);
-      let bx = px - w * align; bx = clamp(bx, 8, cw - w - 8);
-      x.fillStyle = 'rgba(0,0,0,0.78)'; x.fillRect(bx - 6, py - 8, w + 12, lines.length * 13 + 3);
-      lines.forEach((l, i) => { x.fillStyle = css(l[2] || WARM, l[1]); spacedDraw(x, l[0], bx, py + i * 13, 1.3, 0, false); });
+    // the star under the pointer: a reticle on it, a leader away from the middle of the plate, its name and date
+    function reticle(x, e, font) {
+      const [px, py] = m2s(ex[e], ey[e]), R = 6 + eRad[e], [gx, gy] = m2s(0, 0), gold = e === marker;
+      x.strokeStyle = css(gold ? GOLD : WARM, 0.85); x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, R, 0, TAU); x.stroke();
+      x.strokeStyle = css(WARM, 0.5); x.lineWidth = 0.6; x.beginPath();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { x.moveTo(px + dx * (R + 3), py + dy * (R + 3)); x.lineTo(px + dx * (R + 6.5), py + dy * (R + 6.5)); }
+      x.stroke();
+      let ang = Math.atan2(py - gy, px - gx); if (Math.hypot(px - gx, py - gy) < 4) ang = -Math.PI / 4;
+      if (Math.abs(Math.sin(ang)) > 0.94) ang += ang > 0 ? -0.5 : 0.5;          // not straight up or down: the label would sit on the leader
+      const [l1, l2] = infoLines(e); x.font = font; const w = Math.max(spacedW(x, l1, SPC), spacedW(x, l2, SPC));
+      /* the name goes straight out from the middle of the plate where that is clear; where the plate has already written
+         something there (the star's own catalogue label, an arm's name, a corner note) the leader turns, then lengthens */
+      const taken = (bFade > 0.5 && !plateStale ? [...hitNotes.map(h => h.box), ...hitSpaces.map(h => h.box), ...hitArms.flatMap(h => h.boxes)] : []).concat(furnBoxes);
+      const over = b => { let o = 0; for (const q of taken) { const ix = Math.min(b[2], q[2]) - Math.max(b[0], q[0]), iy = Math.min(b[3], q[3]) - Math.max(b[1], q[1]); if (ix > 0 && iy > 0) o += ix * iy; } return o; };
+      let best = null;
+      search: for (const len of [22, 38, 56, 78]) for (const da of [0, 0.7854, -0.7854, 1.5708, -1.5708, 2.3562, -2.3562, Math.PI]) {
+        const a = ang + da, ax = px + Math.cos(a) * (R + len), ay = py + Math.sin(a) * (R + len), right = Math.cos(a) >= 0, tx = ax + (right ? 14 : -14);
+        const b = right ? [tx - 3, ay - 8, tx + w + 3, ay + 21] : [tx - w - 3, ay - 8, tx + 3, ay + 21];
+        if (b[0] < 8 || b[2] > cw - 8 || b[1] < 8 || b[3] > chh - 8) continue;
+        const o = over(b); if (!best || o < best.o) best = { a, ax, ay, right, tx, o };
+        if (o === 0) break search;
+      }
+      if (!best) { const right = px < cw / 2, ax = px + (right ? 1 : -1) * (R + 22), ay = clamp(py, 14, chh - 28); best = { a: right ? 0 : Math.PI, ax, ay, right, tx: ax + (right ? 14 : -14) }; }
+      const { a, ax, ay, right, tx } = best;
+      x.strokeStyle = css(WARM, 0.4); x.lineWidth = 0.55; x.beginPath(); x.moveTo(px + Math.cos(a) * R, py + Math.sin(a) * R); x.lineTo(ax, ay); x.lineTo(ax + (right ? 10 : -10), ay); x.stroke();
+      inked(x, l1, tx, ay, css(gold ? GOLD : WARM, 0.92), right ? 0 : 1, SPC, 3); inked(x, l2, tx, ay + 13, css(WARM, 0.55), right ? 0 : 1, SPC, 3);
     }
     function drawTip(x, font) {
-      let lines;
       if (tip && tip.kind === 'space') {
-        const s = tip.space; lines = [[`${spaceName(s)} · ${fmtN(cntS[s])} ENTRIES`, 0.9, mix3(WARM, lcol[s], 0.7)], ['OPEN ITS NEBULA →', 0.5]];
+        const s = tip.space; let y0 = ptr.y - 12, y1 = ptr.y + 12;
         if (tip.glyphs) {   // the name, lit
           x.font = font; x.textBaseline = 'middle'; const L = lanes[tip.L];
           for (const pass of [0, 1]) for (const [ch, gx0, gy0, ang] of tip.glyphs) {
             const [gx, gy] = m2s(...s2m(gx0, gy0, plateV)); x.save(); x.translate(gx, gy); x.rotate(ang);
             if (pass === 0) { x.strokeStyle = 'rgba(0,0,0,0.95)'; x.lineWidth = 3.4; x.lineJoin = 'round'; x.strokeText(ch, 0, 0); } else { x.fillStyle = css(mix3(WARM, L.lc, 0.5), 1); x.fillText(ch, 0, 0); }
-            x.restore();
+            x.restore(); y0 = Math.min(y0, gy - 8); y1 = Math.max(y1, gy + 8);
           }
         }
-      }
-      else if (hover >= 0) { const [a, b] = infoLines(hover); lines = [[a, 0.92], [b, 0.55]]; if (!tip) { const [px, py] = m2s(ex[hover], ey[hover]); x.strokeStyle = css(WARM, 0.85); x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, 5, 0, TAU); x.stroke(); } }
-      if (!lines) return;
-      let y0 = ptr.y - 12, y1 = ptr.y + 12;
-      if (tip && tip.glyphs) for (const [, gx0, gy0] of tip.glyphs) { const gy = m2s(...s2m(gx0, gy0, plateV))[1]; y0 = Math.min(y0, gy - 8); y1 = Math.max(y1, gy + 8); }
-      const below = y1 + 44 < chh;
-      block(x, lines, ptr.x + 16, below ? y1 + 14 : y0 - 30, 0, font);
-    }
-    function drawLoupe(x, font, small) {
-      const a = shown, Sv = K * view.z, SM = Sv * MAG, [mx0, my0] = s2m(lp.x, lp.y), fieldR = LR / SM;
-      const L2S = (mx, my) => [lp.x + (mx - mx0) * SM, lp.y - (my - my0) * SM];
-      const [gx, gy] = L2S(0, 0), dC = Math.hypot(lp.x - gx, lp.y - gy);
-      x.save(); x.globalAlpha = a; x.beginPath(); x.arc(lp.x, lp.y, LR - 0.5, 0, TAU); x.clip();
-      // months and years, magnified
-      const rIn = (dC - LR) / SM, rOut = (dC + LR) / SM;
-      const d0 = new Date(tOfR(Math.min(1.05, Math.max(rOut, 0))));
-      for (let Y = d0.getFullYear(), M = d0.getMonth(), c = 0; c < 400; c++, M++) {
-        if (M > 11) { M = 0; Y++; } const tt = new Date(Y, M, 1).getTime(); if (tt > t1) break; const r = rOfT(tt); if (r > rOut) continue; if (r < rIn) break;
-        // only the stretch of the circle that crosses the glass
-        const phi = Math.atan2(lp.y - gy, lp.x - gx), half = dC > LR ? Math.asin(Math.min(1, LR / dC)) * 1.15 + 0.02 : Math.PI;
-        x.strokeStyle = css(WARM, M === 0 ? 0.22 : 0.07); x.lineWidth = 0.6; x.beginPath(); x.arc(gx, gy, r * SM, phi - half, phi + half); x.stroke();
-      }
-      // the arms' centre lines that cross the field
-      for (const L of lanes) {
-        const r0 = Math.max(RB, rIn), r1 = Math.min(L.rEnd, rOut); if (r1 <= r0) continue;
-        x.strokeStyle = css(L.lc, 0.26); x.lineWidth = 0.6; x.beginPath(); let first = true;
-        for (let r = r0; r <= r1; r += 1.5 / SM) { const th = theta(L, r), [px, py] = L2S(r * Math.cos(th), r * Math.sin(th)); if (first) { x.moveTo(px, py); first = false; } else x.lineTo(px, py); }
-        x.stroke();
-      }
-      // the titles of the notes under the glass
-      const list = [], bySpace = new Map(); let count = 0;
-      near(mx0, my0, fieldR, (e, d) => { count++; const s = spOf(e); bySpace.set(s, (bySpace.get(s) || 0) + 1); if (!CH[e]) list.push(e); });
-      list.sort((p, q) => (q === hover) - (p === hover) || DG[q] - DG[p]);
-      x.font = small; const placed = [];
-      if (hover >= 0) { const [hx, hy] = L2S(ex[hover], ey[hover]), hr = 7 + eRad[hover] * 1.45; placed.push([hx - hr, hy - hr, hx + hr, hy + hr]); }
-      let shownN = 0;
-      for (const e of list) {
-        if (shownN >= 9) break; if (e === hover) continue;
-        const [px, py] = L2S(ex[e], ey[e]), dy = py - lp.y; if (Math.abs(dy) > LR - 10) continue;
-        const half = Math.sqrt((LR - 7) * (LR - 7) - dy * dy), full = short(rec.title(e), 30);
-        let best = null;
-        for (const side of [1, -1]) {
-          const room = side > 0 ? lp.x + half - (px + 7) : (px - 7) - (lp.x - half);
-          let s = full, w = spacedW(x, s, 1.1);
-          for (let nch = 30; w > room && nch >= 13; nch -= 2) { s = short(rec.title(e), nch); w = spacedW(x, s, 1.1); }
-          if (w > room || s.replace('…', '').length < 11) continue;
-          const bx = side > 0 ? px + 7 : px - 7 - w, b = [bx - 1, py - 5, bx + w + 1, py + 5];
-          if (!placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) { best = { bx, b, s }; break; }
-        }
-        if (!best) continue;
-        placed.push(best.b); shownN++;
-        x.font = small; inked(x, best.s, best.bx, py, css(WARM, 0.62), 0, 1.1, 2.6);
-      }
-      if (hover >= 0) { const [px, py] = L2S(ex[hover], ey[hover]); x.strokeStyle = css(GOLD, 0.9); x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, 5.5 + eRad[hover] * 1.45, 0, TAU); x.stroke(); }
-      x.restore();
-      x.globalAlpha = a; x.drawImage(ringCv, lp.x - ringSize / 2, lp.y - ringSize / 2, ringSize, ringSize);
-      // readout: the space under the glass, the month, how many entries
-      const r0 = Math.hypot(mx0, my0);
-      let where = 'BETWEEN THE ARMS', bs = -1, bn = 0; for (const [s, c] of bySpace) if (c > bn) { bn = c; bs = s; }
-      if (r0 < RB) where = 'BULGE AND BAR';
-      else if (bs >= 0) { const L = laneOfSpace[bs]; where = folderLane ? spaceName(bs) : L >= 0 ? `${lanes[L].name} ${suffix(lanes[L])}` : `${spaceName(bs)} · BETWEEN THE ARMS`; }
-      const when = r0 > 1.0 ? 'BEFORE THE FIRST ENTRY' : fmtMonth(tOfR(r0));
-      const s = `${where}   ${when}   ${fmtN(count)} ${count === 1 ? 'ENTRY' : 'ENTRIES'}   ×${MAG}`;
-      x.font = font; const tw = spacedW(x, s, 1.3), below = lp.y + LR + 64 < chh;
-      const ry = below ? lp.y + LR + 22 : lp.y - LR - 22 - (hover >= 0 ? 30 : 0);
-      const rx = clamp(lp.x - tw / 2, 10, cw - tw - 10);
-      x.fillStyle = 'rgba(0,0,0,0.8)'; x.fillRect(rx - 6, ry - 8, tw + 12, 16);
-      x.fillStyle = css(WARM, 0.72); spacedDraw(x, s, rx, ry, 1.3, 0, false);
-      if (hover >= 0) { const [h1, h2] = infoLines(hover); block(x, [[h1, 0.92, GOLD], [h2, 0.55]], lp.x, ry + 20, 0.5, font); }
-      x.globalAlpha = 1;
+        x.font = font; const l1 = `${spaceName(s)} · ${fmtN(cntS[s])} ENTRIES`, l2 = 'OPEN IT, FACE ON →', w = Math.max(spacedW(x, l1, SPC), spacedW(x, l2, SPC));
+        const bx = clamp(ptr.x + 16, 8, cw - w - 8), by = y1 + 44 < chh ? y1 + 14 : y0 - 30;
+        inked(x, l1, bx, by, css(mix3(WARM, lcol[s], 0.7), 0.92), 0, SPC, 3); inked(x, l2, bx, by + 13, css(WARM, 0.5), 0, SPC, 3);
+      } else if (hover >= 0) reticle(x, hover, font);
     }
 
     // =============================================== loop
@@ -6973,13 +7079,11 @@ void main() {
       raf = 0; if (!alive) return;
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
       if (!reduced) t += dt; sinceDraw += dt;
-      // the view eases to its target (log-zoom), the loupe follows with a short critically damped lag
+      // the view eases to its target (log-zoom)
       const f = 1 - Math.exp(-dt / 0.22), dz = Math.log(vt.z / view.z);
       const moving = Math.abs(vt.x - view.x) * K * view.z > 0.3 || Math.abs(vt.y - view.y) * K * view.z > 0.3 || Math.abs(dz) > 0.002;
       if (moving) { view.x += (vt.x - view.x) * f; view.y += (vt.y - view.y) * f; view.z *= Math.exp(dz * f); settleAt = 0; }
       else if (view.x !== vt.x || view.y !== vt.y || view.z !== vt.z) Object.assign(view, vt);
-      const lf = 1 - Math.exp(-dt / 0.12); lp.x += (ptr.x - lp.x) * lf; lp.y += (ptr.y - lp.y) * lf;
-      shown += (showT - shown) * (1 - Math.exp(-dt / 0.18));
       // the plate's labels step aside while the view moves, and come back redrawn when it rests
       if (moving || (drag && dragged)) { bT = 0; if (contentChanged) plateStale = true; }
       else if (plateStale) { if (!settleAt) settleAt = now; if (now - settleAt > 120 && (contentChanged ? bFade < 0.02 && aFade < 0.02 : true)) { furnBoxes = drawFurniture(); drawPlate(view); plateStale = false; contentChanged = false; bT = 1; if (bFade > 0.5) bFade = 0; } else if (contentChanged) bT = 0; }
@@ -6987,18 +7091,19 @@ void main() {
       bFade += (bT - bFade) * (1 - Math.exp(-dt / (bT ? 0.16 : 0.07)));
       const aT = contentChanged ? 0 : 1; aFade += (aT - aFade) * (1 - Math.exp(-dt / (aT ? 0.2 : 0.09)));
       if (moving) updateHover();
-      const busy = revealDirty || moving || Math.abs(ptr.x - lp.x) + Math.abs(ptr.y - lp.y) > 0.2 || Math.abs(showT - shown) > 0.004 || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
+      const busy = revealDirty || moving || (A.k > 0 && A.k < 1) || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
       if (busy || sinceDraw >= 1 / 24 - 0.004) { render(); sinceDraw = 0; revealDirty = false; }
       schedule();
     }
     function schedule() { if (raf || !alive) return; if (document.hidden) { last = 0; return; } if (reduced) { last = 0; return; } raf = requestAnimationFrame(frame); }
-    function wake() { if (reduced) { if (!raf) raf = requestAnimationFrame(ts => { raf = 0; Object.assign(view, vt); if (plateStale) { rebuild(); plateStale = false; contentChanged = false; } shown = showT; lp.x = ptr.x; lp.y = ptr.y; render(); }); return; } schedule(); }
+    function wake() { if (reduced) { if (!raf) raf = requestAnimationFrame(ts => { raf = 0; Object.assign(view, vt); if (plateStale) { rebuild(); plateStale = false; contentChanged = false; } render(); }); return; } schedule(); }
     const onVis = () => { last = 0; schedule(); }; document.addEventListener('visibilitychange', onVis);
     const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { if (alive && measure()) render(); }) : null; if (ro) ro.observe(wrap);
     const onWin = () => { if (!ro && alive && measure()) render(); }; window.addEventListener('resize', onWin);
-    if (document.fonts && document.fonts.load) document.fonts.load(`10px ${MONO}`).then(() => { if (!alive) return; WCACHE.clear(); drawRing(); rebuild(); render(); }).catch(() => {});
+    if (document.fonts && document.fonts.load) document.fonts.load(`10px ${MONO}`).then(() => { if (!alive) return; WCACHE.clear(); rebuild(); render(); }).catch(() => {});
 
     measure();
+    if (typeof arg.reveal === 'number') setReveal(arg.reveal);
     if (arg && (arg.e != null || arg.space != null)) focus(arg, true);
     if (reduced) render(); else schedule();
 
@@ -7013,9 +7118,13 @@ void main() {
       },
       resize() { if (alive && measure()) render(); },
       focus(a) { focus(a, false); },
-      reveal(k) { const k2 = clamp(+k || 0, 0, 1); if (k2 === K_) return; K_ = k2; if (!revealed()) { showT = 0; shown = 0; } octxSig = ''; revealDirty = true; if (reduced || !raf) { render(); revealDirty = false; } },
+      // opened from the panel, or from another plate: it draws itself in where it is
+      reveal(k) { setReveal(k); octxSig = ''; revealDirty = true; if (reduced || !raf) { render(); revealDirty = false; } },
+      // on the way in through the eye: k as the wheel has it, and the eye as it is on the screen now ({ x, y, r, f, bx, by } in css px: its dark opening and the bottom of it; r 0 once there is nothing of the eye left)
+      arrive(k, eye) { setArrive(k, eye); if (k < 1) { hold = true; wheelT = performance.now(); } octxSig = ''; revealDirty = true; if (reduced || !raf) { render(); revealDirty = false; } },
       rim() { const [x, y] = m2s(0, 0); return { x, y, r: RL * K * view.z }; },
       // for the stills and the cost notes
+      _a: A,
       _bench(nf = 20) { const t0 = performance.now(); for (let i = 0; i < nf; i++) { t += 1 / 24; render(); } const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t0) / nf; },
       _xy(e) { return m2s(ex[e], ey[e]); },
       _cpu(nf = 20) { const t0 = performance.now(); for (let i = 0; i < nf; i++) { t += 1 / 24; octxSig = ''; render(); } return (performance.now() - t0) / nf; },
@@ -8262,8 +8371,8 @@ void main() {
    Made from PLATE I (places/galaxy.js), which was made from the line study "The annotated galaxy" (study/lines/galaxy.js):
    the same point-sprite stars, the same plate language (hairline circles, a graduated outer ring with ticks and numbers,
    names set along the arms, catalogue labels on leader lines with glyph-shaped halos, a scale bar, spaced-mono corner
-   notes, one gold accent), the same loupe with its thin-film ring, and the same slow drift of starlight through a fixed
-   arm pattern. What changed: only one space is drawn, on its own time scale, and its folders are the arms.
+   notes, one gold accent), and the same slow drift of starlight through a fixed arm pattern. What changed: only one
+   space is drawn, on its own time scale, and its folders are the arms.
 
    How the space maps onto the galaxy
    - Radius is time, on this space's own span. Its newest entry sits at the centre ("you are here"); going outward is going
@@ -8281,10 +8390,11 @@ void main() {
      the same numbers as on PLATE I.
    - The space's colour tints the plate's hairlines and names, as its arm was tinted on PLATE I.
 
-   Interaction (as on PLATE I): a loupe with the thin-film ring follows the pointer over the plate at ×4.5 and names the notes
-   under the glass; hover a star for its title, date, folder and links; click it to open it (api.open, seen('star', e)).
+   Interaction (as on PLATE I): hover a star and a hairline reticle marks it, with its number and title, date, folder and
+   links set at the end of a short leader; click it to open it (api.open, seen('star', e)).
    Click an arm's name (or a knot's label) to follow that folder: its arm is lit, the others dim, the outer ring is graduated
-   along it (seen('folder', f)); click it again or the dark to come back. The wheel zooms and a drag pans.
+   along it (seen('folder', f)); click it again or the dark to come back. The wheel zooms (and resolves more of the faint
+   starlight as it goes in) and a drag pans.
    arg / focus: {space: i} (default: the largest space; a change of space crossfades to a new plate and calls
    seen('space', i)), {e} (moves "you are here" to that entry, rings it in gold and frames it), {folder: f}, {} (back out).
    reveal(k) draws the plate in stages (outer ring, circles, light from the centre outward, names, corner notes); reached
@@ -8301,7 +8411,6 @@ void main() {
   const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const RB = 0.19;          // edge of the bulge and bar, as a fraction of the disc radius
   const RL = 1.085;         // the outer graduated ring
-  const MAG = 4.5;          // the loupe
   const BAR = 62 * DEG;     // position angle of the bar
   const CAP = 150000;       // most entries drawn as points (above it: every note and a sample of the chats)
   const DUST_MAX = 140000;  // most points of faint starlight
@@ -8362,11 +8471,10 @@ void main() {
   const STAR_VS = `#version 300 es
 precision highp float; precision highp int;
 in vec4 a_p;   // kind (0 note, 1 chat, 2 starlight), space, x | entry, y | phase
-in vec4 a_q;   // radius (css px), alpha, life (s), depth (deep starlight shows only in the loupe)
+in vec4 a_q;   // radius (css px), alpha, life (s), depth (the deep starlight comes in as the plate is zoomed)
 in vec3 a_c;
 uniform float u_t, u_k, u_dpr, u_sizeMul, u_alphaMul, u_deep, u_focus, u_dim, u_V0, u_Rc, u_arc, u_rj, u_front, u_scale, u_rot;
 uniform vec2 u_view, u_scr, u_res;
-uniform vec3 u_clip;
 uniform highp sampler2D u_sites;
 out vec3 v_c; out float v_a; out float v_r; out float v_size;
 uint hash(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return x; }
@@ -8399,7 +8507,7 @@ void main() {
   vec2 s = u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y) * u_k * u_dpr;
   float r = a_q.x * u_sizeMul * u_dpr;
   float size = 2.0 * max(r, 0.5) + 2.0;
-  if (alpha < 0.003 || (u_clip.z > 0.0 && distance(s, u_clip.xy) > u_clip.z + size)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+  if (alpha < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   v_c = a_c; v_a = alpha * u_alphaMul; v_r = r; v_size = size;
   gl_PointSize = size;
   gl_Position = vec4(s.x / u_res.x * 2.0 - 1.0, 1.0 - s.y / u_res.y * 2.0, 0.0, 1.0);
@@ -8407,10 +8515,8 @@ void main() {
   const STAR_FS = `#version 300 es
 precision highp float;
 in vec3 v_c; in float v_a; in float v_r; in float v_size;
-uniform vec3 u_clip; uniform vec2 u_res;
 out vec4 o;
 void main() {
-  if (u_clip.z > 0.0 && distance(vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y), u_clip.xy) > u_clip.z) discard;
   vec2 q = (gl_PointCoord - 0.5) * v_size; float d = length(q);
   float r = max(v_r, 0.5);
   float a = clamp(r + 0.5 - d, 0.0, 1.0) * min(1.0, v_r * v_r / 0.25) * v_a;
@@ -8430,7 +8536,6 @@ uniform vec4 u_m;     // centre (device px, y down), outer ring radius, front of
 uniform vec2 u_rv;    // sweep of the ring's ticks and numbers (0..1), fade of the ring's hairlines
 void main() {
   vec2 f = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
-  if (u_mode == 2) { float d = distance(f, u_m.xy); o = vec4(0.0, 0.0, 0.0, clamp(u_m.z + 0.5 - d, 0.0, 1.0) * u_a); return; }
   vec4 c = texture(u_tex, v_uv) * u_a;
   if (u_mode == 1) {
     vec2 q = f - u_m.xy; float d = length(q), R = u_m.z, m;
@@ -8711,7 +8816,7 @@ void main() {
     }
 
     // =============================================== view, layout
-    let W = 0, H = 0, dpr = 1, cw = 0, chh = 0, K = 300, cx = 0, cy = 0, LR = 70;
+    let W = 0, H = 0, dpr = 1, cw = 0, chh = 0, K = 300, cx = 0, cy = 0;
     const view = { x: 0, y: 0, z: 1 }, vt = { x: 0, y: 0, z: 1 };
     const m2s = (mx, my, v = view) => [cx + (mx - v.x) * K * v.z, cy - (my - v.y) * K * v.z];
     const s2m = (sx, sy, v = view) => [v.x + (sx - cx) / (K * v.z), v.y - (sy - cy) / (K * v.z)];
@@ -8722,7 +8827,7 @@ void main() {
 
     // =============================================== the plate (drawn once per view into two layers + the corner notes)
     const FPX = 8.5, SPC = FPX * 0.18;
-    let furnBoxes = [], plateV = { x: 0, y: 0, z: 1 }, hitArms = [], hitNotes = [], hitSpaces = [], plateOK = false;
+    let furnBoxes = [], plateV = { x: 0, y: 0, z: 1 }, hitArms = [], hitNotes = [], hitSpaces = [], plateBoxes = [], plateOK = false;
     const suffix = L => L.kind === 'spur' ? 'SPUR' : 'ARM';
 
     // calendar steps between two dates: 1 January, the 1st of each month, Mondays, or days
@@ -8817,7 +8922,7 @@ void main() {
       const font = `${FPX}px ${MONO}`;
       const setup = cv => { cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.lineCap = 'round'; x.lineJoin = 'round'; x.font = font; x.textBaseline = 'middle'; return x; };
       const A = setup(cvA), B = setup(cvB);   // A: the graticule (outer ring, circles); B: arms, names and catalogue
-      const boxes = furnBoxes.slice();
+      const boxes = furnBoxes.slice(), nFurn = boxes.length;
       const hits = b => { for (const q of boxes) if (b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]) return true; return false; };
       const onScreen = b => b[0] > 6 && b[2] < cw - 6 && b[1] > 6 && b[3] < chh - 6;
       const hair = (x, a, w = 0.6, c = WARM) => { x.strokeStyle = css(c, a); x.lineWidth = w; };
@@ -9007,23 +9112,9 @@ void main() {
 
       upload(texA, cvA); upload(texB, cvB);
       cvA.width = cvA.height = cvB.width = cvB.height = 1;   // free the 2D backing stores; the textures hold the plate
+      // what is lettered and marked on the plate: the hover reticle sets its lines clear of it
+      plateBoxes = boxes.slice(nFurn); octxSig = '';
       plateV = { x: v.x, y: v.y, z: v.z }; plateOK = true;
-    }
-
-    // ------------------------------------------------ the loupe's ring, drawn once per size
-    const ringCv = document.createElement('canvas'); let ringSize = 0;
-    function drawRing() {
-      const pad = 30, size = Math.ceil((LR + pad) * 2); ringSize = size;
-      ringCv.width = Math.ceil(size * dpr); ringCv.height = Math.ceil(size * dpr);
-      const x = ringCv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); const c = size / 2;
-      const stops = [[0, RINGC[0]], [0.25, RINGC[1]], [0.5, RINGC[2]], [0.75, RINGC[3]], [1, RINGC[0]]];
-      if (x.createConicGradient) { const g = x.createConicGradient(-Math.PI / 2, c, c); for (const [o, s] of stops) g.addColorStop(o, s); x.strokeStyle = g; } else x.strokeStyle = RINGC[1];
-      x.globalAlpha = 0.85; x.lineWidth = 0.9; x.beginPath(); x.arc(c, c, LR, 0, TAU); x.stroke();
-      x.globalAlpha = 1; x.strokeStyle = 'rgba(255,243,228,0.3)'; x.lineWidth = 0.6; x.beginPath(); x.arc(c, c, LR + 6, 0, TAU); x.stroke();
-      for (let a = 0; a < 360; a += 5) { const len = a % 45 === 0 ? 5 : 2.5, s = Math.sin(a * DEG), q = Math.cos(a * DEG); x.strokeStyle = `rgba(255,243,228,${a % 45 === 0 ? 0.55 : 0.3})`; x.beginPath(); x.moveTo(c + s * (LR + 6), c - q * (LR + 6)); x.lineTo(c + s * (LR + 6 + len), c - q * (LR + 6 + len)); x.stroke(); }
-      x.strokeStyle = 'rgba(255,243,228,0.3)'; x.lineWidth = 0.6;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { x.beginPath(); x.moveTo(c + dx * 10, c + dy * 10); x.lineTo(c + dx * (LR - 8), c + dy * (LR - 8)); x.stroke(); }
-      for (let i = -4; i <= 4; i++) { if (!i) continue; const p = i * LR / 5; x.beginPath(); x.moveTo(c + p, c - 2); x.lineTo(c + p, c + 2); x.moveTo(c - 2, c + p); x.lineTo(c + 2, c + p); x.stroke(); }
     }
 
     // ------------------------------------------------ size
@@ -9035,14 +9126,13 @@ void main() {
       for (const c of [canvas, furn, over]) { c.width = W; c.height = H; }
       const mapR = Math.min(chh * 0.455, cw * (cw > 900 ? 0.33 : 0.46));
       K = mapR * 0.946 / RL; cx = cw / 2; cy = chh / 2;
-      LR = clamp(Math.min(cw, chh) * 0.098, 58, 100); drawRing();
       rebuild(); return true;
     }
-    function rebuild() { furnBoxes = drawFurniture(); drawPlate(view); bFade = 1; aFade = 1; octxSig = ''; }
+    function rebuild() { furnBoxes = drawFurniture(); drawPlate(view); bFade = 1; aFade = 1; octxSig = ''; ovRect = null; }
 
     // =============================================== interaction
-    const ptr = { x: 0, y: 0, in: false }, lp = { x: 0, y: 0 };
-    let shown = 0, showT = 0, hover = -1, tip = null, drag = null, dragged = false, bFade = 1, bT = 1, aFade = 1, settleAt = 0, plateStale = false;
+    const ptr = { x: 0, y: 0, in: false };
+    let hover = -1, tip = null, drag = null, dragged = false, bFade = 1, bT = 1, aFade = 1, settleAt = 0, plateStale = false;
     const revealed = () => K_ >= 0.97;
     function labelAt(px, py) {
       if (!plateOK || bFade < 0.5 || K_ < 0.9) return null;
@@ -9054,25 +9144,20 @@ void main() {
     }
     function updateHover() {
       tip = null; hover = -1;
-      if (!ptr.in || drag && dragged || !revealed()) { showT = 0; wrap.style.cursor = drag && dragged ? 'grabbing' : 'default'; return; }
+      if (!ptr.in || drag && dragged || !revealed()) { wrap.style.cursor = drag && dragged ? 'grabbing' : 'default'; return; }
       const [mx, my] = s2m(ptr.x, ptr.y), Sv = K * view.z;
-      // the loupe works on the plate: inside the outer ring, and inside the ring's place on the screen when zoomed in
-      const inRing = Math.hypot(mx, my) < RL + 18 / Sv && Math.hypot(ptr.x - cx, ptr.y - cy) < RL * K + 18;
-      // over the corner notes the loupe stays away, so they can be read
-      const onNotes = furnBoxes.some(b => ptr.x > b[0] - 12 && ptr.x < b[2] + 12 && ptr.y > b[1] - 12 && ptr.y < b[3] + 12);
       // a star right under the pointer wins over a name set across it
-      const close = inRing && !onNotes ? nearest(mx, my, 3.2 / Sv) : -1;
+      const close = nearest(mx, my, 3.2 / Sv);
       const lab = close >= 0 ? null : labelAt(ptr.x, ptr.y);
-      if (lab) { showT = 0; tip = lab; if (lab.kind === 'note') hover = lab.e; wrap.style.cursor = 'pointer'; return; }
-      showT = inRing && !onNotes ? 1 : 0;
-      hover = nearest(mx, my, (inRing ? 9 / MAG : 6) / Sv);
+      if (lab) { tip = lab; if (lab.kind === 'note') hover = lab.e; wrap.style.cursor = 'pointer'; return; }
+      // otherwise the nearest star within 9 px of the pointer on the screen: it gets the reticle
+      hover = nearest(mx, my, 9 / Sv);
       wrap.style.cursor = hover >= 0 ? 'pointer' : 'default';
     }
     const local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
     function onMove(ev) {
       if (gone) return;
       const [x, y] = local(ev);
-      if (!ptr.in && shown < 0.02) { lp.x = x; lp.y = y; }
       ptr.x = x; ptr.y = y; ptr.in = true;
       if (drag) {
         const dx = x - drag.x, dy = y - drag.y;
@@ -9080,7 +9165,8 @@ void main() {
         if (dragged) { vt.x = drag.vx - dx / (K * vt.z); vt.y = drag.vy + dy / (K * vt.z); clampView(vt); view.x = vt.x; view.y = vt.y; settleAt = 0; plateStale = true; }
       }
       updateHover();
-      if (reduced) { lp.x = x; lp.y = y; shown = showT; render(); } else wake();
+      // the reticle is there as soon as the pointer is on a star: the live layer is drawn at once (and only if it changed)
+      if (reduced && drag && dragged) render(); else { drawOverlay(); if (!reduced) wake(); }
     }
     function onDown(ev) { if (gone) return; if (ev.button !== undefined && ev.button !== 0) return; const [x, y] = local(ev); drag = { x, y, vx: vt.x, vy: vt.y }; dragged = false; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
     function onUp(ev) {
@@ -9095,7 +9181,7 @@ void main() {
       // a click on the dark: back out to the whole space
       if (focusSpace >= 0 || focusE >= 0 || vt.z > 1.02 || Math.hypot(vt.x, vt.y) > 0.01) focus({});
     }
-    function onLeave() { ptr.in = false; if (!drag) { showT = 0; hover = -1; tip = null; } if (reduced) { shown = 0; render(); } else wake(); }
+    function onLeave() { ptr.in = false; if (!drag) { hover = -1; tip = null; } drawOverlay(); if (!reduced) wake(); }
     function onWheel(ev) {
       if (gone || !revealed()) return;
       ev.preventDefault();
@@ -9129,12 +9215,13 @@ void main() {
     let contentChanged = false;
 
     // =============================================== drawing
-    let t = 40, octxSig = '';
-    function stars(v, scr, sizeMul, alphaMul, clip, deep, front) {
+    let t = 40, octxSig = '', ovRect = null;
+    const starMul = () => Math.pow(view.z, 0.3);   // the stars grow a little as the plate is zoomed
+    function stars(sizeMul, alphaMul, deep, front) {
       gl.useProgram(starP.p); const u = starP.u;
       gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_dpr, dpr); gl.uniform2f(u.u_res, W, H);
-      gl.uniform1f(u.u_k, K * v.z); gl.uniform2f(u.u_view, v.x, v.y); gl.uniform2f(u.u_scr, scr[0], scr[1]);
-      gl.uniform1f(u.u_sizeMul, sizeMul); gl.uniform1f(u.u_alphaMul, alphaMul); gl.uniform3f(u.u_clip, clip[0], clip[1], clip[2]);
+      gl.uniform1f(u.u_k, K * view.z); gl.uniform2f(u.u_view, view.x, view.y); gl.uniform2f(u.u_scr, cx * dpr, cy * dpr);
+      gl.uniform1f(u.u_sizeMul, sizeMul); gl.uniform1f(u.u_alphaMul, alphaMul);
       gl.uniform1f(u.u_deep, deep); gl.uniform1f(u.u_focus, focusSpace >= 0 ? focusSpace : -1); gl.uniform1f(u.u_dim, 0.32);
       gl.uniform1f(u.u_V0, 0.0041); gl.uniform1f(u.u_Rc, 0.55); gl.uniform1f(u.u_arc, 0.011); gl.uniform1f(u.u_rj, 0.0075); gl.uniform1f(u.u_front, front);
       { const a = mode === 'arrive' ? sstep(0.14, 0.9, K_) : 1, e = 1 - Math.pow(1 - a, 3); gl.uniform1f(u.u_scale, 0.16 + 0.84 * e); gl.uniform1f(u.u_rot, -0.42 * (1 - e)); }
@@ -9164,8 +9251,8 @@ void main() {
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (K_ <= 0) { furn.style.opacity = '0'; drawOverlay(); return; }
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      const zs = Math.pow(view.z, 0.3);
-      stars(view, [cx * dpr, cy * dpr], zs, EXPO, [0, 0, 0], 0, st.front);
+      // the deep starlight comes in with the plate's own zoom: none at rest, all of it from x4
+      stars(starMul(), EXPO, sstep(1.5, 4, view.z), st.front);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (plateOK) {
         // the plate as drawn for plateV, carried to the current view while the view moves
@@ -9175,108 +9262,99 @@ void main() {
         const la = st.labels * bFade; if (la > 0.003) quad(texB, rect, [0, 0, 1, 1], la, 0, [0, 0, 0, 0], [0, 0]);
       }
       furn.style.opacity = String(st.corners);
-      if (shown > 0.01 && revealed()) {
-        const Rr = LR * dpr, LX = lp.x * dpr, LY = lp.y * dpr;
-        quad(texA, [LX - Rr - 2, LY - Rr - 2, 2 * Rr + 4, 2 * Rr + 4], [0, 0, 1, 1], shown, 2, [LX, LY, Rr, 0], [0, 0]);
-        gl.blendFunc(gl.ONE, gl.ONE);
-        const [mx, my] = s2m(lp.x, lp.y);
-        stars({ x: mx, y: my, z: view.z * MAG }, [LX, LY], 1.45 * zs, shown * EXPO, [LX, LY, Rr - 0.5 * dpr], 1, 9);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      }
       gl.bindVertexArray(null);
       drawOverlay();
     }
 
-    // ------------------------------------------------ the live layer: inside the loupe, its ring and readout, hover labels
+    // ------------------------------------------------ the live layer: the hover reticle and its label, or a name's tip
+    // It is redrawn only when what it shows changes (octxSig), and clears only what it drew last time (ovRect, device px).
     function drawOverlay() {
-      const sig = [K_ >= 0.97, shown.toFixed(3), lp.x.toFixed(1), lp.y.toFixed(1), hover, tip && (tip.kind + (tip.e ?? tip.space)), ptr.x | 0, ptr.y | 0, view.x.toFixed(5), view.y.toFixed(5), view.z.toFixed(4), W, H].join('|');
+      const on = revealed() && (tip || hover >= 0);
+      // the reticle sits on its star, so it moves with the view and not with the pointer; a tip is set beside the pointer
+      const sig = on ? [hover, tip ? tip.kind + (tip.e ?? tip.space) + '@' + (ptr.x | 0) + ',' + (ptr.y | 0) : '', focusSpace, plateStale, view.x.toFixed(5), view.y.toFixed(5), view.z.toFixed(4), W, H].join('|') : 'none';
       if (sig === octxSig) return; octxSig = sig;
-      const x = octx; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!revealed()) return;
-      x.textBaseline = 'middle'; x.lineCap = 'round';
-      const font = `${FPX}px ${MONO}`, small = `8px ${MONO}`;
-      if (shown > 0.01) drawLoupe(x, font, small);
-      else if (tip || hover >= 0) drawTip(x, font);
+      const x = octx; x.setTransform(1, 0, 0, 1, 0, 0);
+      if (!ovRect) x.clearRect(0, 0, W, H); else if (ovRect[2] > 0 && ovRect[3] > 0) x.clearRect(ovRect[0], ovRect[1], ovRect[2], ovRect[3]);
+      ovRect = [0, 0, 0, 0];
+      if (!on) return;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.textBaseline = 'middle'; x.lineCap = 'round'; x.font = `${FPX}px ${MONO}`;
+      const b = tip ? drawTip(x) : drawReticle(x, hover);   // each returns the box it drew in (css px)
+      if (b) { const x0 = Math.max(0, Math.floor((b[0] - 2) * dpr)), y0 = Math.max(0, Math.floor((b[1] - 2) * dpr)); ovRect = [x0, y0, Math.max(0, Math.min(W, Math.ceil((b[2] + 2) * dpr)) - x0), Math.max(0, Math.min(H, Math.ceil((b[3] + 2) * dpr)) - y0)]; }
     }
-    function infoLines(e) {
+    function infoLines(e, nch = 40, brief = false) {
       const s = spOf(e), where = s >= 0 ? spaceName(s) : SNAME;
-      const head = CH[e] ? `CHAT · ${short(rec.title(e), 40)}` : `${catName(e)} · ${short(rec.title(e), 40)}`;
-      const sub = `${fmtDate(T[e])} · ${where}` + (CH[e] ? '' : ` · ${fmtN(DG[e])} LINK${DG[e] === 1 ? '' : 'S'}`);
+      const head = CH[e] ? `CHAT · ${short(rec.title(e), nch)}` : `${catName(e)} · ${short(rec.title(e), nch)}`;
+      const sub = fmtDate(T[e]) + (brief ? '' : ` · ${where}`) + (CH[e] ? '' : ` · ${fmtN(DG[e])} LINK${DG[e] === 1 ? '' : 'S'}`);
       return [head, sub];
     }
-    function block(x, lines, px, py, align, font) {
-      x.font = font; const ws = lines.map(l => spacedW(x, l[0], 1.3)), w = Math.max(...ws);
-      let bx = px - w * align; bx = clamp(bx, 8, cw - w - 8);
-      x.fillStyle = 'rgba(0,0,0,0.78)'; x.fillRect(bx - 6, py - 8, w + 12, lines.length * 13 + 3);
-      lines.forEach((l, i) => { x.fillStyle = css(l[2] || WARM, l[1]); spacedDraw(x, l[0], bx, py + i * 13, 1.3, 0, false); });
+    // two lines in the catalogue labels' type, each with a black halo the shape of its glyphs (no box); returns their box
+    const LINE = 12;
+    function twoLines(x, lines, tx, ty, align) {
+      let w = 0; lines.forEach((l, i) => { w = Math.max(w, inked(x, l[0], tx, ty + i * LINE, css(l[2] || WARM, l[1]), align, SPC, 3)); });
+      return [tx - w * align - 4, ty - 10, tx - w * align + w + 4, ty + (lines.length - 1) * LINE + 10];
     }
-    function drawTip(x, font) {
+    // a name's tip (an arm, a knot, a catalogue label), beside the pointer
+    function drawTip(x) {
       let lines;
-      if (tip && tip.kind === 'space') { const s = tip.space; lines = [[`${spaceName(s)} · ${fmtN(notesS[s])} NOTES · ${fmtN(cntS[s] - notesS[s])} CHATS`, 0.9, mix3(WARM, lcol[s], 0.7)], [focusSpace === s ? 'BACK TO THE WHOLE SPACE' : 'FOLLOW THIS FOLDER →', 0.5]]; }
-      else if (hover >= 0) { const [a, b] = infoLines(hover); lines = [[a, 0.92], [b, 0.55]]; if (!tip) { const [px, py] = m2s(ex[hover], ey[hover]); x.strokeStyle = css(WARM, 0.85); x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, 5, 0, TAU); x.stroke(); } }
-      if (!lines) return;
-      const below = ptr.y < chh - 60;
-      block(x, lines, ptr.x + 14, below ? ptr.y + 22 : ptr.y - 34, 0, font);
+      if (tip.kind === 'space') { const s = tip.space; lines = [[`${spaceName(s)} · ${fmtN(notesS[s])} NOTES · ${fmtN(cntS[s] - notesS[s])} CHATS`, 0.9, mix3(WARM, lcol[s], 0.7)], [focusSpace === s ? 'BACK TO THE WHOLE SPACE' : 'FOLLOW THIS FOLDER →', 0.5]]; }
+      else if (hover >= 0) { const [a, b] = infoLines(hover); lines = [[a, 0.92], [b, 0.55]]; }
+      if (!lines) return null;
+      const w = Math.max(...lines.map(l => spacedW(x, l[0], SPC))), snap = v => Math.round(v * dpr) / dpr;
+      const tx = snap(clamp(ptr.x + 14, 8, Math.max(8, cw - w - 8))), ty = snap(ptr.y < chh - 60 ? ptr.y + 22 : ptr.y - 34);
+      return twoLines(x, lines, tx, ty, 0);
     }
-    function drawLoupe(x, font, small) {
-      const a = shown, Sv = K * view.z, SM = Sv * MAG, [mx0, my0] = s2m(lp.x, lp.y), fieldR = LR / SM;
-      const L2S = (mx, my) => [lp.x + (mx - mx0) * SM, lp.y - (my - my0) * SM];
-      const [gx, gy] = L2S(0, 0), dC = Math.hypot(lp.x - gx, lp.y - gy);
-      x.save(); x.globalAlpha = a; x.beginPath(); x.arc(lp.x, lp.y, LR - 0.5, 0, TAU); x.clip();
-      // months and years, magnified
-      const rIn = (dC - LR) / SM, rOut = (dC + LR) / SM;
-      const d0 = new Date(tOfR(Math.min(1.05, Math.max(rOut, 0))));
-      for (let Y = d0.getFullYear(), M = d0.getMonth(), c = 0; c < 400; c++, M++) {
-        if (M > 11) { M = 0; Y++; } const tt = new Date(Y, M, 1).getTime(); if (tt > t1) break; const r = rOfT(tt); if (r > rOut) continue; if (r < rIn) break;
-        x.strokeStyle = css(WARM, M === 0 ? 0.22 : 0.07); x.lineWidth = 0.6; x.beginPath(); x.arc(gx, gy, r * SM, 0, TAU); x.stroke();
-      }
-      // the arms' centre lines that cross the field
-      for (const L of lanes) {
-        const r0 = Math.max(RB, rIn), r1 = Math.min(L.rEnd, rOut); if (r1 <= r0) continue;
-        x.strokeStyle = css(L.lc, 0.26); x.lineWidth = 0.6; x.beginPath(); let first = true;
-        for (let r = r0; r <= r1; r += 1.5 / SM) { const th = theta(L, r), [px, py] = L2S(r * Math.cos(th), r * Math.sin(th)); if (first) { x.moveTo(px, py); first = false; } else x.lineTo(px, py); }
-        x.stroke();
-      }
-      // the titles of the notes under the glass
-      const list = [], bySpace = new Map(); let count = 0;
-      near(mx0, my0, fieldR, (e, d) => { count++; const s = spOf(e); bySpace.set(s, (bySpace.get(s) || 0) + 1); if (!CH[e]) list.push(e); });
-      list.sort((p, q) => (q === hover) - (p === hover) || DG[q] - DG[p]);
-      x.font = small; const placed = [];
-      let shownN = 0;
-      for (const e of list) {
-        if (shownN >= 9 && e !== hover) break;
-        const [px, py] = L2S(ex[e], ey[e]), dy = py - lp.y; if (Math.abs(dy) > LR - 10) continue;
-        const half = Math.sqrt((LR - 7) * (LR - 7) - dy * dy), full = short(rec.title(e), 30);
-        let best = null;
-        for (const side of [1, -1]) {
-          const room = side > 0 ? lp.x + half - (px + 7) : (px - 7) - (lp.x - half);
-          let s = full, w = spacedW(x, s, 1.1);
-          for (let nch = 30; w > room && nch >= 9; nch -= 2) { s = short(rec.title(e), nch); w = spacedW(x, s, 1.1); }
-          if (w > room) continue;
-          const bx = side > 0 ? px + 7 : px - 7 - w, b = [bx - 1, py - 5, bx + w + 1, py + 5];
-          if (!placed.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) { best = { bx, b, s }; break; }
+    // the hover reticle: a hairline circle with four ticks on the star, a leader going away from the plate's centre, and the
+    // star's two lines at its end. It is there while the pointer is on the star and gone when it is not: nothing fades in.
+    function drawReticle(x, e) {
+      const pix = v => (Math.floor(v * dpr) + 0.5) / dpr, snap = v => Math.round(v * dpr) / dpr;   // hairlines on pixel centres
+      const [sx, sy] = m2s(ex[e], ey[e]), [gx, gy] = m2s(0, 0), px = pix(sx), py = pix(sy);
+      const R = 6 + Math.max(0.5, eRad[e] * starMul()), RUN = 10, GAP = 4;
+      let ax = sx - gx, ay = sy - gy; const d = Math.hypot(ax, ay);
+      if (d < 4) { ax = Math.SQRT1_2; ay = -Math.SQRT1_2; } else { ax /= d; ay /= d; }
+      const full = infoLines(e), wFull = Math.max(spacedW(x, full[0], SPC), spacedW(x, full[1], SPC));
+      // where the lines go for a leader leaving along (dx, dy): on the side it leans to; on the other (the leader mirrored
+      // with them) when only that keeps them 8 px inside the canvas, and with a shorter title where neither does
+      const lay = (dx, dy, lead) => {
+        const room = s => (s > 0 ? cw - px : px) - Math.abs(dx) * lead - RUN - GAP - 8;
+        let side = dx >= 0 ? 1 : -1, lines = full, w = wFull;
+        if (w > room(side)) {
+          if (w <= room(-side)) side = -side;
+          else for (let nch = 36, brief = false; ; nch -= 4) {
+            lines = infoLines(e, Math.max(12, nch), brief); w = Math.max(spacedW(x, lines[0], SPC), spacedW(x, lines[1], SPC));
+            if (w <= room(side)) break;
+            if (w <= room(-side)) { side = -side; break; }
+            if (nch <= 12) { if (brief) { if (room(-side) > room(side)) side = -side; break; } brief = true; nch = 44; }
+          }
         }
-        if (!best) continue;
-        placed.push(best.b); shownN++;
-        x.font = small; inked(x, best.s, best.bx, py, css(e === hover ? GOLD : WARM, e === hover ? 0.95 : 0.6), 0, 1.1, 2.6);
+        dx = side * Math.abs(dx);
+        // where the star is at the top or the bottom of the canvas the leader goes the other way, to keep the lines on it
+        const yOut = v => { const ly = py + v * lead; return ly - 6 < 8 || ly + LINE + 6 > chh - 8; };
+        if (yOut(dy) && !yOut(-dy)) dy = -dy;
+        const lx = px + dx * lead, ly = pix(py + dy * lead), hx = lx + side * RUN;
+        // the lines stay in the canvas even where they are wider than the room beside the star
+        const tx = snap(side > 0 ? clamp(hx + GAP, 8, Math.max(8, cw - 8 - w)) : clamp(hx - GAP, Math.min(cw - 8, 8 + w), cw - 8)), x0 = side > 0 ? tx : tx - w;
+        return { dx, dy, side, lines, lx, ly, hx, tx, box: [x0, ly - 6, x0 + w, ly + LINE + 6] };
+      };
+      // The lines are not set over what is lettered on the plate (a labelled star has its own label on its outer side
+      // already), nor over the corner notes. The leader is 22 px, straight out; where that would set them over something it
+      // leaves an eighth of a turn to one side, then to the other, and so on round, and only then grows longer, as the
+      // catalogue labels' leaders do. Where nothing is clear it takes the place that covers least.
+      const lettered = plateOK && !plateStale ? plateBoxes : [];   // (the plate's labels are away while the view moves)
+      const covers = q => { const b = q.box; let a = 0; for (const set of [furnBoxes, lettered]) for (const c of set) { const w = Math.min(b[2] + 3, c[2]) - Math.max(b[0] - 3, c[0]), h = Math.min(b[3], c[3]) - Math.max(b[1], c[1]); if (w > 0 && h > 0) a += w * h; } return a; };
+      let L = null, least = Infinity;
+      search: for (const more of [0, 16, 32, 48]) for (const turn of [0, 45, -45, 90, -90, 135, -135, 180]) {
+        const c = Math.cos(turn * DEG), s = Math.sin(turn * DEG), q = lay(ax * c - ay * s, ax * s + ay * c, R + 22 + more), a = covers(q);
+        if (a < least) { L = q; least = a; if (!a) break search; }
       }
-      if (hover >= 0) { const [px, py] = L2S(ex[hover], ey[hover]); x.strokeStyle = css(GOLD, 0.9); x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, 5.5 + eRad[hover] * 1.45, 0, TAU); x.stroke(); }
-      x.restore();
-      x.globalAlpha = a; x.drawImage(ringCv, lp.x - ringSize / 2, lp.y - ringSize / 2, ringSize, ringSize);
-      // readout: the space under the glass, the month, how many entries
-      const r0 = Math.hypot(mx0, my0);
-      let where = 'BETWEEN THE ARMS', bs = -1, bn = 0; for (const [s, c] of bySpace) if (c > bn) { bn = c; bs = s; }
-      if (r0 < RB) where = 'BULGE AND BAR';
-      else if (bs >= 0) { const L = laneOfSpace[bs]; where = folderLane ? spaceName(bs) : L >= 0 ? `${lanes[L].name} ${suffix(lanes[L])}` : `${spaceName(bs)} · BETWEEN THE ARMS`; }
-      const when = r0 > 1.0 ? 'BEFORE THE FIRST ENTRY' : fmtMonth(tOfR(r0));
-      const s = `${where}   ${when}   ${fmtN(count)} ${count === 1 ? 'ENTRY' : 'ENTRIES'}   ×${MAG}`;
-      x.font = font; const tw = spacedW(x, s, 1.3), below = lp.y + LR + 64 < chh;
-      const ry = below ? lp.y + LR + 22 : lp.y - LR - 22 - (hover >= 0 ? 30 : 0);
-      const rx = clamp(lp.x - tw / 2, 10, cw - tw - 10);
-      x.fillStyle = 'rgba(0,0,0,0.8)'; x.fillRect(rx - 6, ry - 8, tw + 12, 16);
-      x.fillStyle = css(WARM, 0.72); spacedDraw(x, s, rx, ry, 1.3, 0, false);
-      if (hover >= 0) { const [h1, h2] = infoLines(hover); block(x, [[h1, 0.92, GOLD], [h2, 0.55]], lp.x, ry + 20, 0.5, font); }
-      x.globalAlpha = 1;
+      const { dx, dy, side, lines, lx, ly, hx, tx } = L;
+      x.strokeStyle = 'rgba(255,243,228,0.85)'; x.lineWidth = 0.8; x.beginPath(); x.arc(px, py, R, 0, TAU); x.stroke();
+      x.strokeStyle = 'rgba(255,243,228,0.5)'; x.lineWidth = 0.6; x.lineCap = 'butt'; x.beginPath();
+      for (const [ux, uy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { x.moveTo(px + ux * (R + 3), py + uy * (R + 3)); x.lineTo(px + ux * (R + 6.5), py + uy * (R + 6.5)); }
+      x.stroke();
+      x.strokeStyle = 'rgba(255,243,228,0.4)'; x.lineWidth = 0.55; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
+      x.moveTo(px + dx * R, py + dy * R); x.lineTo(lx, ly); x.lineTo(hx, ly); x.stroke();
+      const b = twoLines(x, [[lines[0], 0.92], [lines[1], 0.55]], tx, ly, side > 0 ? 0 : 1);
+      return [Math.min(b[0], px - R - 8, lx - 1, hx - 1), Math.min(b[1], py - R - 8, ly - 1), Math.max(b[2], px + R + 8, lx + 1, hx + 1), Math.max(b[3], py + R + 8, ly + 1)];
     }
 
     // =============================================== loop
@@ -9286,13 +9364,11 @@ void main() {
       const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
       if (!reduced) t += dt; sinceDraw += dt;
       if (mode === 'arrive') { if (!holdArrive) arriveT += dt; K_ = clamp(arriveT / ARRIVE, 0, 1); if (K_ >= 1) mode = 'set'; octxSig = ''; }
-      // the view eases to its target (log-zoom), the loupe follows with a short critically damped lag
+      // the view eases to its target (log-zoom)
       const f = 1 - Math.exp(-dt / 0.22), dz = Math.log(vt.z / view.z);
       const moving = Math.abs(vt.x - view.x) * K * view.z > 0.3 || Math.abs(vt.y - view.y) * K * view.z > 0.3 || Math.abs(dz) > 0.002;
       if (moving) { view.x += (vt.x - view.x) * f; view.y += (vt.y - view.y) * f; view.z *= Math.exp(dz * f); settleAt = 0; }
       else if (view.x !== vt.x || view.y !== vt.y || view.z !== vt.z) Object.assign(view, vt);
-      const lf = 1 - Math.exp(-dt / 0.12); lp.x += (ptr.x - lp.x) * lf; lp.y += (ptr.y - lp.y) * lf;
-      shown += (showT - shown) * (1 - Math.exp(-dt / 0.18));
       // the plate's labels step aside while the view moves, and come back redrawn when it rests
       if (moving || (drag && dragged)) { bT = 0; if (contentChanged) plateStale = true; }
       else if (plateStale) { if (!settleAt) settleAt = now; if (now - settleAt > 120 && (contentChanged ? bFade < 0.02 && aFade < 0.02 : true)) { furnBoxes = drawFurniture(); drawPlate(view); plateStale = false; contentChanged = false; bT = 1; if (bFade > 0.5) bFade = 0; } else if (contentChanged) bT = 0; }
@@ -9300,16 +9376,16 @@ void main() {
       bFade += (bT - bFade) * (1 - Math.exp(-dt / (bT ? 0.16 : 0.07)));
       const aT = contentChanged ? 0 : 1; aFade += (aT - aFade) * (1 - Math.exp(-dt / (aT ? 0.2 : 0.09)));
       if (moving) updateHover();
-      const busy = mode === 'arrive' || moving || Math.abs(ptr.x - lp.x) + Math.abs(ptr.y - lp.y) > 0.2 || Math.abs(showT - shown) > 0.004 || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
+      const busy = mode === 'arrive' || moving || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
       if (busy || sinceDraw >= 1 / 24 - 0.004) { render(); sinceDraw = 0; }
       schedule();
     }
     function schedule() { if (raf || !alive) return; if (document.hidden) { last = 0; return; } if (reduced) { last = 0; return; } raf = requestAnimationFrame(frame); }
-    function wake() { if (reduced) { if (!raf) raf = requestAnimationFrame(ts => { raf = 0; Object.assign(view, vt); if (plateStale) { rebuild(); plateStale = false; contentChanged = false; } shown = showT; lp.x = ptr.x; lp.y = ptr.y; render(); }); return; } schedule(); }
+    function wake() { if (reduced) { if (!raf) raf = requestAnimationFrame(ts => { raf = 0; Object.assign(view, vt); if (plateStale) { rebuild(); plateStale = false; contentChanged = false; } render(); }); return; } schedule(); }
     const onVis = () => { last = 0; schedule(); }; document.addEventListener('visibilitychange', onVis);
     const ro = 'ResizeObserver' in window ? new ResizeObserver(() => { if (alive && measure()) render(); }) : null; if (ro) ro.observe(wrap);
     const onWin = () => { if (!ro && alive && measure()) render(); }; window.addEventListener('resize', onWin);
-    if (document.fonts && document.fonts.load) document.fonts.load(`10px ${MONO}`).then(() => { if (!alive) return; drawRing(); rebuild(); render(); }).catch(() => {});
+    if (document.fonts && document.fonts.load) document.fonts.load(`10px ${MONO}`).then(() => { if (!alive) return; rebuild(); render(); }).catch(() => {});
 
     measure();
     if (opts.focus && (opts.focus.e != null || opts.focus.folder != null || opts.focus.group != null)) focus(opts.focus, true);
@@ -9326,17 +9402,16 @@ void main() {
       },
       resize() { if (alive && measure()) render(); },
       focus(a) { focus(a, false); },
-      reveal(k) { const k2 = clamp(+k || 0, 0, 1); if (mode === 'arrive') { if (k2 >= 0.999) return; mode = 'shell'; } if (k2 === K_) return; K_ = k2; if (!revealed()) { showT = 0; shown = 0; } octxSig = ''; if (reduced || !raf) render(); },
+      reveal(k) { const k2 = clamp(+k || 0, 0, 1); if (mode === 'arrive') { if (k2 >= 0.999) return; mode = 'shell'; } if (k2 === K_) return; K_ = k2; octxSig = ''; if (reduced || !raf) render(); },
       rim() { const [x, y] = m2s(0, 0); return { x, y, r: RL * K * view.z }; },
       // for the stills and the cost notes
       _bench(nf = 20) { const t0 = performance.now(); for (let i = 0; i < nf; i++) { t += 1 / 24; render(); } const px = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t0) / nf; },
       _xy(e) { return m2s(ex[e], ey[e]); },
-      // the outgoing plate during a change of space: no more pointer, no loupe
       _arrive(k) { mode = 'arrive'; holdArrive = k < 1; arriveT = clamp(k, 0, 1) * ARRIVE; K_ = clamp(k, 0, 1); octxSig = ''; wake(); },
-      quiet() { gone = true; showT = 0; hover = -1; tip = null; wrap.style.pointerEvents = 'none'; octxSig = ''; wake(); },
+      // the outgoing plate during a change of space: no more pointer, no reticle
+      quiet() { gone = true; hover = -1; tip = null; wrap.style.pointerEvents = 'none'; octxSig = ''; wake(); },
       _state() { return { mode, K: K_, space: si, ready: mode !== 'arrive' && K_ >= 1, focusE, focusSpace, view: Object.assign({}, view) }; },
-      _info() { return { points: vi, entries: nUse, starlight: ND, wordsPerPoint: WPD, lanes: lanes.map(L => [L.name, L.kind, +L.rEnd.toFixed(3)]), K, cw, chh }; },
-      _loupe(px, py) { ptr.x = px; ptr.y = py; ptr.in = true; lp.x = px; lp.y = py; updateHover(); shown = showT; octxSig = ''; render(); return hover; }
+      _info() { return { points: vi, entries: nUse, starlight: ND, wordsPerPoint: WPD, lanes: lanes.map(L => [L.name, L.kind, +L.rEnd.toFixed(3)]), K, cw, chh }; }
     };
   }
 
@@ -10595,8 +10670,9 @@ void main() {
    a gold mark is now, with the path the record will take next.
 
    The drawing language (fine points of light with sub-pixel coverage, hairline rings and graduated ring, curved and
-   catalogue labels with glyph-shaped black halos, corner notes, scale bar, the loupe with its thin-film ring and
-   reticle) is carried over from "Behind Wit · line studies · The annotated galaxy" (study/lines/galaxy.js).
+   catalogue labels with glyph-shaped black halos, corner notes, scale bar) is carried over from "Behind Wit · line
+   studies · The annotated galaxy" (study/lines/galaxy.js). The star under the pointer gets a hairline reticle and
+   its catalogue label on a leader.
 
    Plain script, no libraries, no network. WebGL2, transparent canvas (a Canvas 2D still without WebGL2).
    WitPlaces.aurora.mount(host, rec, api, arg) -> { stop, resize, focus, reveal, rim }.
@@ -10612,7 +10688,7 @@ void main() {
   const WARM = [1.0, 0.953, 0.894], GOLDC = [1.0, 0.722, 0.467], BLUE = [0.549, 0.769, 1.0];
   const mixc = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   const CHATC = mixc([0.93, 0.91, 1.0], [0.79, 0.64, 1.0], 0.4);
-  const RHO_IN = 0.17, RHO_OUT = 0.885, AHEAD = 91 * DAY, MAG = 3;
+  const RHO_IN = 0.17, RHO_OUT = 0.885, AHEAD = 91 * DAY;
 
   // ====================================================================================
   // the record -> the spiral
@@ -10666,12 +10742,16 @@ void main() {
       mIds.set(a, mStart[m]);
     }
     let firstE = -1; if (n) firstE = R.byDate ? R.byDate[0] : 0;
+    // catalogue numbers: the notes in the order they were written, W-0001… (the galaxy plate's numbering)
+    const cat = new Int32Array(n); let cn = 0;
+    for (let k = 0, nb = R.byDate ? R.byDate.length : n; k < nb; k++) { const e = R.byDate ? R.byDate[k] : k; if (e < n && !R.chat[e]) cat[e] = ++cn; }
+    const catW = Math.max(4, String(cn).length);
     // faint grains of light: one for every wpg words written (at most ~60k in all), scattered round their entry
     let words = 0; for (let e = 0; e < n; e++) words += Math.min(20000, R.words ? R.words[e] || 0 : 0);
     const wpg = Math.max(50, Math.ceil(words / 60000));
     const gOf = new Uint8Array(n); let NG = 0;
     for (let e = 0; e < n; e++) { const g = Math.min(24, Math.floor((R.words ? R.words[e] || 0 : 0) / wpg + hashf(e, 71))); gOf[e] = g; NG += g; }
-    return { R, n, t0, t1, tEnd, tB, ahead, isNow, ycS, ycE, ycB, spaces, NS, Y0, M0, NM, months, yc, mOf, mStart, mIds, degN, degC, firstChat, firstE, wpg, gOf, NG, NP: n + NG };
+    return { R, n, t0, t1, tEnd, tB, ahead, isNow, ycS, ycE, ycB, spaces, NS, Y0, M0, NM, months, yc, mOf, mStart, mIds, degN, degC, firstChat, firstE, cat, catW, wpg, gOf, NG, NP: n + NG };
   }
   // per month counts for a space filter (-1: all)
   function counts(D, fs) {
@@ -10707,61 +10787,57 @@ in vec4 a_q;    // radius (css px), alpha, chat, rho
 in vec4 a_c;    // colour
 uniform vec2 u_c;        // plate centre on screen (device px, y down)
 uniform float u_R;       // ring radius (device px)
-uniform vec2 u_view;     // plate point drawn at u_c (0,0 for the plate; the loupe's centre for the loupe)
-uniform float u_mag, u_dpr, u_sizeMul, u_alphaMul, u_rev;
+uniform float u_dpr, u_alphaMul, u_rev;
 uniform vec2 u_res;
-uniform vec3 u_clip;     // device px (gl coords) centre and radius; radius 0 = no clip
 uniform vec4 u_focus;    // from-space, to-space, mix, dim
 uniform vec3 u_tint;
-uniform vec4 u_hov;      // highlighted month (days): from, to; entry id highlighted (as time), unused
+uniform vec4 u_hov;      // highlighted month (days): from, to; unused, unused
 out vec3 v_c; out float v_a; out float v_r; out float v_size;
 float wOf(float f, float s){ return f < -0.5 ? 1.0 : (abs(s - f) < 0.5 ? 1.0 : u_focus.w); }
 void main(){
-  vec2 s = u_c + (a_p.xy - u_view) * u_R * u_mag;
+  vec2 s = u_c + a_p.xy * u_R;
   float w = mix(wOf(u_focus.x, a_p.w), wOf(u_focus.y, a_p.w), u_focus.z);
   float lit = (u_focus.y > -0.5 && abs(a_p.w - u_focus.y) < 0.5) ? u_focus.z : 0.0;
   float hv = (a_p.z >= u_hov.x && a_p.z < u_hov.y) ? 1.0 : 0.0;
   float rv = 1.0 - smoothstep(u_rev - 0.035, u_rev, a_q.w);
-  float r = a_q.x * u_sizeMul * u_dpr * (1.0 + 0.18 * hv);
+  float r = a_q.x * u_dpr * (1.0 + 0.18 * hv);
   float size = 2.0 * max(r, 0.5) + 2.0;
   v_c = mix(a_c.rgb, u_tint, 0.45 * lit) * (1.0 + 0.55 * hv) * (1.0 + 0.35 * lit);
   r *= 1.0 + 0.15 * lit; size = 2.0 * max(r, 0.5) + 2.0;
   v_a = a_q.y * w * u_alphaMul * rv; v_r = r; v_size = size;
-  if (v_a < 0.003 || (u_clip.z > 0.0 && distance(vec2(s.x, u_res.y - s.y), u_clip.xy) > u_clip.z + size)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
+  if (v_a < 0.003) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   gl_PointSize = size;
   gl_Position = vec4(s / u_res * 2.0 - 1.0, 0.0, 1.0); gl_Position.y = -gl_Position.y;
 }`;
   const PT_FS = `#version 300 es
 precision highp float;
 in vec3 v_c; in float v_a; in float v_r; in float v_size;
-uniform vec3 u_clip;
 out vec4 o;
 void main(){
-  if (u_clip.z > 0.0 && distance(gl_FragCoord.xy, u_clip.xy) > u_clip.z) discard;
   vec2 q = (gl_PointCoord - 0.5) * v_size; float d = length(q);
   float r = max(v_r, 0.5);
   float a = clamp(r + 0.5 - d, 0.0, 1.0) * min(1.0, v_r * v_r / 0.25) * v_a;
   if (a <= 0.002) discard;
   o = vec4(v_c * a, a);
 }`;
+  // a quad over the whole canvas (a: 0..1, y down)
   const QUAD_VS = `#version 300 es
-in vec2 a; uniform vec4 u_rect; uniform vec2 u_res; uniform vec4 u_uv; out vec2 v_uv;
-void main(){ vec2 p = u_rect.xy + a * u_rect.zw; v_uv = u_uv.xy + a * u_uv.zw; gl_Position = vec4(p / u_res * 2.0 - 1.0, 0.0, 1.0); gl_Position.y = -gl_Position.y; }`;
+in vec2 a; out vec2 v_uv;
+void main(){ v_uv = a; gl_Position = vec4(a.x * 2.0 - 1.0, 1.0 - a.y * 2.0, 0.0, 1.0); }`;
   // the plate's ink, with the reveal: inside u_split one alpha and a radius growing from the centre; outside it another
-  // alpha and a clockwise sweep from the top. u_disc draws the loupe's opaque glass instead.
+  // alpha and a clockwise sweep from the top.
   const QUAD_FS = `#version 300 es
 precision highp float;
-in vec2 v_uv; uniform sampler2D u_tex; uniform float u_a; uniform vec3 u_disc;
+in vec2 v_uv; uniform sampler2D u_tex;
 uniform vec2 u_cen; uniform float u_split; uniform vec2 u_in; uniform vec2 u_out;
 out vec4 o;
 void main(){
-  if (u_disc.z > 0.0){ float d = distance(gl_FragCoord.xy, u_disc.xy); float a = clamp(u_disc.z + 0.5 - d, 0.0, 1.0); o = vec4(0.0, 0.0, 0.0, a * u_a); return; }
   vec2 d = gl_FragCoord.xy - u_cen; float r = length(d);
   float inside = 1.0 - smoothstep(u_split - 1.0, u_split + 1.0, r);
   float ang = atan(d.x, d.y); if (ang < 0.0) ang += 6.2831853;
   float sw = 1.0 - smoothstep(u_out.y - 0.12, u_out.y, ang);
   float rr = 1.0 - smoothstep(u_in.y - 40.0, u_in.y, r);
-  float a = mix(u_out.x * sw, u_in.x * rr, inside) * u_a;
+  float a = mix(u_out.x * sw, u_in.x * rr, inside);
   o = texture(u_tex, v_uv) * a;
 }`;
 
@@ -10797,22 +10873,19 @@ void main(){
     const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('style', 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible'); wrap.appendChild(svg);
     const sv = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
     const INK = a => 'rgba(255,243,228,' + a + ')';
-    const uid = 'wa' + Math.random().toString(36).slice(2, 8);
-    const defs = sv('defs', {}), mask = document.createElementNS(SVGNS, 'mask'); mask.setAttribute('id', uid); mask.setAttribute('maskUnits', 'userSpaceOnUse'); defs.appendChild(mask);
-    const maskRect = document.createElementNS(SVGNS, 'rect'); maskRect.setAttribute('fill', '#fff'); maskRect.setAttribute('x', '-10'); maskRect.setAttribute('y', '-10'); mask.appendChild(maskRect);
-    const maskHole = document.createElementNS(SVGNS, 'circle'); maskHole.setAttribute('fill', '#000'); maskHole.setAttribute('r', '0'); mask.appendChild(maskHole);
-    const under = sv('g', { mask: 'url(#' + uid + ')' });
     const bracketA = sv('path', { fill: 'none', stroke: INK(0.72), 'stroke-width': '0.7', 'stroke-linecap': 'round', display: 'none' });
     const bracketB = sv('path', { fill: 'none', stroke: INK(0.42), 'stroke-width': '0.6', 'stroke-linecap': 'round', display: 'none' });
     const leader = sv('path', { fill: 'none', stroke: INK(0.36), 'stroke-width': '0.55', display: 'none' });
     const curveMark = sv('path', { fill: 'none', stroke: INK(0.55), 'stroke-width': '0.6', display: 'none' });
     const curveMarkB = sv('path', { fill: 'none', stroke: INK(0.3), 'stroke-width': '0.6', display: 'none' });
-    [bracketA, bracketB, leader].forEach(e => under.appendChild(e));
-    const starRing = sv('circle', { fill: 'none', stroke: INK(0.85), 'stroke-width': '0.7', r: '4.5', display: 'none' });
     const pinRing = sv('circle', { fill: 'none', stroke: GOLD, 'stroke-opacity': '0.9', 'stroke-width': '0.8', r: '3.4', display: 'none' });
     const HALO = 'text-shadow:0 0 2px #000,0 0 2px #000,0 0 3px #000,0 0 4px #000';
     const TXT = 'position:absolute;left:0;top:0;font-family:' + MONO + ';font-size:8.5px;line-height:1;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;color:' + INK(0.7) + ';' + HALO;
-    const readout = el('div', TXT + ';display:none;pointer-events:none', wrap);
+    // the reticle's own canvas, over the plate and its marks: the star under the pointer, its leader and label
+    const over = el('canvas', 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none', wrap);
+    over.setAttribute('aria-hidden', 'true');
+    const octx = over.getContext('2d');
+    const readout = el('div', TXT + ';display:none;pointer-events:none;text-align:left', wrap);
     const list = el('div', TXT + ';display:none;pointer-events:auto;cursor:default', wrap);
 
     // ---------- state
@@ -10820,9 +10893,10 @@ void main(){
     let revealK = 1, running = true, raf = 0, visible = !document.hidden, dirty = true, lastNow = 0;
     const seenM = new Set();
     let W = 0, H = 0, cw = 0, chh = 0, dpr = 1, cx = 0, cy = 0, Rr = 100, mapR = 100, dRho = 0.1, laneO = 4, laneS = 2, m = 40;
-    let densA = 1, LR = 70, curveBox = null, monthsCnt = counts(D, -1), allCnt = monthsCnt;
-    const lp = { x: 0, y: 0, tx: 0, ty: 0, show: 0, showT: 0 };
-    let ptr = null;          // last pointer position (css px) over the place
+    let densA = 1, curveBox = null, monthsCnt = counts(D, -1), allCnt = monthsCnt;
+    let ptr = null;          // the pointer's last position over the plate (client px), to find its star again after a resize
+    let retSig = null, retRect = null;   // the reticle as last drawn: its signature, and the device px it covers
+    let furn = [];           // what stands outside the ring (notes, key, scale, light curve): boxes the reticle's label keeps off
     const posX = new Float32Array(D.n), posY = new Float32Array(D.n);
     let grid = null, gridCell = 7, gridW = 0, gridH = 0;
 
@@ -10833,7 +10907,7 @@ void main(){
     function initGL() {
       const P = glProgram(gl, PT_VS, PT_FS), Q = glProgram(gl, QUAD_VS, QUAD_FS);
       if (!P || !Q) return null;
-      const g = { P, Q, quadVao: gl.createVertexArray(), ptVao: gl.createVertexArray(), bufs: [], texA: null, texB: null, ringTex: null, ringSize: 0 };
+      const g = { P, Q, quadVao: gl.createVertexArray(), ptVao: gl.createVertexArray(), bufs: [], texA: null, texB: null };
       gl.bindVertexArray(g.quadVao);
       const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
       const ql = gl.getAttribLocation(Q.p, 'a'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0);
@@ -10843,7 +10917,7 @@ void main(){
       gl.bindVertexArray(null);
       g.bufs.push(qb, pb); g.pb = pb;
       const mk = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-      g.texA = mk(); g.texB = mk(); g.ringTex = mk();
+      g.texA = mk(); g.texB = mk();
       return g;
     }
     function upload(tex, cv) { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); }
@@ -10864,7 +10938,8 @@ void main(){
       const w = Math.max(1, Math.round(ncw * dpr)), h = Math.max(1, Math.round(nch * dpr));
       if (w === W && h === H && built) return false;
       W = w; H = h; cw = ncw; chh = nch; canvas.width = W; canvas.height = H;
-      svg.setAttribute('viewBox', '0 0 ' + cw + ' ' + chh); maskRect.setAttribute('width', cw + 20); maskRect.setAttribute('height', chh + 20);
+      over.width = W; over.height = H; retSig = null; retRect = null;
+      svg.setAttribute('viewBox', '0 0 ' + cw + ' ' + chh);
       mapR = cw < chh * 1.15 ? Math.min(cw * 0.45, chh * 0.36) : Math.min(chh * 0.455, cw * 0.33);
       Rr = mapR * 0.946; cx = cw / 2; cy = chh / 2;
       m = Math.max(28, Math.min(64, cw * 0.04));
@@ -10875,7 +10950,6 @@ void main(){
       densA = clamp(Math.sqrt(0.8 / Math.max(1e-3, D.n / Lpx)), 0.4, 1);
       const turnPx = dRho * Rr;
       laneO = Math.min(0.14 * turnPx, 9); laneS = Math.min(0.055 * turnPx, 3.4);
-      LR = Math.max(52, Math.min(84, Math.min(cw, chh) * 0.075));
       buildPoints();
       return true;
     }
@@ -10923,15 +10997,18 @@ void main(){
       ptData = data;
     }
     let ptData = null;
+    // the star nearest a point of the plate, within rad css px of it; of several, a note and a well-linked entry win
     function nearestEntry(px, py, rad) {
       if (!grid || !D.n) return -1;
-      let best = -1, bd = rad * rad;
+      let best = -1, bd = Infinity; const r2 = rad * rad;
       const g = gridCell, gx = Math.floor(px / g), gy = Math.floor(py / g), k = Math.ceil(rad / g);
       for (let j = gy - k; j <= gy + k; j++) for (let i = gx - k; i <= gx + k; i++) {
         if (i < 0 || j < 0 || i >= gridW || j >= gridH) continue;
         for (let e = grid.heads[i + j * gridW]; e >= 0; e = grid.next[e]) {
           if (fs >= 0 && R.space[e] !== fs) continue;
-          const dx = posX[e] - px, dy = posY[e] - py, d = dx * dx + dy * dy - (R.chat[e] ? 0 : 4) - Math.min(9, R.deg[e] * 0.2);
+          const dx = posX[e] - px, dy = posY[e] - py, d2 = dx * dx + dy * dy;
+          if (d2 > r2) continue;
+          const d = d2 - (R.chat[e] ? 0 : 4) - Math.min(9, R.deg[e] * 0.2);
           if (d < bd) { bd = d; best = e; }
         }
       }
@@ -11177,6 +11254,7 @@ void main(){
       }
 
       // ---- plate furniture (outside the ring)
+      const f0 = boxes.length;
       let y = m + 6;
       const line = (t, a, gap = 15, fill) => { text(t, m, y, a, 0, sp, fill); y += gap; };
       line('PLATE V', 0.82, 22); line('THE RECORD THROUGH TIME', 0.62); line('ONE TURN OF THE SPIRAL FOR EACH YEAR', 0.42);
@@ -11274,33 +11352,16 @@ void main(){
         text('AI CHATS', kx + 18, ky, 0.42, 0);
         curveBox = { x0: lx0, x1: lx1, yT: lyT, yB: lyB, NM, X, Y };
       }
+      furn = boxes.slice(f0); furn.push([sbx, sby - 8, sbx + nU * step, sby + 8]);
+      if (curveBox) furn.push([lx0 - 4, lyT - 4, lx1 + 8, lyB + 6]);
       return c;
     }
     function firstOf(s, chat) { if (!R.byDate) return -1; for (let k = 0; k < D.n; k++) { const e = R.byDate[k]; if (R.space[e] === s && (!chat || R.chat[e])) return e; } return -1; }
 
-    function drawRing() {
-      // the loupe: a hairline ring in thin-film colours, a reticle and a scale (from the galaxy plate)
-      const pad = 30, size = Math.ceil((LR + pad) * 2), c = document.createElement('canvas');
-      c.width = Math.ceil(size * dpr); c.height = Math.ceil(size * dpr);
-      const x = c.getContext('2d'); x.scale(dpr, dpr); const o = size / 2;
-      const stops = [[0, RING[0]], [0.25, RING[1]], [0.5, RING[2]], [0.75, RING[3]], [1, RING[0]]];
-      if (x.createConicGradient) { const g = x.createConicGradient(-Math.PI / 2, o, o); for (const [p, s] of stops) g.addColorStop(p, s); x.strokeStyle = g; } else x.strokeStyle = RING[1];
-      x.globalAlpha = 0.85; x.lineWidth = 0.9; x.beginPath(); x.arc(o, o, LR, 0, TAU); x.stroke();
-      x.globalAlpha = 1; x.strokeStyle = INK(0.3); x.lineWidth = 0.6; x.beginPath(); x.arc(o, o, LR + 6, 0, TAU); x.stroke();
-      for (let a = 0; a < 360; a += 5) {
-        const len = a % 45 === 0 ? 5 : 2.5, s = Math.sin(a * Math.PI / 180), q = Math.cos(a * Math.PI / 180);
-        x.strokeStyle = INK(a % 45 === 0 ? 0.55 : 0.3); x.beginPath(); x.moveTo(o + s * (LR + 6), o - q * (LR + 6)); x.lineTo(o + s * (LR + 6 + len), o - q * (LR + 6 + len)); x.stroke();
-      }
-      x.strokeStyle = INK(0.32); x.lineWidth = 0.6;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { x.beginPath(); x.moveTo(o + dx * 10, o + dy * 10); x.lineTo(o + dx * (LR - 8), o + dy * (LR - 8)); x.stroke(); }
-      for (let i = -4; i <= 4; i++) { if (!i) continue; const p = i * LR / 5; x.beginPath(); x.moveTo(o + p, o - 2); x.lineTo(o + p, o + 2); x.moveTo(o - 2, o + p); x.lineTo(o + 2, o + p); x.stroke(); }
-      if (G) { upload(G.ringTex, c); G.ringSize = size; }
-    }
-
     function rebuild(which) {
-      if (which !== 'B') { cvA = drawA(); if (G) { upload(G.texA, cvA); cvA = null; } drawRing(); }
+      if (which !== 'B') { cvA = drawA(); if (G) { upload(G.texA, cvA); cvA = null; } }
       cvB = drawB(); if (G) { upload(G.texB, cvB); cvB = null; }
-      built = true; dirty = true;
+      built = true; dirty = true; retSig = null;
     }
 
     // ====================================================================================
@@ -11315,24 +11376,20 @@ void main(){
         labels: sstep(0.75, 0.9, k), corners: sstep(0.9, 1.0, k)
       };
     }
-    function quad(tex, a, S, mode, rect, disc) {
+    function quad(tex, S, mode) {
       const Q = G.Q; gl.useProgram(Q.p);
-      const r = rect || [0, 0, W, H];
-      gl.uniform4f(Q.u.u_rect, r[0], r[1], r[2], r[3]); gl.uniform2f(Q.u.u_res, W, H); gl.uniform4f(Q.u.u_uv, 0, 0, 1, 1);
-      gl.uniform1f(Q.u.u_a, a); gl.uniform3f(Q.u.u_disc, disc ? disc[0] : 0, disc ? disc[1] : 0, disc ? disc[2] : 0);
       gl.uniform2f(Q.u.u_cen, cx * dpr, (chh - cy) * dpr);
       if (mode === 'A') { gl.uniform1f(Q.u.u_split, (Rr - 2) * dpr); gl.uniform2f(Q.u.u_in, S.rings, S.ringsR); gl.uniform2f(Q.u.u_out, S.ring, S.sweep); }
-      else if (mode === 'B') { gl.uniform1f(Q.u.u_split, (Rr + 34) * dpr); gl.uniform2f(Q.u.u_in, S.labels, 1e6); gl.uniform2f(Q.u.u_out, S.corners, 10); }
-      else { gl.uniform1f(Q.u.u_split, 1e6); gl.uniform2f(Q.u.u_in, 1, 1e6); gl.uniform2f(Q.u.u_out, 1, 10); }
+      else { gl.uniform1f(Q.u.u_split, (Rr + 34) * dpr); gl.uniform2f(Q.u.u_in, S.labels, 1e6); gl.uniform2f(Q.u.u_out, S.corners, 10); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(Q.u.u_tex, 0);
       gl.bindVertexArray(G.quadVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
-    function points(S, view, scr, mag, sizeMul, alphaMul, clip) {
+    function points(S) {
       if (!D.n) return;
       const P = G.P; gl.useProgram(P.p);
-      gl.uniform2f(P.u.u_c, scr[0], scr[1]); gl.uniform1f(P.u.u_R, Rr * dpr); gl.uniform2f(P.u.u_view, view[0], view[1]);
-      gl.uniform1f(P.u.u_mag, mag); gl.uniform1f(P.u.u_dpr, dpr); gl.uniform1f(P.u.u_sizeMul, sizeMul); gl.uniform1f(P.u.u_alphaMul, alphaMul);
-      gl.uniform1f(P.u.u_rev, S.rev); gl.uniform2f(P.u.u_res, W, H); gl.uniform3f(P.u.u_clip, clip[0], clip[1], clip[2]);
+      gl.uniform2f(P.u.u_c, cx * dpr, cy * dpr); gl.uniform1f(P.u.u_R, Rr * dpr);
+      gl.uniform1f(P.u.u_dpr, dpr); gl.uniform1f(P.u.u_alphaMul, S.pts * densA);
+      gl.uniform1f(P.u.u_rev, S.rev); gl.uniform2f(P.u.u_res, W, H);
       gl.uniform4f(P.u.u_focus, fsFrom, fs, fMix, 0.1);
       const tint = fs >= 0 && D.spaces[fs] ? D.spaces[fs].rgb : [1, 1, 1];
       gl.uniform3f(P.u.u_tint, tint[0], tint[1], tint[2]);
@@ -11347,21 +11404,11 @@ void main(){
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      quad(G.texA, 1, S, 'A');
+      quad(G.texA, S, 'A');
       gl.blendFunc(gl.ONE, gl.ONE);
-      points(S, [0, 0], [cx * dpr, cy * dpr], 1, 1, S.pts * densA, [0, 0, 0]);
+      points(S);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const ls = lp.show * sstep(0.95, 1, revealK);
-      quad(G.texB, 1, Object.assign({}, S, { labels: S.labels * (1 - 0.62 * ls) }), 'B');
-      if (ls > 0.01) {
-        const LX = lp.x * dpr, LY = (chh - lp.y) * dpr, Rp = LR * dpr;
-        quad(G.texA, ls, S, 'X', [LX - Rp - 2, lp.y * dpr - Rp - 2, 2 * Rp + 4, 2 * Rp + 4], [LX, LY, Rp]);
-        gl.blendFunc(gl.ONE, gl.ONE);
-        points({ rev: 9 }, [(lp.x - cx) / Rr, (lp.y - cy) / Rr], [LX, lp.y * dpr], MAG, 1.55, ls * Math.sqrt(densA), [LX, LY, Rp - 0.5]);
-        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        const rs = G.ringSize * dpr;
-        quad(G.ringTex, ls, S, 'X', [lp.x * dpr - rs / 2, lp.y * dpr - rs / 2, rs, rs]);
-      }
+      quad(G.texB, S, 'B');
       gl.bindVertexArray(null);
     }
     // the Canvas 2D still (no WebGL2): the same ink, the points as small discs
@@ -11383,53 +11430,32 @@ void main(){
     }
 
     // ====================================================================================
-    // the overlay: highlighted month, loupe readout, the pinned list
+    // the overlay: the highlighted month, the light curve's readout, the pinned list, the reticle
     // ====================================================================================
     function svgShow(e, on) { if (on) e.removeAttribute('display'); else e.setAttribute('display', 'none'); }
     function paintUI() {
       const live = revealK >= 0.95;
       const hm = live ? hov : -1;
-      const lr = lp.show > 0.05 ? LR + 6 : 0;
-      maskHole.setAttribute('cx', lp.x.toFixed(1)); maskHole.setAttribute('cy', lp.y.toFixed(1)); maskHole.setAttribute('r', (lr * Math.min(1, lp.show * 1.5)).toFixed(1));
       // brackets on the plate
       if (live && pin >= 0) { bracketA.setAttribute('d', bracketPath(pin, 0)); svgShow(bracketA, true); } else svgShow(bracketA, false);
       if (hm >= 0 && hm !== pin) { bracketB.setAttribute('d', bracketPath(hm, 0)); svgShow(bracketB, true); } else svgShow(bracketB, false);
       // the light curve's marks
       const cm = (mi, path) => { if (!curveBox || mi < 0) { svgShow(path, false); return; } const xx = curveBox.X(mi); path.setAttribute('d', 'M' + xx.toFixed(1) + ' ' + (curveBox.yT - 2) + 'L' + xx.toFixed(1) + ' ' + (curveBox.yB + 4)); svgShow(path, true); };
       cm(live ? pin : -1, curveMark); cm(hm !== pin ? hm : -1, curveMarkB);
-      // the star under the reticle (in the loupe, magnified) and the pinned star
-      if (live && hovE >= 0 && lp.show > 0.5) {
-        const sx = lp.x + (posX[hovE] - lp.x) * MAG, sy = lp.y + (posY[hovE] - lp.y) * MAG;
-        starRing.setAttribute('cx', sx.toFixed(1)); starRing.setAttribute('cy', sy.toFixed(1)); svgShow(starRing, Math.hypot(sx - lp.x, sy - lp.y) < LR - 6);
-      } else svgShow(starRing, false);
+      // the pinned star
       if (live && pinE >= 0) { pinRing.setAttribute('cx', posX[pinE].toFixed(1)); pinRing.setAttribute('cy', posY[pinE].toFixed(1)); svgShow(pinRing, true); } else svgShow(pinRing, false);
-      // the readout: under the loupe, or above the light curve when the curve is hovered
-      if (hm >= 0 && hm !== pin) {
+      // the month's readout, above the light curve while the curve is hovered
+      if (hm >= 0 && hm !== pin && hovSrc === 'curve' && curveBox) {
         const M = D.months[hm], I = monthInfo(hm);
-        let html = '';
-        if (hovE >= 0 && hovSrc === 'plate') {
-          const sp2 = D.spaces[R.space[hovE]];
-          html += row(clean(R.title(hovE), 40), 0.86) + row(fmtDate(R.t[hovE]) + ' · ' + clean(sp2 ? sp2.label : '', 20) + ' · ' + (R.chat[hovE] ? 'AI CHAT' : plural(R.deg[hovE] | 0, 'LINK', 'LINKS')), 0.5, 7);
-          html += row(MON3[M.mo] + ' ' + M.y + ' · ' + countsLine(I), 0.42, 9);
-        } else {
-          html += row(MONL[M.mo] + ' ' + M.y, 0.86) + row(countsLine(I), 0.52, 7);
-          const top = (I.notes.length ? I.notes : I.chats).slice(0, 3);
-          top.forEach((e, j) => { html += row(clean(R.title(e), 38), 0.5, j ? 5 : 10); });
-        }
+        let html = row(MONL[M.mo] + ' ' + M.y, 0.86) + row(countsLine(I), 0.52, 7);
+        const top = (I.notes.length ? I.notes : I.chats).slice(0, 3);
+        top.forEach((e, j) => { html += row(clean(R.title(e), 38), 0.5, j ? 5 : 10); });
         if (readout.__h !== html) { readout.innerHTML = html; readout.__h = html; }
         readout.style.display = 'block';
-        const bw = readout.offsetWidth, bh = readout.offsetHeight;
-        let rx, ry, align = 'center';
-        if (hovSrc === 'plate') {
-          rx = lp.x - bw / 2; ry = lp.y + LR + 18;
-          if (ry + bh > chh - 10) ry = lp.y - LR - 18 - bh;
-          rx = clamp(rx, 10, cw - bw - 10);
-        } else if (curveBox) { rx = curveBox.x0; ry = curveBox.yT - 40 - bh; align = 'left'; }
-        else { rx = 10; ry = 10; }
-        readout.style.textAlign = align;
-        readout.style.transform = 'translate(' + Math.round(rx) + 'px,' + Math.round(ry) + 'px)';
+        readout.style.transform = 'translate(' + Math.round(curveBox.x0) + 'px,' + Math.round(curveBox.yT - 40 - readout.offsetHeight) + 'px)';
       } else readout.style.display = 'none';
       // the pinned month's list, in the margin beside the plate, on a leader from its stretch of the spiral
+      let listBox = null;
       if (live && pin >= 0) {
         list.style.display = 'block';
         const bw = list.offsetWidth, bh = list.offsetHeight, p = monthMid(pin);
@@ -11446,7 +11472,98 @@ void main(){
         list.style.transform = 'translate(' + Math.round(lx) + 'px,' + Math.round(ly) + 'px)';
         const ax = left ? lx + bw + 6 : lx - 6, ay = ly + 4;
         leader.setAttribute('d', 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'L' + ax.toFixed(1) + ' ' + ay.toFixed(1)); svgShow(leader, true);
+        listBox = [lx - 8, ly - 6, lx + bw + 8, ly + bh + 6];
       } else { list.style.display = 'none'; svgShow(leader, false); }
+      paintReticle(live && hovSrc === 'plate' ? hovE : -1, listBox);
+    }
+
+    // ---------- the reticle: the star under the pointer gets a hairline circle with four ticks, and its catalogue label
+    // in two lines on a leader. It is drawn on its own canvas and redrawn only when it changes. It is simply there
+    // while the pointer is on a star and gone when it is not: nothing eases in or out.
+    const LEAD = 22, RUN = 10, GAP = 4, PITCH = 13;
+    function starLines(e, nch, withFolder) {
+      const s = D.spaces[R.space[e]], f = withFolder && R.folders && R.folder ? R.folders[R.folder[e]] : null;
+      const sn = s && s.label ? clean(s.label, 22) : '', fn = f && f.label ? clean(f.label, 22) : '';
+      const where = sn && fn && fn !== sn ? sn + ' / ' + fn : sn || fn;
+      return [
+        (R.chat[e] ? 'AI CHAT' : 'W-' + String(D.cat[e]).padStart(D.catW, '0')) + ' · ' + clean(R.title(e), nch),
+        fmtDate(R.t[e]) + (where ? ' · ' + where : '') + ' · ' + plural(R.deg[e] | 0, 'LINK', 'LINKS')
+      ];
+    }
+    // where everything goes for star e (css px). The label keeps off the pinned list (listBox) and the plate's furniture
+    function reticleOf(e, listBox) {
+      const x = octx, sx = posX[e], sy = posY[e];
+      // the star's radius as the light draws it: a little larger in the lit month and in the lit space
+      const big = (D.mOf[e] === (pin >= 0 ? pin : hov) ? 1.18 : 1) * (fs >= 0 && R.space[e] === fs ? 1.15 : 1);
+      const rc = 6 + Math.max(0.5 / dpr, ptData[e * 12 + 4] * big);
+      // the leader goes away from the plate's centre (from the centre itself: to the upper right)
+      let ux = sx - cx, uy = sy - cy; const dc = Math.hypot(ux, uy);
+      if (dc < 4) { ux = Math.SQRT1_2; uy = -Math.SQRT1_2; } else { ux /= dc; uy /= dc; }
+      // the label's two lines; shortened only on a canvas narrower than they are
+      x.font = fpx + 'px ' + MONO;
+      let L, w1, w2, nch = 40, fold = true;
+      for (;;) {
+        L = starLines(e, nch, fold); w1 = spacedWidth(x, L[0], sp); w2 = spacedWidth(x, L[1], sp);
+        if (w2 > cw - 16 && fold) fold = false; else if (w1 > cw - 16 && nch > 12) nch -= 4; else break;
+      }
+      const w = Math.max(w1, w2);
+      const dpx = v => Math.round(v * dpr) / dpr;   // onto the device's pixels, so the type sits as crisply as it can
+      const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      const t = rc + 7.5, ticksV = [sx - 1.5, sy - t, sx + 1.5, sy + t], ticksH = [sx - t, sy - 1.5, sx + t, sy + 1.5];
+      // one way of laying it out: the leader's direction, and the side the label sits on (1: right of the star, -1: left)
+      const lay = (dx, dy, side) => {
+        const ex = sx + dx * (rc + LEAD), ey = (Math.floor((sy + dy * (rc + LEAD)) * dpr) + 0.5) / dpr;
+        const fx = ex + side * RUN, tx = dpx(fx + side * GAP), ty = dpx(ey), bx = side > 0 ? tx : tx - w;
+        const box = [bx, ty - 6, bx + w, ty + PITCH + 6], halo = [bx - 2, ty - 7, bx + w + 2, ty + PITCH + 7];
+        const inside = box[0] >= 8 && box[2] <= cw - 8 && box[1] >= 8 && box[3] <= chh - 8;
+        const onStar = Math.hypot(clamp(sx, halo[0], halo[2]) - sx, clamp(sy, halo[1], halo[3]) - sy) < rc + 1.5 || hits(halo, ticksV) || hits(halo, ticksH);
+        return { ax: sx + dx * rc, ay: sy + dy * rc, ex, ey, fx, tx, ty, al: side > 0 ? 0 : 1, box, ok: inside && !onStar, free: !(listBox && hits(halo, listBox)) && !furn.some(b => hits(halo, b)) };
+      };
+      // the label sits on the side the leader heads for. Where it would not stay 8 px inside the canvas (or would lie
+      // on the pinned list or on the plate's furniture), the leader leaves the star straight up or down instead, and
+      // if that is not enough the label takes the other side; so the leader never doubles back over the reticle.
+      const s0 = ux >= 0 ? 1 : -1, v0 = uy <= 0 ? -1 : 1;
+      const tries = [[ux, uy, s0], [0, v0, s0], [0, -v0, s0], [0, v0, -s0], [0, -v0, -s0]].map(c => lay(c[0], c[1], c[2]));
+      let g = tries.find(c => c.ok && c.free) || tries.find(c => c.ok);
+      if (!g) {
+        // no room on either side (a narrow host): the label goes under the star, or over it, held inside the canvas
+        const dn = sy + rc + LEAD + 10 + PITCH + 6 <= chh - 8, dy = dn ? 1 : -1, ey = sy + dy * (rc + LEAD);
+        const ty = dpx(dn ? ey + 10 : ey - 10 - PITCH), bx = dpx(clamp(s0 > 0 ? sx - 12 : sx + 12 - w, 8, Math.max(8, cw - 8 - w)));
+        g = { ax: sx, ay: sy + dy * rc, ex: sx, ey, fx: sx, tx: s0 > 0 ? bx : bx + w, ty, al: s0 > 0 ? 0 : 1, box: [bx, ty - 6, bx + w, ty + PITCH + 6] };
+      }
+      g.sx = sx; g.sy = sy; g.rc = rc; g.L = L;
+      g.sig = [e, sx, sy, rc, g.ax, g.ay, g.ex, g.ey, g.fx].map(v => v.toFixed(2)).join(' ') + ' ' + g.tx + ' ' + g.ty + ' ' + g.al + ' ' + L[0] + '\n' + L[1];
+      return g;
+    }
+    function paintReticle(e, listBox) {
+      const x = octx; if (!x) return;
+      const g = e >= 0 && ptData ? reticleOf(e, listBox) : null, sig = g ? g.sig : '';
+      if (sig === retSig) return;                     // as it is already drawn
+      retSig = sig;
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      if (retRect) { x.clearRect(retRect[0], retRect[1], retRect[2], retRect[3]); retRect = null; }
+      if (!g) return;
+      x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const { sx, sy, rc, L } = g;
+      x.lineCap = 'butt'; x.lineJoin = 'miter';
+      // the leader: out from the circle's edge, then a short level run toward the label
+      x.strokeStyle = INK(0.4); x.lineWidth = 0.55; x.beginPath(); x.moveTo(g.ax, g.ay); x.lineTo(g.ex, g.ey); if (g.fx !== g.ex) x.lineTo(g.fx, g.ey); x.stroke();
+      // four ticks, N E S W, and the circle
+      x.strokeStyle = INK(0.5); x.lineWidth = 0.6; x.beginPath();
+      for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) { x.moveTo(sx + dx * (rc + 3), sy + dy * (rc + 3)); x.lineTo(sx + dx * (rc + 6.5), sy + dy * (rc + 6.5)); }
+      x.stroke();
+      x.strokeStyle = INK(0.85); x.lineWidth = 0.8; x.beginPath(); x.arc(sx, sy, rc, 0, TAU); x.stroke();
+      // the label, in the plate's type, each glyph on its own black halo
+      x.font = fpx + 'px ' + MONO; x.textBaseline = 'middle';
+      x.lineJoin = 'round'; x.lineWidth = 3.6; x.strokeStyle = 'rgba(0,0,0,0.9)';
+      spacedHalo(x, L[0], g.tx, g.ty, sp, g.al); spacedHalo(x, L[1], g.tx, g.ty + PITCH, sp, g.al);
+      x.fillStyle = INK(0.92); spaced(x, L[0], g.tx, g.ty, sp, g.al);
+      x.fillStyle = INK(0.55); spaced(x, L[1], g.tx, g.ty + PITCH, sp, g.al);
+      // what it covers (device px), to clear next time
+      const b = g.box, t = rc + 8, pad = 6;
+      const x0 = Math.max(0, Math.floor(Math.min(sx - t, b[0] - pad, g.ex - 2, g.fx - 2) * dpr)), y0 = Math.max(0, Math.floor(Math.min(sy - t, b[1] - pad, g.ey - 2) * dpr));
+      const x1 = Math.min(W, Math.ceil(Math.max(sx + t, b[2] + pad, g.ex + 2, g.fx + 2) * dpr)), y1 = Math.min(H, Math.ceil(Math.max(sy + t, b[3] + pad, g.ey + 2) * dpr));
+      retRect = [x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)];
     }
     function row(t, a, mt) { return '<div style="color:' + INK(a) + (mt ? ';margin-top:' + mt + 'px' : '') + '">' + esc(t) + '</div>'; }
     function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -11479,34 +11596,35 @@ void main(){
 
     // ---------- pointer
     const local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+    // what the pointer is on: the month it lights, the star, and where (the plate or the light curve). The overlay is
+    // repainted only when that changes, and the light redrawn only when the lit month does.
+    function setHover(mi, e, src) {
+      if (mi === hov && e === hovE && src === hovSrc) return;
+      const lit = pin >= 0 ? pin : hov;
+      hov = mi; hovE = e; hovSrc = src; dwellT = 0; dwellM = mi;
+      paintUI(); if ((pin >= 0 ? pin : hov) !== lit) dirty = true;
+      kick();
+    }
     function hoverAt(px, py) {
-      ptr = [px, py];
       if (revealK < 0.95) return;
       let mi = -1, e = -1, src = '';
-      const dPlate = Math.hypot(px - cx, py - cy);
-      if (dPlate < Rr + 10) {
-        src = 'plate'; lp.showT = 1; lp.tx = px; lp.ty = py;
-        if (lp.show < 0.02 || reduced) { lp.x = px; lp.y = py; }
-        mi = monthAtPlate(px, py); e = nearestEntry(px, py, 5);
+      if (Math.hypot(px - cx, py - cy) < Rr + 10) {
+        src = 'plate'; mi = monthAtPlate(px, py); e = nearestEntry(px, py, 9);
         if (e >= 0) mi = D.mOf[e];
-      } else {
-        lp.showT = 0;
-        if (curveBox && px >= curveBox.x0 - 4 && px <= curveBox.x1 + 4 && py >= curveBox.yT - 8 && py <= curveBox.yB + 14) { src = 'curve'; mi = clamp(Math.floor((px - curveBox.x0) / (curveBox.x1 - curveBox.x0) * curveBox.NM), 0, curveBox.NM - 1); }
-      }
-      if (reduced) lp.show = lp.showT;
-      const changed = mi !== hov || e !== hovE || src !== hovSrc;
-      hov = mi; hovE = e; hovSrc = src;
+      } else if (curveBox && px >= curveBox.x0 - 4 && px <= curveBox.x1 + 4 && py >= curveBox.yT - 8 && py <= curveBox.yB + 14) { src = 'curve'; mi = clamp(Math.floor((px - curveBox.x0) / (curveBox.x1 - curveBox.x0) * curveBox.NM), 0, curveBox.NM - 1); }
+      setHover(mi, e, src);
       wrap.style.cursor = e >= 0 || mi >= 0 ? 'pointer' : 'default';
-      if (changed) { dwellT = 0; dwellM = mi; }
-      paintUI(); dirty = true; kick();
     }
-    const onMove = ev => { if (ev.target !== canvas && ev.target !== wrap) return; const [px, py] = local(ev); hoverAt(px, py); };
-    const onLeave = () => { ptr = null; hov = -1; hovE = -1; hovSrc = ''; lp.showT = 0; if (reduced) lp.show = 0; paintUI(); dirty = true; kick(); };
-    const onListEnter = () => { lp.showT = 0; if (reduced) lp.show = 0; hov = -1; hovSrc = ''; paintUI(); dirty = true; kick(); };
+    const point = ev => { ptr = [ev.clientX, ev.clientY]; const [px, py] = local(ev); hoverAt(px, py); };
+    // after a resize the plate has moved under a pointer at rest: find what it is on now
+    const rehover = () => { if (!ptr) return; const r = wrap.getBoundingClientRect(); hoverAt(ptr[0] - r.left, ptr[1] - r.top); };
+    const onMove = ev => { if (ev.target !== canvas && ev.target !== wrap) return; point(ev); };
+    const onLeave = () => { ptr = null; setHover(-1, -1, ''); };
+    const onListEnter = () => { ptr = null; setHover(-1, -1, ''); };
     const onClick = ev => {
       if (list.contains(ev.target)) return;
       if (revealK < 0.95) return;
-      const [px, py] = local(ev); hoverAt(px, py);
+      point(ev);
       if (hovE >= 0 && hovSrc === 'plate') { openE(hovE); setPin(D.mOf[hovE], hovE); return; }
       if (hov >= 0) { setPin(hov === pin ? -1 : hov); return; }
       setPin(-1);
@@ -11521,24 +11639,19 @@ void main(){
     document.addEventListener('visibilitychange', onVis);
     const onLost = e => { e.preventDefault(); G = null; running = false; if (raf) cancelAnimationFrame(raf); raf = 0; };
     canvas.addEventListener('webglcontextlost', onLost);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (layout()) rebuild(); paintUI(); dirty = true; kick(); }) : null;
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { if (layout()) { rebuild(); rehover(); } paintUI(); dirty = true; kick(); }) : null;
     if (ro) ro.observe(wrap);
-    const onWinResize = () => { if (layout()) rebuild(); paintUI(); dirty = true; kick(); };
+    const onWinResize = () => { if (layout()) { rebuild(); rehover(); } paintUI(); dirty = true; kick(); };
     if (!ro) window.addEventListener('resize', onWinResize);
 
-    // ---------- loop: draws only when something changed (the plate is still; the loupe follows with a short lag)
+    // ---------- loop: draws only when something changed (the plate is still; only a change of focus fades, over 0.9 s)
     function frame(now) {
       raf = 0; if (!running) return;
       const dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0; lastNow = now;
       let busy = false;
-      if (!reduced) {
-        const f = 1 - Math.exp(-dt / 0.12);
-        lp.x += (lp.tx - lp.x) * f; lp.y += (lp.ty - lp.y) * f;
-        lp.show += (lp.showT - lp.show) * (1 - Math.exp(-dt / 0.18));
-        busy = Math.abs(lp.tx - lp.x) + Math.abs(lp.ty - lp.y) > 0.15 || Math.abs(lp.showT - lp.show) > 0.004;
-        if (fMix < 1) { fMix = Math.min(1, fMix + dt / 0.9); busy = true; }
-      } else { lp.x = lp.tx; lp.y = lp.ty; lp.show = lp.showT; fMix = 1; }
-      if (busy || dirty) { render(); if (busy || hovE >= 0 || pin >= 0) paintUI(); }
+      if (reduced) fMix = 1;
+      else if (fMix < 1) { fMix = Math.min(1, fMix + dt / 0.9); busy = true; }
+      if (busy || dirty) render();
       if (hov >= 0 && hov !== pin) { if (hov === dwellM) { dwellT += dt; if (dwellT > 1.2) seeMonth(hov); } }
       if (busy || (hov >= 0 && !seenM.has(D.months[hov].key))) kick();
     }
@@ -11560,6 +11673,7 @@ void main(){
       monthsCnt = fs >= 0 ? counts(D, fs) : allCnt;
       if (built) rebuild('B');
       if (pin >= 0) fillList();
+      rehover();   // the star under a pointer at rest may not be in the lit space
       paintUI(); dirty = true; kick();
     }
 
@@ -11568,7 +11682,7 @@ void main(){
     if (arg && (arg.space != null || arg.e != null || arg.month)) focus(Object.assign({}, arg, { __instant: true }));
     if (arg && typeof arg.reveal === 'number') revealK = clamp(arg.reveal, 0, 1);
     // the webfont may arrive after mount: redraw the plate's ink once it has
-    if (document.fonts && document.fonts.load) document.fonts.load('10px ' + MONO).then(() => { if (running) { rebuild(); dirty = true; kick(); } }).catch(() => {});
+    if (document.fonts && document.fonts.load) document.fonts.load('10px ' + MONO).then(() => { if (running) { rebuild(); paintUI(); dirty = true; kick(); } }).catch(() => {});
     kick();   // the first frame is drawn in rAF, so a reveal(0) right after mount comes first
 
     return {
@@ -11581,17 +11695,17 @@ void main(){
         if (ro) ro.disconnect(); else window.removeEventListener('resize', onWinResize);
         canvas.removeEventListener('webglcontextlost', onLost);
         if (G) {
-          [G.texA, G.texB, G.ringTex].forEach(t => gl.deleteTexture(t)); G.bufs.forEach(b => gl.deleteBuffer(b));
+          [G.texA, G.texB].forEach(t => gl.deleteTexture(t)); G.bufs.forEach(b => gl.deleteBuffer(b));
           gl.deleteVertexArray(G.quadVao); gl.deleteVertexArray(G.ptVao); gl.deleteProgram(G.P.p); gl.deleteProgram(G.Q.p);
           const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
           G = null;
         }
-        cvA = cvB = null; ptData = null; grid = null;
+        cvA = cvB = null; ptData = null; grid = null; furn = []; over.width = over.height = 0; retRect = null;
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
       },
-      resize() { if (layout()) rebuild(); paintUI(); dirty = true; kick(); },
+      resize() { if (layout()) { rebuild(); rehover(); } paintUI(); dirty = true; kick(); },
       focus(a) { focus(a); },
-      reveal(k) { const nk = clamp(+k || 0, 0, 1); if (nk === revealK) return; revealK = nk; if (revealK < 0.95) { hov = -1; hovE = -1; lp.show = lp.showT = 0; } paintUI(); dirty = true; kick(); },
+      reveal(k) { const nk = clamp(+k || 0, 0, 1); if (nk === revealK) return; revealK = nk; if (revealK < 0.95) { hov = -1; hovE = -1; } paintUI(); dirty = true; kick(); },
       rim() { return { x: cx, y: cy, r: Rr }; }
     };
   }
@@ -11607,6 +11721,106 @@ void main(){
   };
 })();
 
+/* ---------- The finder: the record face on, small, in the corner (body.q) ----------
+   What stood in this corner was the record side on, turning, with a name on a stalk for each thing in it. It is put
+   away. In its place is a finder chart, as a telescope has one: the plate that lies through the eye, drawn small and
+   still. The same law as the plate itself (radius is time, the newest at the middle, an arm for each larger space, the
+   bar for the newest of all), a graduated ring round it, a hairline circle for each 1 January, one gold mark where now
+   is. It is drawn once, when the record or its colours change, and never again until they do. Pressing it opens the plate. */
+var Finder = (function () {
+  const DEG = Math.PI / 180, TAU = 2 * Math.PI, DAY = 864e5, RB = 0.24, RL = 1.085, BAR = 62 * DEG, WARM = [1, 0.953, 0.894], GOLD = [1, 0.722, 0.467];
+  let el = null, cv = null, key = '';
+  const ih = x => { x = x | 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return (x >>> 0) / 4294967296; };
+  const cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const css = (c, a) => 'rgba(' + Math.round(cl(c[0], 0, 1) * 255) + ',' + Math.round(cl(c[1], 0, 1) * 255) + ',' + Math.round(cl(c[2], 0, 1) * 255) + ',' + a.toFixed(3) + ')';
+  const AGE = [[0, [0.70, 0.83, 1.0]], [0.2, [0.90, 0.94, 1.0]], [0.5, [1.0, 0.95, 0.88]], [1, [1.0, 0.79, 0.58]]];
+  function ageCol(q) { for (let i = 1; i < AGE.length; i++) if (q <= AGE[i][0]) return mix(AGE[i - 1][1], AGE[i][1], (q - AGE[i - 1][0]) / (AGE[i][0] - AGE[i - 1][0])); return AGE[AGE.length - 1][1]; }
+  function lift(c, L0) { const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; if (L >= L0) return c; const k = (L0 - L) / (1 - L); return c.map(v => v + (1 - v) * k); }
+  const gauss = i => { let u = 0; for (let j = 0; j < 4; j++) u += ih(i * 7 + j * 131 + 3); return (u - 2) * 1.732; };      // near enough to normal for a scatter of points
+
+  function ensure() {
+    const corner = document.getElementById('corner'); if (!corner) return false;
+    if (!el) {
+      el = document.createElement('button'); el.id = 'finder'; el.type = 'button'; el.setAttribute('aria-label', 'The record, face on. Open the plate that lies through the eye.');
+      el.innerHTML = '<canvas aria-hidden="true"></canvas><span class="fk a">Finder</span><span class="fk b">Plate I</span><span class="fk c"></span><span class="fk d">Open</span>';
+      cv = el.querySelector('canvas');
+      el.addEventListener('click', () => { try { Far.open('galaxy'); } catch (e) { /* no plate to open */ } });
+    }
+    const st0 = document.getElementById('status');
+    if (el.parentNode !== corner) corner.insertBefore(el, st0 && st0.parentNode === corner ? st0 : null);
+    return true;
+  }
+
+  function draw(rec, px, dpr) {
+    cv.width = cv.height = Math.round(px * dpr);
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, px, px);
+    const c0 = px / 2, R = (px / 2 - 21) / RL, n = rec.n | 0, NS = (rec.spaces || []).length, T = rec.t, SP = rec.space, CH = rec.chat, DG = rec.deg;
+    const t1 = rec.t1, span = Math.max(rec.t1 - rec.t0, 30 * DAY), step = Math.max(1, Math.floor(n / 6000));
+    // the plate's law: the bulge and bar hold the newest 15%; beyond, the radius is a power of the time, the median entry near mid-disc
+    let QB = 0.06, GAM = 1; { const ages = []; for (let e = 0; e < n; e += step) ages.push(cl((t1 - T[e]) / span, 0, 1)); ages.sort((a, b) => a - b);
+      if (ages.length) { QB = cl(ages[Math.floor(ages.length * 0.15)], 0.012, 0.3); const um = (ages[Math.floor(ages.length * 0.56)] - QB) / (1 - QB); GAM = um > 0.001 && um < 1 ? cl(Math.log(0.42) / Math.log(um), 0.45, 1) : 1; } }
+    const rOfQ = q => { q = cl(q, 0, 1); return q <= QB ? RB * Math.pow(q / QB, 1.35) : RB + (1 - RB) * Math.pow((q - QB) / (1 - QB), GAM); };
+    // the arms: the larger spaces, each a logarithmic spiral leaving the bar; the rest run beside one of them, or lie between
+    const wt = new Float64Array(Math.max(1, NS)), cnt = new Int32Array(Math.max(1, NS)); let maxDeg = 1;
+    for (let e = 0; e < n; e++) { const s = SP[e]; if (s >= 0 && s < NS) { wt[s] += CH[e] ? 0.5 : 1; cnt[s]++; } if (!CH[e] && DG[e] > maxDeg) maxDeg = DG[e]; }
+    const live = []; for (let s = 0; s < NS; s++) if (cnt[s]) live.push(s); live.sort((a, b) => wt[b] - wt[a]);
+    const tot = live.reduce((a, s) => a + wt[s], 0) || 1, majors = live.filter((s, k) => k < 5 && (k < 2 || (wt[s] / tot >= 0.075 && cnt[s] >= 15)));
+    const M = Math.max(1, majors.length), gap = TAU / M, tpsi = Math.log(1 / RB) / (240 * DEG), sinp = Math.sin(Math.atan(tpsi));
+    const lane = new Float32Array(Math.max(1, NS)).fill(NaN), side = new Float32Array(Math.max(1, NS));
+    majors.forEach((s, k) => { lane[s] = BAR + k * gap; });
+    let j = 0; for (const s of live) { if (!isNaN(lane[s])) continue; if (wt[s] / tot < 0.05 || cnt[s] < 12) continue; lane[s] = BAR + (j % M) * gap; side[s] = (j % 2 ? -1 : 1) * (0.17 + 0.05 * ih(s * 91 + 7)) * gap; j++; }
+    const scol = []; for (let s = 0; s < NS; s++) scol.push(lift((rec.spaces[s].rgb || [0.8, 0.8, 0.8]).map(v => cl(+v || 0, 0, 1)), 0.42));
+    const C = (r, th) => [c0 + r * Math.cos(th) * R, c0 - r * Math.sin(th) * R];
+
+    // ---- the graticule
+    x.lineCap = 'round';
+    const hair = (a, w) => { x.strokeStyle = css(WARM, a); x.lineWidth = w || 0.6; }, ring = r => { x.beginPath(); x.arc(c0, c0, r, 0, TAU); x.stroke(); };
+    const y0 = new Date(rec.t0).getFullYear(), y1 = new Date(t1).getFullYear(), years = [];
+    for (let Y = y0 + 1; Y <= y1; Y++) { const tt = new Date(Y, 0, 1).getTime(); if (tt > rec.t0 && tt < t1) years.push([Y, rOfQ((t1 - tt) / span)]); }
+    for (const [, r] of years) { if (r * R < 3) continue; hair(r < RB ? 0.07 : 0.11); ring(r * R); }
+    x.save(); x.translate(c0, c0); x.rotate(-BAR); x.setLineDash([1, 3]); hair(0.2); x.beginPath(); x.ellipse(0, 0, 0.96 * RB * R, 0.17 * RB * R, 0, 0, TAU); x.stroke(); x.restore(); x.setLineDash([]);
+    const Rr = RL * R; hair(0.34); ring(Rr); hair(0.14); ring(Rr + 6);
+    for (let a = 0; a < 360; a += 5) { const big = a % 30 === 0, th = a * DEG, len = big ? 6 : 3; hair(big ? 0.5 : 0.26); x.beginPath(); x.moveTo(c0 + Math.sin(th) * Rr, c0 - Math.cos(th) * Rr); x.lineTo(c0 + Math.sin(th) * (Rr + len), c0 - Math.cos(th) * (Rr + len)); x.stroke(); }
+
+    // ---- the light: every entry a point, added up
+    x.globalCompositeOperation = 'lighter'; const lmax = Math.log1p(maxDeg), nStep = n > 42000 ? Math.ceil(n / 42000) : 1;
+    for (let e = 0; e < n; e += nStep) {
+      const q = cl((t1 - T[e]) / span, 0, 1), s = SP[e] >= 0 && SP[e] < NS ? SP[e] : -1, chat = CH[e] === 1, g = gauss(e);
+      let r = Math.max(0.002, rOfQ(q) + gauss(e + 9973) * 0.0015), th, col;
+      if (r < RB) {
+        if (s < 0 || r < 0.14 * RB || ih(e * 3 + 1) < (chat ? 0.26 : 0.16)) th = ih(e * 5 + 2) * TAU; else th = BAR + (ih(e * 11 + 4) < 0.5 ? 0 : Math.PI) + Math.atan(g * (chat ? 0.1 : 0.068) * RB / r);
+        col = mix(mix(ageCol(q), s >= 0 ? scol[s] : WARM, 0.2), mix(WARM, GOLD, 0.45 + 0.4 * ih(e * 13 + 9)), 0.85);
+      } else {
+        if (s >= 0 && !isNaN(lane[s])) { const off = side[s] * Math.min(1, Math.max(0, (r - 0.3) / 0.42)) + (side[s] ? Math.sign(side[s]) * 0.05 : 0), sig = (0.008 + 0.017 * r) / sinp; th = lane[s] + Math.log(r / RB) / tpsi + off + g * (chat ? 2.2 : 1) * sig / r; }
+        else th = ih(e * 17 + 6) * TAU;
+        col = mix(ageCol(q), s >= 0 ? scol[s] : WARM, chat ? 0.3 : 0.42);
+      }
+      const [px_, py_] = C(r, th);
+      if (chat) { x.fillStyle = css(col, 0.2 + 0.16 * ih(e * 19 + 8)); x.fillRect(px_ - 0.4, py_ - 0.4, 0.8, 0.8); }
+      else { const b = Math.log1p(DG[e]) / lmax, rad = 0.45 + 0.75 * Math.pow(b, 1.6); x.fillStyle = css(col, 0.42 + 0.5 * b); x.beginPath(); x.arc(px_, py_, rad, 0, TAU); x.fill(); }
+    }
+    x.globalCompositeOperation = 'source-over';
+    // ---- now: one gold mark at the middle; the first year, on a ray to the lower right
+    x.strokeStyle = css(GOLD, 0.95); x.lineWidth = 0.9; x.beginPath(); x.arc(c0, c0, 4.5, 0, TAU); x.stroke();
+    const mono = (getComputedStyle(document.body).getPropertyValue('--mono') || 'ui-monospace, Menlo, monospace').trim();
+    x.font = '7.5px ' + mono; x.textAlign = 'center'; x.textBaseline = 'middle'; try { x.letterSpacing = '0.6px'; } catch (e) { /* older canvas */ }
+    const ra = -40 * DEG, lab = (Y, r) => { const [lx, ly] = C(r, ra); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,0.9)'; x.lineJoin = 'round'; x.strokeText(String(Y), lx, ly); x.fillStyle = css(WARM, 0.46); x.fillText(String(Y), lx, ly); };
+    if (years.length && years[0][1] > RB * 1.6) lab(years[0][0], years[0][1]);      // the first 1 January, out near the rim: the rest are read off the plate itself
+    el.style.setProperty('--fr', (2 * Rr).toFixed(1) + 'px');
+    const c = el.querySelector('.c'); if (c) c.textContent = n.toLocaleString('en-US') + (n === 1 ? ' star' : ' stars');
+  }
+
+  function sync() {
+    if (typeof S !== 'object' || !S || !S.rec || !S.n || typeof farRec !== 'function') return;
+    if (!ensure() || document.hidden || !el.offsetParent) return;
+    const px = Math.round(el.getBoundingClientRect().width), dpr = Math.min(2, window.devicePixelRatio || 1); if (px < 60) return;
+    const k = [S.n, S.links ? S.links.length : 0, typeof cur === 'object' && cur ? cur.palette : '', px, dpr].join('|'); if (k === key) return;
+    let rec = null; try { rec = farRec(); } catch (e) { return; } if (!rec || !rec.n) return;
+    key = k; try { draw(rec, px, dpr); } catch (e) { if (window.console) console.warn('finder:', e); }
+  }
+  setInterval(sync, 900); addEventListener('resize', () => setTimeout(sync, 200));
+  return { sync };
+})();
 var Q = (function () {
   const B = document.body, marks = new Map(); let corner = null, on = false, t = 0;
   const want = () => innerWidth > 820 && B.classList.contains('app') && B.classList.contains('nx') && B.classList.contains('jv');
