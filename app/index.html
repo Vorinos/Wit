@@ -3368,11 +3368,11 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float sfig = sb*uNest.w*uPxW/refp*min(zk, 2.2)*pow(zd, mix(.3, .8, anch));
   float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k);
   float dust = dk*(1. - anch), star = dk*anch, lng = clamp((aMeta.x - 1.5)/.6, 0., 1.);                       // in the whirl an entry's own points are fine dust beside it, and the entry is the star: most are pinpoints, and the longer the entry the larger and brighter its star
-  s *= mix(1., (.46 + 1.2*lng*lng)*(1. + .45*pow(zd/3., 1.1)), star)*(1. - .5*dust)*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk);      // (a star is seen larger, the nearer the view: by the end of the wheel some 150 px across) col *= mix(1., .85 + 1.5*lng, star)*(1. - .45*dust)*(1. + .2*dk*(1. - wx)*(1. - wx))*(1. + star*.12*sin(uT*(.7 + seed*1.9) + seed*50.));
+  s *= mix(1., (.46 + 1.2*lng*lng)*(1. + .45*pow(zd/3., 1.1)), star)*(1. - .5*dust)*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk);      // (a star is seen larger, the nearer the view: by the end of the wheel some 150 px across) col *= mix(1., .85 + 1.5*lng, star)*(1. - .45*dust)*(1. + .2*dk*(1. - wx)*(1. - wx));
   if (dk > 0.) {                                                               // in the whirl: what comes up from the body lights the stars it passes (the same signal the cloud shows), and a few burn far brighter than the rest, as a few do on the brain
     vec2 wr = pf.xz - uWd.xz; wr.y /= 1. + (uWe - 1.)*smoothstep(uWd.w*.231, uWd.w*.55, length(wr)); wr.y = (pf.z - uWd.z)/(1. + (uWe - 1.)*smoothstep(uWd.w*.231, uWd.w*.55, length(wr))); float wrl = max(length(wr), 1e-4), sg = signalAt(log(wrl/(uWd.w*.13125)), fract((atan(wr.y, wr.x) - 2.55*log(wrl/uWd.w))/6.2831853), uT)*dk;
-    col *= 1. + 3.2*sg; col = mix(col, vec3(1., .86, .6)*max(col.r, max(col.g, col.b)), .5*min(sg, 1.)); s *= 1. + .3*min(sg, 1.5);
-    float hotS = step(.975, seed)*dk; col *= 1. + 2.6*hotS*(.7 + .3*sin(uT*(.8 + seed*2.2) + seed*40.)); col = mix(col, vec3(max(col.r, max(col.g, col.b))), .3*hotS); s *= 1. + .45*hotS;
+    sg *= 1. - star; col *= 1. + 3.2*sg; col = mix(col, vec3(1., .86, .6)*max(col.r, max(col.g, col.b)), .5*min(sg, 1.)); s *= 1. + .3*min(sg, 1.5);
+    float hotS = step(.975, seed)*dk*(1. - star); col *= 1. + 2.6*hotS*(.7 + .3*sin(uT*(.8 + seed*2.2) + seed*40.)); col = mix(col, vec3(max(col.r, max(col.g, col.b))), .3*hotS); s *= 1. + .45*hotS;
   }
   float air = fly*max(uPass, dz*(uDisc.y - uDisc.x)); s = min(s*(1. - .3*air), mix(1e3, 4.5*uDp, smoothstep(.1, .45, air))); float pk = mix(mix(1., mix(uLeave, smoothstep(0., .22, t), born), inn)*mix(1., uLeave, lv), uSeed, mine*(1. - born)); col *= 1. - .35*air;                                              // on its way through a passage a point is fine dust, so the way stays clear
   float hot = uHot*step(.5, k); col *= 1. + hot*5.*body + hot*.5; s *= 1. + hot*.6*body;                      // while only some are lit, those stand out of the body like lamps
@@ -3427,6 +3427,7 @@ float nvd(float a, float b){ return mod(a - b + 3.14159265, 6.2831853) - 3.14159
 vec3 nvO(vec3 P, vec4 t){ float y = P.y*t.z + P.z*t.w, z = -P.y*t.w + P.z*t.z; return vec3(P.x*t.x - z*t.y, y, P.x*t.y + z*t.x); }      // from the view's frame into its own (t: cos, sin of yaw; cos, sin of pitch)
 vec3 nvV(vec3 O, vec4 t){ float x = O.x*t.x + O.z*t.y, z = -O.x*t.y + O.z*t.x; return vec3(x, O.y*t.z - z*t.w, O.y*t.w + z*t.z); }      // and back
 float nvr(float n, float k){ return pow(clamp(1. - abs(2.*n - 1.), 0., 1.), k); }
+vec3 pal4(float x, vec3 a, vec3 b, vec3 c, vec3 d){ x = fract(x)*4.; float i = floor(x), f = x - i; f = f*f*(3. - 2.*f); return i < .5 ? mix(a, b, f) : i < 1.5 ? mix(b, c, f) : i < 2.5 ? mix(c, d, f) : mix(d, a, f); }
 vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 look, vec3 hcol){      // (hcol: the colour of the star at its heart)
   const float RS = .46;                                           // the shell's radius in the mark: room left round it for the longer shapes and for what is thrown out
   float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
@@ -3475,21 +3476,27 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 loo
   vec2 pn = p/rho; float rq = length(pn), zs = sqrt(max(1. - rq*rq, 0.));
   vec3 col = vec3(0.);
 
-  /* ---- the gas. Not a filled thing and with no outline: thin bright filaments on the near side of the shell and on the far side, which pass across one
-     another as the view goes round; a faint light from the gas between; dark where there is none; and an edge that frays out into nothing. All of it flows.
-     It is one colour toward the middle and another toward the edge */
+  /* ---- the gas. Not a filled thing and with no outline: thin bright filaments on the near side of the shell and on the far side, a faint light between, dark
+     where there is none, an edge that frays out into nothing. And it is a liquid in motion, all of it, all the time. Its filaments are carried about by a slow
+     swirl that never repeats, so they bend, part and run together, as oil does on water. Its colours lie in bands along that flow, as the colours of oil on
+     water do, each star in bands of its own colours, and the bands travel. Two lights go round inside it, opposite one another, so that the lit part of it
+     passes round the shell, over the near side and behind. And glints run along the filaments. None of this has a beat: nothing in it grows or dims as a whole */
   vec3 Of = nvO(vec3(pn, zs), t), Ob = nvO(vec3(pn, -zs), t), Om = nvO(vec3(pn, 0.), t);
-  vec2 fl = vec2(tm*.028, -tm*.019);
-  float wf = nvf(Of.xy*1.3 + Of.z*vec2(.9, -.7) + sd + fl*.6), wb = nvf(Ob.xy*1.3 + Ob.z*vec2(.9, -.7) + sd - fl*.5);
-  float nf = nvf(Of.xy*3.1 + Of.z*vec2(2.2, -1.6) + sd*1.3 + 1.8*wf + fl), nb = nvf(Ob.xy*3.1 + Ob.z*vec2(2.2, -1.6) + sd*1.3 + 1.8*wb - fl*.8), nm = nvf(Om.xy*1.6 + Om.z*vec2(1.1, .8) - sd + fl.yx*.7);
-  float n2 = nvf(Of.xy*6.3 + Of.z*vec2(4.1, -3.3) + sd*2.1 + 2.4*wf + fl*1.6);
-  float inside = smoothstep(1.16, .74, rq + .3*(wf - .5) + .12*(nf - .5)), sheet = min(1./max(zs, .28), 3.)/3.;      // (it frays out; and a shell is seen thickest at its edge)
-  float mf = smoothstep(.34, .62, wf), mb = smoothstep(.34, .62, wb);                                           // where there is gas at all, on each side
-  float fil = (nvr(nf, 7.)*.95 + nvr(n2, 9.)*.5*fine)*mf*(.3 + .7*sheet) + .5*nvr(nb, 7.)*mb*(.3 + .7*sheet);
+  float sp = .75 + .6*hD; vec2 tw = tm*sp*vec2(.085, -.06);
+  vec2 cf = Of.xy + Of.z*vec2(.7, -.55), cb = Ob.xy + Ob.z*vec2(.7, -.55), cm = Om.xy + Om.z*vec2(.6, .5);
+  vec2 wF = vec2(nvn(cf*1.15 + sd + tw), nvn(cf*1.15 + sd + 31.7 - tw.yx*1.2)), wB = vec2(nvn(cb*1.15 + sd + tw), nvn(cb*1.15 + sd + 31.7 - tw.yx*1.2));      // the swirl: smooth, and always changing
+  float nf = nvf(cf*3.1 + sd*1.3 + 2.3*wF + tw*.22), nb = nvf(cb*3.1 + sd*1.3 + 2.3*wB + tw*.22), n2 = nvf(cf*6.3 + sd*2.1 + 3.4*wF.yx - tw*.28), nm = nvf(cm*1.6 - sd + 1.5*wF + tw.yx*.3);
+  float inside = smoothstep(1.16, .74, rq + .3*(nvn(cf*1.15 + sd*5.3) - .5) + .07*(nf - .5)), sheet = min(1./max(zs, .28), 3.)/3.;      // (it frays out, and where it frays is its own and does not come and go: it is never larger or smaller for the flow in it; and a shell is seen thickest at its edge)
+  float mf = .4 + .6*smoothstep(.3, .6, wF.x*.6 + wF.y*.4), mb = .4 + .6*smoothstep(.3, .6, wB.y*.6 + wB.x*.4);      // the gas gathers and thins as the swirl goes, but is nowhere gone
+  float la = tm*(.2 + .13*hE) + sd; vec3 Lg = normalize(vec3(cos(la), .5*sin(la*.63 + 1.), sin(la)));
+  float litF = .72 + .7*pow(abs(dot(normalize(Of), Lg)), 2.), litB = .72 + .7*pow(abs(dot(normalize(Ob), Lg)), 2.);      // the two lights, going round
+  float gF = 1. + .3*sin(14.*nf + 5.*wF.x - tm*1.05*sp + sd), gB = 1. + .3*sin(14.*nb + 5.*wB.x + tm*.9*sp + sd*2.);      // glints, running along the filaments
+  float fil = (nvr(nf, 7.)*.95 + nvr(n2, 9.)*.5*fine)*mf*(.3 + .7*sheet)*litF*gF + .55*nvr(nb, 7.)*mb*(.3 + .7*sheet)*litB*gB;
   float prof = mix(1., .2 + 1.3*smoothstep(.45, .85, rq), hol)*mix(1., .2 + smoothstep(-.5, .9, cos(nvd(a, bowA))), bow);
-  float glow = (.05 + .5*mf*nm*nm + .2*mb*nm)*(.35 + .65*zs)*(1. - .7*hol) + .16*exp(-rq*rq/.1)*(1. - hol);       // the gas between: faint, most about the star
-  vec3 cIn = mix(cG, cG2, smoothstep(.4, 1., rq + .3*(nm - .5))), cHi = mix(cIn, vec3(1.), .3);
-  col += inside*prof*(cIn*(glow*.7 + fil*1.15) + cHi*fil*fil*1.3) + cG2*.03*exp(-pow((rq - 1.1)/.2, 2.))*(.4 + wf);
+  float glow = ((.02 + .34*mf*nm*nm)*(.55 + .45*litF) + .13*mb*nm*(.55 + .45*litB))*(.35 + .65*zs)*(1. - .7*hol) + .16*exp(-rq*rq/.1)*(1. - hol);      // the gas between: faint, most about the star
+  vec3 oil = pal4(1.5*nf + 1.2*wF.x + .8*nm + tm*.03*sp + hE, cG, cG2, mix(cA, cG, .3), mix(cG, cH, .55));
+  vec3 cIn = mix(mix(cG, cG2, smoothstep(.4, 1., rq + .3*(nm - .5))), oil, .6), cHi = mix(cIn, vec3(1.), .3);
+  col += inside*prof*(cIn*(glow*.7 + fil*.85) + cHi*fil*fil*1.) + cG2*.03*exp(-pow((rq - 1.1)/.2, 2.))*(.4 + wF.x);
 
   /* ---- the arc where the shell runs into what lies round it: part of a circle on the sphere, so it lies along the rim from one side and across the face from another */
   { vec3 A = normalize(vec3(cos(hC*6.2831853), .5*(hD - .5), sin(hC*6.2831853))), B = normalize(cross(A, vec3(.3, 1., .2)));
@@ -3502,7 +3509,7 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 loo
      fade near the rim as others come up from the star; on the near side and on the far side, so they turn with it and cross one another as the view goes round */
   float dens = .4 + .4*len, kn = 0., hot = 0.;
   if (px < .3) for (int k = 0; k < 4; k++) {
-    float u = float(k)*.25 + tm*(.0085 + .007*hF), cyc = floor(u), fu = u - cyc, s = .27 + fu*.98, env = smoothstep(0., .16, fu)*smoothstep(1., .82, fu)*mix(1., smoothstep(.45, .7, s), hol);
+    float u = float(k)*.25 + tm*(.015 + .011*hF), cyc = floor(u), fu = u - cyc, s = .27 + fu*.98, env = smoothstep(0., .16, fu)*smoothstep(1., .82, fu)*mix(1., smoothstep(.45, .7, s), hol);
     if (rq >= s) continue;
     float zz = sqrt(s*s - rq*rq), N = floor(8. + 4.*len);
     for (int sdn = 0; sdn < 2; sdn++) {
@@ -3521,6 +3528,11 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 loo
   for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.)), oa = ha*6.2831853 + tm*.02*(mod(fk, 2.) < .5 ? 1. : -.7), ti = (hb - .5)*1.6;
     vec3 Cv = nvV((1.45 + .3*hb)*vec3(cos(oa), sin(oa)*sin(ti), sin(oa)*cos(ti)), t); vec2 d = pn - Cv.xy; float dd = length(d), behind = Cv.z < 0. && length(Cv.xy) < 1. ? .35 : 1.;
     float aw = max(.008, .65*px), I = pow(1. + dd*dd/(aw*aw), -2.5); col += mix(mod(fk, 2.) > .5 ? cK : cA, vec3(1.), .45)*I*4.5*fine*behind; }      // (small sharp points, not blobs)
+
+  /* ---- sparks going round it, near, each on its own tilted way and at its own rate, passing in front of it and behind */
+  if (px < .3) for (int k = 0; k < 7; k++) { float fk = float(k), h1 = nvh(vec2(fk*5.3 + 1., sd)), h2 = nvh(vec2(fk*9.1 + 2., sd)), oa = h1*6.2831853 + tm*(.15 + .2*h2)*(h1 < .5 ? 1. : -1.), ti = (h2 - .5)*2.4;
+    vec3 Cv = nvV((1.05 + .5*h1)*vec3(cos(oa), sin(oa)*sin(ti), sin(oa)*cos(ti)), t); vec2 d = pn - Cv.xy; float aw = max(.007, .6*px);
+    col += mix(cK, cH, h2)*pow(1. + dot(d, d)/(aw*aw), -2.5)*(1.1 + 1.8*h2)*fine*(Cv.z < 0. && length(Cv.xy) < .95 ? .3 : 1.); }
 
   /* ---- fine stars behind it: few, no two alike */
   { vec2 g = p0*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .72) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .6, .4)*pow(1. + dd*dd/(aw*aw), -2.5)*(.12 + 1.6*b*b*b)*smoothstep(.1, .04, px); } }
