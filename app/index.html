@@ -1664,6 +1664,162 @@ html body.app.nx.jv.q.eyelit:not(.paged) #nav .navlist:not(.tools){background-co
 #webBtn[aria-pressed="true"] .ni svg.f{display:block}
 html body.app.nx.jv.q #webBtn[aria-pressed="true"]{color:#ffb877}
 </style>
+<style id="quiet">
+#eyeBtn{display:none}
+@media (min-width:1181px){
+html body.app.q,html body.nx #recordMenu.pop,html body.nx #npop,html body.nx #ntip,html body.nx #toast{--font:"SF Pro Display",-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter Display","Inter","Segoe UI",Roboto,system-ui,sans-serif!important}
+html body.app.q #win{--pl:14px!important;--nt:48px!important;--nb:150px!important}
+html body.app.q #frame{box-shadow:none!important}
+
+/* ----- the top: where you are, and what you can do with the record */
+html body.app.q #nav{left:0!important;top:0!important;bottom:auto!important;width:0!important;height:0!important;padding:0!important;overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;filter:none!important;opacity:1!important;pointer-events:none!important}
+html body.app.q #nav::before,html body.app.q #nav::after{display:none!important}
+html body.app.q #recordBtn{position:fixed!important;left:30px!important;top:13px!important;width:44px!important;height:44px!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:rgba(255,255,255,.92)!important;pointer-events:auto!important}
+html body.app.q #recordBtn:hover,html body.app.q #recordBtn[aria-expanded="true"]{background:none!important;color:#fff!important}
+html body.app.q #recordBtn svg{width:16px!important;height:16px!important}
+html body.app.q #recordBtn::after{inset:14px!important}
+html body.app.q .navlist{position:fixed!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:26px!important;top:27px!important;bottom:auto!important;width:auto!important;height:16px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;transition:none!important;pointer-events:none!important}
+html body.app.q .navlist::before,html body.app.q .navlist::after{display:none!important}
+html body.app.q .navlist:not(.tools){left:80px!important;right:auto!important}
+html body.app.q .navlist.tools{left:auto!important;right:44px!important}
+html body.app.q.sampling .navlist.tools{right:170px!important}
+html body.app.q:has(#installBtn) .navlist.tools{right:114px!important}
+html body.app.q.sampling:has(#installBtn) .navlist.tools{right:240px!important}
+html body.app.q .navlist button{all:unset!important;cursor:pointer!important;pointer-events:auto!important;font:400 13px/16px var(--font)!important;letter-spacing:.01em!important;color:rgba(255,255,255,.44)!important;white-space:nowrap!important;text-shadow:0 0 14px rgba(0,0,0,.7)!important;transition:color .15s!important}
+html body.app.q .navlist button[hidden]{display:none!important}
+html body.app.q .navlist button:hover,html body.app.q .navlist button[aria-selected="true"],html body.app.q .navlist button[aria-pressed="true"]{color:#fff!important}
+html body.app.q .navlist button:focus-visible,html body.app.q .bar .pill:focus-visible,html body.app.q #spaces .rg:focus-visible{outline:1px solid rgba(255,255,255,.55)!important;outline-offset:5px!important}
+html body.app.q .navlist button .ni,html body.app.q .navlist button::before,html body.app.q .navlist button::after{display:none!important;content:none!important}
+html body.app.q .bar:not(.low){background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important;z-index:4!important}
+html body.app.q #sampleBar{position:fixed!important;left:auto!important;right:44px!important;top:27px!important;height:16px!important;display:flex!important;align-items:center!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;pointer-events:auto!important}
+html body.app.q:has(#installBtn) #sampleBar{right:114px!important}
+html body.app.q #sampleBar .pill.solid,html body.app.q #installBtn{all:unset!important;cursor:pointer!important;pointer-events:auto!important;font:400 13px/16px var(--font)!important;letter-spacing:.01em!important;color:rgba(255,255,255,.9)!important;white-space:nowrap!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:6px!important;text-decoration-color:rgba(255,255,255,.5)!important;text-shadow:0 0 14px rgba(0,0,0,.7)!important;transition:color .15s!important}
+html body.app.q #sampleAdd{width:100px!important;text-align:right!important}
+html body.app.q #sampleBar .pill.solid:hover,html body.app.q #installBtn:hover{color:#fff!important;text-decoration-color:#fff!important}
+html body.app.q #installBtn svg{display:none!important}
+html body.app.q #installBtn span{display:inline!important;font:inherit!important;color:inherit!important}
+html body.app.q #installBtn{position:fixed!important;right:44px!important;top:27px!important;width:44px!important;text-align:right!important;text-decoration:none!important}
+
+/* ----- the ways of looking: a column of words at the right, the first four the things that change what is drawn */
+html body.app.q #lookBtn,html body.app.q #webBtn,html body.app.q #eyeBtn,html body.app.q #cubeBtn{position:fixed!important;right:calc(var(--pr) + 30px)!important;font-size:12.5px!important;color:rgba(255,255,255,.78)!important}
+html body.app.q #lookBtn{top:calc(50% - 152px)!important}
+html body.app.q #webBtn{top:calc(50% - 126px)!important}
+html body.app.q #cubeBtn{top:calc(50% - 100px)!important}
+html body.app.q #eyeBtn{top:calc(50% - 74px)!important}
+html body.app.q #lookBtn,html body.app.q #webBtn{font-size:0!important;letter-spacing:0!important}
+html body.app.q #lookBtn::before,html body.app.q #webBtn::before,html body.app.q #lookBtn::after,html body.app.q #webBtn::after{all:unset!important;font:400 12.5px/16px var(--font)!important;letter-spacing:.01em!important}
+html body.app.q #lookBtn::before{content:"Colours"!important}
+html body.app.q #webBtn::before{content:"Connections"!important}
+html body.app.q #lookBtn::after{content:attr(data-v)!important;margin-left:8px!important;color:rgba(255,255,255,.4)!important}
+html body.app.q #webBtn::after{content:"Off"!important;margin-left:8px!important;color:rgba(255,255,255,.4)!important}
+html body.app.q #webBtn[aria-pressed="true"]{color:#fff!important}
+html body.app.q #webBtn[aria-pressed="true"]::after{content:"On"!important;color:rgba(255,255,255,.7)!important}
+html body.app.q #lookBtn:hover,html body.app.q #webBtn:hover,html body.app.q #cubeBtn:hover,html body.app.q #eyeBtn:hover,html body.app.q #cubeBtn[aria-pressed="true"],html body.app.q #eyeBtn[aria-pressed="true"]{color:#fff!important}
+html body.app.q .bar:not(.low) span.pills{position:fixed!important;left:auto!important;right:calc(var(--pr) + 30px)!important;top:calc(50% - 30px)!important;bottom:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:10px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none!important}
+html body.app.q .bar:not(.low) span.pills .pill:not(.solid){all:unset!important;cursor:pointer!important;pointer-events:auto!important;font:400 12.5px/16px var(--font)!important;letter-spacing:.01em!important;color:rgba(255,255,255,.44)!important;white-space:nowrap!important;text-shadow:0 0 14px rgba(0,0,0,.7)!important;transition:color .15s!important}
+html body.app.q .bar:not(.low) span.pills .pill:not(.solid):hover,html body.app.q #propsToggle[aria-pressed="true"],html body.app.q.touring #tourBtn{color:#fff!important}
+html body.app.q .bar:not(.low) span.pills .pill:not(.solid) svg{display:none!important}
+html body.app.q .bar:not(.low) span.pills .pill:not(.solid) span{display:inline!important;font:inherit!important;color:inherit!important}
+html body.app.q .bar:not(.low) span.pills .pill[hidden],html body.app.q #fullBtn{display:none!important}
+html body.app.q #tourBtn{order:1!important} html body.app.q #flyBtn{order:2!important} html body.app.q #randomBtn{order:3!important} html body.app.q #resetBtn{order:4!important} html body.app.q #saveBtn{order:5!important} html body.app.q #propsToggle{order:6!important} html body.app.q #palBtn{order:7!important}
+html body.app.q #palBtn::after{content:"Commands"!important}
+html body.app.q #propsToggle::after{content:"Properties"!important}
+/* with a page over the sheet there is nothing to look at differently: the colours go up beside the other words */
+html body.app.q.paged #webBtn,html body.app.q.paged #cubeBtn,html body.app.q.paged #eyeBtn{display:none!important}
+html body.app.q.paged #lookBtn{position:static!important;font-size:13px!important;letter-spacing:.01em!important;color:rgba(255,255,255,.44)!important}
+html body.app.q.paged #lookBtn:hover{color:#fff!important}
+html body.app.q.paged #lookBtn::before,html body.app.q.paged #lookBtn::after{display:none!important;content:none!important}
+
+/* ----- the foot: the name of the view and one line under it, the search with the record's time on it, the spaces */
+html body.app.q #viewTitle{position:fixed!important;left:44px!important;top:auto!important;bottom:60px!important;margin:0!important;max-width:calc(50vw - 290px)!important;font:600 clamp(42px,3.9vw,56px)/1 var(--font)!important;letter-spacing:-.028em!important;color:#fff!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-shadow:0 0 24px rgba(0,0,0,.6)!important;pointer-events:none!important}
+html body.app.q #viewSub{display:none!important}
+html body.app.q #qread{display:block!important;position:fixed!important;left:46px!important;top:auto!important;bottom:36px!important;max-width:calc(50vw - 290px)!important;font:400 13px/1 var(--font)!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;pointer-events:none!important}
+html body.app.q #qread b{font-weight:400!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #qread i{margin:0 .5em!important;font-style:normal!important;color:rgba(255,255,255,.3)!important}
+html body.app.q #crumbs{position:fixed!important;left:40px!important;top:auto!important;bottom:132px!important;max-width:calc(50vw - 290px)!important;font:400 12.5px/1 var(--font)!important;pointer-events:auto!important}
+html body.app.q #crumbs button{height:20px!important;padding:0 7px!important;border-radius:0!important;background:none!important;font-weight:400!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #crumbs button:hover,html body.app.q #crumbs button.cur{color:#fff!important;background:none!important}
+html body.app.q #crumbs button.out{width:20px!important;margin-left:2px!important;background:none!important;border-radius:0!important}
+html body.app.q #corner{position:fixed!important;left:47px!important;top:auto!important;bottom:140px!important;width:min(340px,calc(50vw - 290px))!important;pointer-events:none!important}
+html body.app.q.scoped #corner{bottom:166px!important}
+html body.app.q #finder,html body.app.q #corner #atlas{display:none!important}
+html body.app.q #corner #status{display:block!important;min-height:0!important;padding:0!important;box-shadow:none!important;font:400 12.5px/1.55 var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important;pointer-events:auto!important}
+html body.app.q #corner #status.idle,html body.app.q #corner #status.hi,html body.app.q #corner #status>.rg:not(.spin){display:none!important}
+html body.app.q #corner #status>.rg.spin{display:inline-block!important;vertical-align:-2px!important;margin-right:8px!important}
+html body.app.q #corner #status b{font-weight:400!important;color:#fff!important}
+html body.app.q #corner #status br{display:block!important}
+html body.app.q #corner #status button{font:inherit!important;letter-spacing:inherit!important;text-transform:none!important;color:#fff!important;box-shadow:none!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:4px!important;text-decoration-color:rgba(255,255,255,.5)!important;padding:0!important;margin-left:4px!important}
+html body.app.q label.search{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:36px!important;transform:translateX(-50%)!important;width:min(420px,30vw)!important;height:auto!important;margin:0!important;padding:0 0 10px!important;gap:10px!important;background:none!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.28)!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:border-color .15s!important;pointer-events:auto!important}
+html body.app.q label.search:focus-within{border-bottom-color:rgba(255,255,255,.8)!important;box-shadow:none!important}
+html body.app.q label.search>svg{display:none!important}
+html body.app.q label.search input{font:400 14px/1.2 var(--font)!important;letter-spacing:.005em!important;color:#fff!important;background:none!important;padding:0!important}
+html body.app.q label.search input::placeholder{color:rgba(255,255,255,.46)!important}
+html body.app.q label.search kbd{padding:3px 7px!important;border-radius:0!important;background:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;font:500 10px/1 var(--mono)!important;color:rgba(255,255,255,.5)!important}
+html body.app.q.paged label.search{left:auto!important;right:calc(var(--pr) + 30px)!important;top:98px!important;bottom:auto!important;transform:none!important;width:300px!important}
+html body.app.q #time{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:70px!important;transform:translateX(-50%)!important;width:calc(min(420px,30vw) + 24px)!important;height:72px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:none!important}
+html body.app.q #tl{left:0!important;right:0!important;bottom:0!important;width:100%!important;height:72px!important;opacity:.7!important}
+html body.app.q #brush{top:6px!important;bottom:17px!important;background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.6)!important}
+html body.app.q .bar.low{position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:146px!important;transform:translateX(-50%)!important;width:min(420px,30vw)!important;height:16px!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;background:none!important;border:0!important;box-shadow:none!important;transition:none!important;pointer-events:none!important}
+html body.app.q .bar.low .cap{display:none!important}
+html body.app.q #timeLabel{font:400 12px/16px var(--font)!important;letter-spacing:.01em!important;color:rgba(255,255,255,.62)!important}
+html body.app.q .bar.low .pills{margin-left:auto!important;padding:0!important;background:none!important;box-shadow:none!important}
+html body.app.q .bar.low .pill{all:unset!important;cursor:pointer!important;pointer-events:auto!important;font:400 12px/16px var(--font)!important;letter-spacing:.01em!important;color:rgba(255,255,255,.4)!important;white-space:nowrap!important;transition:color .15s!important}
+html body.app.q .bar.low .pill:hover{color:#fff!important}
+html body.app.q .bar.low .pill svg{display:none!important}
+html body.app.q .bar.low .pill span{display:inline!important;font:inherit!important;color:inherit!important}
+html body.app.q #spaces{position:fixed!important;left:auto!important;right:calc(var(--pr) + 30px)!important;top:auto!important;bottom:34px!important;transform:none!important;width:auto!important;max-width:calc(50vw - 290px)!important;height:auto!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important;gap:11px 18px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:none!important;pointer-events:none!important}
+html body.app.q #spaces::before,html body.app.q #spaces::after{display:none!important;content:none!important}
+html body.app.q #spaces .rg{all:unset!important;cursor:pointer!important;pointer-events:auto!important;display:inline-flex!important;align-items:center!important;gap:7px!important;font:400 13px/15px var(--font)!important;letter-spacing:.01em!important;color:rgba(255,255,255,.7)!important;white-space:nowrap!important;text-shadow:0 0 14px rgba(0,0,0,.7)!important;transition:color .15s,opacity .15s!important}
+html body.app.q #spaces .rg:hover{color:#fff!important;transform:none!important}
+html body.app.q #spaces .rg.off{opacity:.36!important}
+html body.app.q #spaces .rg .ring{display:none!important}
+html body.app.q #spaces .rg em{order:1!important;display:inline!important;font:inherit!important;font-style:normal!important;color:inherit!important;letter-spacing:inherit!important;text-transform:none!important;padding:0!important;margin:0!important}
+html body.app.q #spaces .rg>span:not(.ring){order:2!important;display:inline!important;font:inherit!important;letter-spacing:inherit!important;color:rgba(255,255,255,.36)!important;margin-left:-1px!important}
+html body.app.q #spaces .rg .sb{order:0!important;display:block!important;position:static!important;flex:none!important;width:5px!important;height:5px!important;min-width:5px!important;margin:0!important;border-radius:50%!important;background:var(--c)!important;transform:none!important;opacity:1!important;overflow:hidden!important}
+html body.app.q #spaces .rg .sb i,html body.app.q #spaces .rg .sb::before,html body.app.q #spaces .rg .sb::after{display:none!important}
+html body.app.q #spaces .rg[aria-label$=" more"]{color:rgba(255,255,255,.4)!important}
+html body.app.q #spaces .rg[aria-label$=" more"]:hover{color:#fff!important}
+html body.app.q #spaces .rg[aria-label$=" more"] .sb,html body.app.q #spaces .rg[aria-label$=" more"]>span:not(.ring){display:none!important}
+html body.app.q #spaces .rg[aria-label$=" more"] em::before{content:"and "!important}
+html body.app.q #zoomCtl{position:fixed!important;left:auto!important;right:calc(var(--pr) + 22px)!important;top:calc(50% + 150px)!important;bottom:auto!important;height:26px!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:rgba(255,255,255,.5)!important;transition:none!important}
+html body.app.q #zoomCtl::before,html body.app.q #zoomCtl::after{display:none!important;content:none!important}
+html body.app.q #zoomCtl button{border-radius:0!important;background:none!important;opacity:1!important;color:inherit!important;transition:color .15s!important}
+html body.app.q #zoomCtl button:hover{color:#fff!important;background:none!important}
+html body.app.q #zoomPct{font:400 12px/1 var(--font)!important;letter-spacing:.01em!important}
+html body.app.q:not(.open) #zoomCtl,html body.app.q.paged #zoomCtl{display:none!important}
+/* with the brain closed only the top row stays: the cover has the sheet to itself */
+html body.app.q:not(.open):not(.paged) :is(#viewTitle,#qread,#crumbs,label.search,#time,.bar.low,#corner,#spaces,#hiBar,#tourChip,#lookBtn,#webBtn,#cubeBtn,#eyeBtn),html body.app.q:not(.open):not(.paged) .bar:not(.low) span.pills{display:none!important}
+
+/* ----- what is lit, and the tour: a line of words under the top row, not a capsule */
+html body.app.q #hiBar,html body.app.q #tourChip{position:fixed!important;left:50%!important;right:auto!important;top:62px!important;bottom:auto!important;transform:translate(-50%,0)!important;height:22px!important;max-width:min(560px,40vw)!important;padding:0!important;gap:12px!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:400 13px/1 var(--font)!important;color:#fff!important;text-shadow:0 0 14px #000,0 0 4px #000!important;transition:opacity .15s!important}
+html body.app.q #hiBar::before,html body.app.q #hiBar::after,html body.app.q #tourChip::before,html body.app.q #tourChip::after{display:none!important;content:none!important}
+html body.app.q #hiBar.on,html body.app.q #tourChip.on{transform:translate(-50%,0)!important}
+html body.app.q #hiBar i{width:5px!important;height:5px!important}
+html body.app.q #hiBar b,html body.app.q #tourChip b{font-weight:400!important}
+html body.app.q #hiBar span,html body.app.q #tourChip span{color:rgba(255,255,255,.5)!important}
+html body.app.q #hiBar button,html body.app.q #tourChip button,html body.app.q #hiBar button.go{height:auto!important;padding:0!important;border-radius:0!important;background:none!important;font:inherit!important;font-weight:400!important;color:#fff!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:5px!important;text-decoration-color:rgba(255,255,255,.5)!important}
+html body.app.q #hiBar button:hover,html body.app.q #tourChip button:hover{background:none!important;text-decoration-color:#fff!important}
+
+/* ----- the panel and the pages: black to the edge on a hairline, no card */
+html body.app.q #props{top:62px!important;right:0!important;bottom:0!important;width:332px!important;border-radius:0!important;background:rgba(3,3,5,.78)!important;-webkit-backdrop-filter:blur(30px) saturate(1.3)!important;backdrop-filter:blur(30px) saturate(1.3)!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.09)!important}
+html body.app.q #props .phead h2{font:400 13px/1 var(--font)!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #page{left:0!important;right:calc(var(--pr) - 14px)!important;top:62px!important;bottom:0!important;border-radius:0!important;padding:34px 44px 48px!important;background:rgba(3,3,5,.86)!important;-webkit-backdrop-filter:blur(34px) saturate(1.2)!important;backdrop-filter:blur(34px) saturate(1.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;transition:none!important}
+html body.app.q #page>h3{font:600 40px/1.05 var(--font)!important;letter-spacing:-.026em!important;margin-bottom:12px!important}
+
+/* ----- the small things that answer the pointer: they are simply there, and simply gone */
+html body.app.q #ntip,html body.app.q #npop{transition:opacity .12s ease!important;filter:none!important;transform:translate3d(var(--tx,0),var(--ty,0),0)!important}
+html body.app.q #ntip>b{padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:400 12px/16px var(--font)!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,255,255,.62)!important;text-shadow:0 0 12px #000,0 0 4px #000!important}
+html body.app.q #npop>.box{border-radius:0!important;background:rgba(3,3,5,.9)!important;-webkit-backdrop-filter:blur(26px)!important;backdrop-filter:blur(26px)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+
+html body.nx #recordMenu.pop{left:30px!important;top:58px!important;border-radius:0!important;background:rgba(3,3,5,.94)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important;animation:none!important}
+html body.mac.app.q #recordBtn{left:84px!important}
+html body.mac.app.q .navlist:not(.tools){left:134px!important}
+}
+@media (min-width:1181px) and (max-height:640px){
+html body.app.q #randomBtn,html body.app.q #resetBtn,html body.app.q #saveBtn{display:none!important}
+html body.app.q #zoomCtl{top:calc(50% + 72px)!important}
+}
+</style>
 </head>
 <body>
 <canvas id="backdrop" aria-hidden="true"></canvas>
@@ -1746,6 +1902,7 @@ html body.app.nx.jv.q #webBtn[aria-pressed="true"]{color:#ffb877}
       <button type="button" data-page="connect" aria-selected="false"><span class="ni" style="--c:#40c8e0;--cut:#40c8e0" aria-hidden="true"><svg class="o"><use href="#n-connect"/></svg><svg class="f"><use href="#n-connect-f"/></svg></span>Connect apps</button>
       <button type="button" id="lookBtn"><span class="ni" style="--c:#3a3a3c;--cut:#3a3a3c" aria-hidden="true"><svg class="o"><use href="#n-look"/></svg><svg class="f"><use href="#n-look-f"/></svg></span>Appearance</button>
       <button type="button" id="webBtn" aria-pressed="false" title="Show every connection"><span class="ni" style="--c:#5e5ce6;--cut:#5e5ce6" aria-hidden="true"><svg class="o"><use href="#n-web"/></svg><svg class="f"><use href="#n-web-f"/></svg></span>Connections</button>
+      <button type="button" id="eyeBtn" aria-pressed="false" title="Through the eye: the whole record, face on">Through the eye</button>
       <button type="button" id="cubeBtn" title="The web: every note and every link, in a cube you can turn"><span class="ni" style="--c:#4aa8ff;--cut:#4aa8ff" aria-hidden="true"><svg class="o"><use href="#n-cube"/></svg></span>The web</button>
       <button type="button" id="lockBtn"><span class="ni" style="--c:#636366;--cut:#636366" aria-hidden="true"><svg class="o"><use href="#n-close"/></svg><svg class="f"><use href="#n-close-f"/></svg></span>Close the brain</button>
     </div>
@@ -5339,9 +5496,10 @@ function renderStatus() {
   const spin = !!agentNote, p = spin ? 0.28 : S.n ? (lay ? litCount() : S.n) / S.n : 0;
   el.prepend(h('span', { class: 'rg' + (spin ? ' spin' : ''), title: spin ? 'Working' : Nx.pct(p) + ' of the record is lit' }, Nx.ring(p, '#19f59a', 30, null, statusP))); statusP = p;
 }
+function QUIET() { return document.body.classList.contains('app') && document.body.classList.contains('q') && typeof matchMedia === 'function' && matchMedia('(min-width:1181px)').matches; }
 function renderStatus0() {
   renderHiBar();
-  const el = $('#status'); if (!el || !S.rec) return; el.textContent = '';
+  const el = $('#status'); if (!el || !S.rec) return; el.textContent = ''; el.classList.remove('idle'); el.classList.toggle('hi', !agentNote && !!st.filter.hi.length);
   const f = st.filter, clear = h('button', { type: 'button', text: 'Clear', onclick: clearFilters }), n = lay ? litCount() : S.n;
   if (agentNote) { el.append(h('b', { text: agentNote })); return; }
   if (f.hi.length) { el.append(h('span', { text: (f.hi.length === 1 ? f.hi[0].k.join(' · ') + ' is highlighted. Click it again to let it go, or press Escape for all.' : f.hi.length + ' highlighted labels. Press Escape to let them all go.') }), h('br'), h('b', { text: fmtN(n) + ' entries ' }), clear); }
@@ -5349,7 +5507,7 @@ function renderStatus0() {
   else if (st.range) el.append(h('b', { text: fmtN(n) + ' entries ' }), 'in the chosen dates ', clear);
   else if (f.set) el.append(h('b', { text: fmtN(n) + ' entries ' }), 'picked out ', clear);
   else if (st.sel >= 0 && S.adj[st.sel].length) el.append(h('span', { text: 'Lit: this entry and the ' + S.adj[st.sel].length + ' it is linked to.' }));
-  else el.append(h('span', { text: 'No agents running.' }), h('br'), h('span', { text: fmtN(S.n) + (S.n === 1 ? ' entry, ' : ' entries, ') + (S.rec.sample ? 'an invented sample' : S.rec.kept ? 'kept on this computer' : 'held in memory') + '.' }));
+  else el.classList.add('idle'), el.append(h('span', { text: 'No agents running.' }), h('br'), h('span', { text: fmtN(S.n) + (S.n === 1 ? ' entry, ' : ' entries, ') + (S.rec.sample ? 'an invented sample' : S.rec.kept ? 'kept on this computer' : 'held in memory') + '.' }));
 }
 
 /* ---------- the reader ---------- */
@@ -15224,10 +15382,12 @@ var Nx = (function () {
   const tipText = el => el.dataset.ttl || (el.querySelector(':scope > span') && el.querySelector(':scope > span').textContent) || el.getAttribute('aria-label') || '';
   function showTip(el) {
     const txt = tipText(el); if (!txt || !on()) return;
+    const qcol = QUIET() && !!el.closest('.bar .pills'); if (qcol && !el.dataset.ttl) return;
     const r = el.getBoundingClientRect(); if (!r.width) return;
     const was = tip.classList.contains('on'); tipB.textContent = txt;
     const w = tipB.offsetWidth, hh = tipB.offsetHeight, below = r.top + r.height / 2 < innerHeight * 0.6;
-    const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = below ? r.bottom + 10 : r.top - hh - 10;
+    let x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), y = below ? r.bottom + 10 : r.top - hh - 10;
+    if (qcol) { x = Math.max(8, r.left - w - 18); y = r.top + r.height / 2 - hh / 2; }
     tip.classList.toggle('below', below); tip.classList.toggle('above', !below);
     if (!was) tip.classList.add('still');
     tip.style.setProperty('--tx', x + 'px'); tip.style.setProperty('--ty', y + 'px'); tip.style.setProperty('--ax', (r.left + r.width / 2 - x) + 'px');
@@ -15259,7 +15419,8 @@ var Nx = (function () {
     box.textContent = ''; build(box); side = side || 'right';
     const r = anchor.getBoundingClientRect(), w = box.offsetWidth, hh = box.offsetHeight;
     let x = side === 'right' ? r.right + 14 : r.left - w - 14; x = Math.max(8, Math.min(innerWidth - w - 8, x));
-    const y = Math.max(8, Math.min(innerHeight - hh - 8, r.top + r.height / 2 - hh / 2));
+    let y = Math.max(8, Math.min(innerHeight - hh - 8, r.top + r.height / 2 - hh / 2));
+    if (QUIET() && anchor.closest('#spaces')) { x = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)); y = Math.max(8, r.top - hh - 14); }
     pop.classList.toggle('right', side === 'right'); pop.classList.toggle('left', side !== 'right');
     if (!was) pop.classList.add('still');
     pop.style.setProperty('--tx', x + 'px'); pop.style.setProperty('--ty', y + 'px'); pop.style.setProperty('--ay', Math.max(18, Math.min(hh - 18, r.top + r.height / 2 - y)) + 'px');
@@ -15385,6 +15546,10 @@ function randomView() {
     let w0 = false; try { w0 = localStorage.getItem('wit.web') === '1'; } catch (e) { /* not kept */ } set(w0);
     wb.addEventListener('click', () => { set(!st.web); try { localStorage.setItem('wit.web', st.web ? '1' : '0'); } catch (e) { /* this visit only */ } buildLinks(); try { if (typeof Far === 'object' && Far && Far.web) Far.web(st.web); } catch (e) { /* no place open */ } }); }
   $('#cubeBtn').addEventListener('click', () => { try { if (Far.at() === 'cube') Far.close(); else Far.go('cube'); } catch (e) { /* no record yet */ } });
+  { const eb = $('#eyeBtn'), cb = $('#cubeBtn'), lb = $('#lookBtn'); if (eb) eb.addEventListener('click', () => { try { if (Far.at() === 'galaxy') Far.close(); else Far.go('galaxy'); } catch (e) { /* no record yet */ } });
+    /* the words say what is so: the colours by name, and which place is open */
+    const say = () => { try { const n = (PAL[cur.palette] || {}).name || ''; if (lb && lb.dataset.v !== n) lb.dataset.v = n; const at = (typeof Far === 'object' && Far && Far.at) ? Far.at() : ''; if (cb) cb.setAttribute('aria-pressed', String(at === 'cube')); if (eb) eb.setAttribute('aria-pressed', String(at === 'galaxy')); } catch (e) { /* not drawn yet */ } };
+    setInterval(say, 500); document.addEventListener('click', () => setTimeout(say, 60), true); say(); }
   $('#lookBtn').addEventListener('click', openLook); $('#lookClose').addEventListener('click', () => { $('#lookDlg').hidden = true; });
   $('#lookDlg').addEventListener('mousedown', e => { if (e.target.id === 'lookDlg') e.target.hidden = true; });
   $('#lockBtn').addEventListener('click', () => { setPage('brain'); closeBrain(); });
