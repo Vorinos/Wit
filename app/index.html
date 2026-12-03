@@ -1556,7 +1556,7 @@ body.far #far{display:block;position:absolute;inset:0;z-index:2;background:rgba(
 #far .fhead p{margin:0;font:500 9.5px/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.38);white-space:nowrap}
 #far .fnav{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;align-items:center;z-index:2;pointer-events:none}
 #far .fnav>*{pointer-events:auto}
-#far .flist{display:flex;align-items:center;gap:2px;padding:4px;border-radius:22px;background:rgba(10,10,14,.42);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+#far .flist{display:flex;align-items:center;gap:2px;padding:4px;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;text-shadow:0 0 12px #000,0 0 3px #000}
 #far .fp{position:relative;height:28px;padding:0 12px;border:0;border-radius:16px;background:none;font:500 9.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.5);cursor:pointer;transition:color .2s,background .2s}
 #far .fp:hover{color:#fff;background:rgba(255,255,255,.05)}
 #far .fp.on{color:#fff;padding-left:26px}
@@ -1802,23 +1802,190 @@ html body.app.q #hiBar button,html body.app.q #tourChip button,html body.app.q #
 html body.app.q #hiBar button:hover,html body.app.q #tourChip button:hover{background:none!important;text-decoration-color:#fff!important}
 
 /* ----- the panel and the pages: black to the edge on a hairline, no card */
-html body.app.q #props{top:62px!important;right:0!important;bottom:0!important;width:332px!important;border-radius:0!important;background:rgba(3,3,5,.78)!important;-webkit-backdrop-filter:blur(30px) saturate(1.3)!important;backdrop-filter:blur(30px) saturate(1.3)!important;box-shadow:inset 1px 0 0 rgba(255,255,255,.09),inset 0 1px 0 rgba(255,255,255,.09)!important}
-html body.app.q #props .phead h2{font:400 13px/1 var(--font)!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important}
 html body.app.q #page{left:0!important;right:calc(var(--pr) - 14px)!important;top:62px!important;bottom:0!important;border-radius:0!important;padding:34px 44px 48px!important;background:rgba(3,3,5,.86)!important;-webkit-backdrop-filter:blur(34px) saturate(1.2)!important;backdrop-filter:blur(34px) saturate(1.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;transition:none!important}
 html body.app.q #page>h3{font:600 40px/1.05 var(--font)!important;letter-spacing:-.026em!important;margin-bottom:12px!important}
 
 /* ----- the small things that answer the pointer: they are simply there, and simply gone */
 html body.app.q #ntip,html body.app.q #npop{transition:opacity .12s ease!important;filter:none!important;transform:translate3d(var(--tx,0),var(--ty,0),0)!important}
 html body.app.q #ntip>b{padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font:400 12px/16px var(--font)!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,255,255,.62)!important;text-shadow:0 0 12px #000,0 0 4px #000!important}
-html body.app.q #npop>.box{border-radius:0!important;background:rgba(3,3,5,.9)!important;-webkit-backdrop-filter:blur(26px)!important;backdrop-filter:blur(26px)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
 
-html body.nx #recordMenu.pop{left:30px!important;top:58px!important;border-radius:0!important;background:rgba(3,3,5,.94)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important;animation:none!important}
 html body.mac.app.q #recordBtn{left:84px!important}
 html body.mac.app.q .navlist:not(.tools){left:134px!important}
 }
 @media (min-width:1181px) and (max-height:640px){
 html body.app.q #randomBtn,html body.app.q #resetBtn,html body.app.q #saveBtn{display:none!important}
 html body.app.q #zoomCtl{top:calc(50% + 72px)!important}
+}
+</style>
+<style id="quiet-pop">
+@media (min-width:1181px){
+/* the glass */
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg){background:rgba(255,255,255,.055)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.35)!important;border:0!important;isolation:isolate!important;color:#fff!important;font-family:var(--font)!important;text-shadow:0 1px 10px rgba(0,0,0,.35)!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg)::before,html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg)::after{content:""!important;display:block!important;position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;margin:0!important;border-radius:inherit!important;pointer-events:none!important;opacity:0!important;transition:none!important;clip-path:none!important;transform:none!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg)::before{z-index:-1!important;background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.075),rgba(255,255,255,.02) 45%,transparent 70%)!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg)::after{z-index:6!important;padding:1px!important;background:radial-gradient(190px circle at var(--mx,50%) var(--my,0%),rgba(255,226,190,.95),rgba(255,170,96,.55) 22%,rgba(120,170,255,.5) 42%,rgba(160,120,255,.22) 58%,transparent 74%)!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;-webkit-mask-composite:xor!important;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg):hover{background:rgba(255,255,255,.07)!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg):hover::before,html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg):hover::after{opacity:1!important}
+
+/* the welcome card's pills, everywhere in them */
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) :is(.pill,.link){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:34px!important;min-width:0!important;width:auto!important;padding:0 16px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.1)!important;box-shadow:none!important;font:600 13px/1 var(--font)!important;letter-spacing:-.005em!important;color:#fff!important;text-decoration:none!important;text-shadow:none!important;white-space:nowrap!important;transition:background .2s,color .2s!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) :is(.pill,.link):hover{background:rgba(255,255,255,.18)!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .pill.solid{background:#fff!important;color:#000!important} html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .pill.solid:hover{background:rgba(255,255,255,.86)!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .pill[disabled]{opacity:.34!important;pointer-events:none!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .pill svg{width:13px!important;height:13px!important}
+
+/* ----- the panel */
+html body.app.q #props{top:62px!important;right:14px!important;bottom:14px!important;left:auto!important;width:352px!important;padding:12px 12px 0!important;border-radius:26px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body.app.q #props .phead{display:flex!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;flex:none!important}
+html body.app.q:not(.reading) #propsTitle{display:none!important}
+html body.app.q.reading #props .phead #ptabs{display:none!important}
+html body.app.q #propsTitle{flex:1!important;margin:0 0 0 10px!important;font:600 13px/36px var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #propsClose{display:grid!important;place-items:center!important;flex:none!important;width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;color:rgba(255,255,255,.72)!important}
+html body.app.q #propsClose:hover{background:rgba(255,255,255,.14)!important;color:#fff!important} html body.app.q #propsClose svg{width:13px!important;height:13px!important}
+html body.app.q :is(#propsBody,#entryBody){flex:1!important;min-height:0!important;overflow:auto!important;scrollbar-width:none!important;margin:0 -12px!important;padding:12px 22px 56px!important;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12px,#000 calc(100% - 44px),transparent)!important;mask-image:linear-gradient(180deg,transparent,#000 12px,#000 calc(100% - 44px),transparent)!important}
+/* segments, and the tabs, as one pill with the chosen part lit */
+html body.app.q #props .seg{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:1fr!important;gap:0!important;width:auto!important;min-width:0!important;height:auto!important;padding:3px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.07)!important;box-shadow:none!important}
+html body.app.q #ptabs{flex:1!important}
+html body.app.q #props .seg button{height:30px!important;min-width:0!important;padding:0 10px!important;border:0!important;border-radius:99px!important;background:none!important;box-shadow:none!important;font:600 13px/30px var(--font)!important;letter-spacing:-.003em!important;color:rgba(255,255,255,.52)!important;text-shadow:none!important;white-space:nowrap!important;transition:color .2s,background .25s!important}
+html body.app.q #props .seg button:hover{background:none!important;color:#fff!important}
+html body.app.q #props .seg button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important;color:#fff!important}
+html body.app.q #props .prow .seg{padding:2px!important} html body.app.q #props .prow .seg button{height:26px!important;font-size:12px!important;line-height:26px!important}
+html body.app.q #props :is(#propsBody,#entryBody)>.seg{margin:6px 0 0!important}
+/* section names */
+html body.app.q #props p.sec{margin:26px 0 4px!important;padding:0!important;font:600 12px/16px var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.46)!important}
+html body.app.q #props :is(#propsBody,#entryBody)>p.sec:first-child{margin-top:6px!important}
+html body.app.q #props p.fine{margin:10px 0 0!important;font:400 12px/1.45 var(--font)!important;letter-spacing:.005em!important;color:rgba(255,255,255,.46)!important}
+/* what is shown */
+html body.app.q #props .pnow{display:block!important;margin:4px 0 0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body.app.q #props .pnow .ring{display:none!important}
+html body.app.q #props .pnow .tx b{display:block!important;font:600 22px/26px var(--font)!important;letter-spacing:-.022em!important;color:#fff!important}
+html body.app.q #props .pnow .tx span{display:block!important;margin-top:6px!important;font:400 13.5px/1.5 var(--font)!important;color:rgba(255,255,255,.68)!important}
+html body.app.q #props .tiles{display:flex!important;flex-wrap:wrap!important;gap:6px!important;margin:8px 0 0!important;padding:0!important;grid-template-columns:none!important}
+html body.app.q #props .tile{display:inline-flex!important;align-items:center!important;width:auto!important;height:32px!important;min-height:0!important;padding:0 14px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.07)!important;box-shadow:none!important;font:600 12.5px/1 var(--font)!important;color:rgba(255,255,255,.72)!important;text-shadow:none!important}
+html body.app.q #props .tile .ring{display:none!important} html body.app.q #props .tile .tl{font:inherit!important;color:inherit!important;margin:0!important}
+html body.app.q #props .tile:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+html body.app.q #props .tile[aria-pressed="true"]{background:#fff!important;color:#000!important}
+html body.app.q #props .fpanel{display:block!important;margin:2px 0 0!important}
+html body.app.q #props .fprow{display:grid!important;gap:2px!important;width:100%!important;padding:11px 0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)!important;text-align:left!important}
+html body.app.q #props .fprow:hover{background:none!important}
+html body.app.q #props .fprow b{font:600 14px/18px var(--font)!important;letter-spacing:-.006em!important;color:#fff!important}
+html body.app.q #props .fprow span{font:400 12.5px/1.4 var(--font)!important;color:rgba(255,255,255,.56)!important}
+html body.app.q #props .fprow:not(.shut):hover b{text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:4px!important;text-decoration-color:rgba(255,255,255,.4)!important}
+html body.app.q #props .fprow.shut{opacity:1!important} html body.app.q #props .fprow.shut b{font-weight:500!important;color:rgba(255,255,255,.4)!important} html body.app.q #props .fprow.shut span{color:rgba(255,255,255,.3)!important}
+html body.app.q #props .oldcharts{margin:20px 0 0!important} html body.app.q #props .oldcharts>summary{font:600 12px/16px var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.46)!important}
+html body.app.q #props .oldcharts>summary:hover{color:#fff!important}
+/* rows */
+html body.app.q #props .pcard{margin:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html body.app.q #props .prow{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;min-height:44px!important;margin:0!important;padding:6px 0!important;border:0!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)!important}
+html body.app.q #props .pcard .prow+.prow{border-top:0!important}
+html body.app.q #props .prow>label:first-child{padding:0!important;font:500 14px/1.2 var(--font)!important;letter-spacing:-.003em!important;color:rgba(255,255,255,.9)!important}
+html body.app.q #props .prow.sub>label:first-child{padding-left:0!important;color:rgba(255,255,255,.62)!important}
+html body.app.q #props .prow:has(>.seg>button:nth-child(3)){grid-template-columns:1fr!important;gap:8px!important;padding:10px 0!important}
+html body.app.q #props select{width:auto!important;min-width:0!important;max-width:170px!important;height:30px!important;padding:0 28px 0 12px!important;border:0!important;border-radius:99px!important;background-color:rgba(255,255,255,.07)!important;box-shadow:none!important;font:600 12.5px/30px var(--font)!important;color:#fff!important}
+html body.app.q #props select:hover{background-color:rgba(255,255,255,.12)!important}
+/* switches: white when on */
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .tg{width:38px!important;height:22px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.16)!important;box-shadow:none!important;transition:background .24s!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .tg::after{left:2px!important;top:2px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 1px 4px rgba(0,0,0,.35)!important;transition:transform .3s var(--ns),background .24s!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .tg[aria-checked="true"]{background:#fff!important}
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .tg[aria-checked="true"]::after{transform:translateX(16px)!important;background:#000!important;box-shadow:none!important}
+/* sliders: a filled bar with the name and the reading inside */
+html body.app.q #props .prow:has(>.sl){display:block!important;position:relative!important;min-height:0!important;padding:5px 0!important;box-shadow:none!important}
+html body.app.q #props .prow:has(>.sl)>label:first-child{position:absolute!important;left:14px!important;top:50%!important;z-index:2!important;transform:translateY(-50%)!important;pointer-events:none!important;font:500 13.5px/1 var(--font)!important;color:#fff!important}
+html body.app.q #props .sl{display:block!important;position:relative!important;width:100%!important;height:38px!important;margin:0!important;border-radius:13px!important;background:rgba(255,255,255,.06)!important;overflow:hidden!important;--tw:100%!important}
+html body.app.q #props .sl::before{display:none!important}
+html body.app.q #props .sl i{position:absolute!important;left:0!important;top:0!important;bottom:0!important;height:auto!important;width:var(--v,50%)!important;border-radius:0!important;background:rgba(255,255,255,.17)!important;box-shadow:inset -1.5px 0 0 rgba(255,255,255,.75)!important;transition:background .15s!important}
+html body.app.q #props .sl i::after{display:none!important}
+html body.app.q #props .sl:hover i{background:rgba(255,255,255,.21)!important}
+html body.app.q #props .sl output{position:absolute!important;right:14px!important;top:0!important;font:600 13px/38px var(--font)!important;font-variant-numeric:tabular-nums!important;color:rgba(255,255,255,.82)!important}
+html body.app.q #props .sl input{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;margin:0!important;opacity:0!important}
+html body.app.q #props .sl:focus-within{outline:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)!important}
+html body.app.q #props .pmix{padding:6px 0!important}
+html body.app.q #props .pmix .sl .ends{position:absolute!important;left:0!important;right:0!important;top:0!important;bottom:0!important;height:auto!important;padding:0 14px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;z-index:2!important;font:600 12.5px/1 var(--font)!important;color:#fff!important;pointer-events:none!important}
+html body.app.q #props .pmix .sl .ends span{color:#fff!important}
+html body.app.q #props .pmix .sl i{top:0!important;bottom:0!important;height:auto!important}
+html body.app.q #props .pmix .sl input{top:0!important;height:100%!important}
+/* the colours */
+html body.app.q #props .ppal{display:grid!important;gap:0!important;margin:0!important}
+html body.app.q #props .ppal button{display:grid!important;grid-template-columns:88px minmax(0,1fr) 14px!important;align-items:center!important;gap:12px!important;height:40px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)!important;font:500 14px/1 var(--font)!important;color:rgba(255,255,255,.66)!important;text-align:left!important;text-shadow:none!important}
+html body.app.q #props .ppal button span{font:inherit!important;color:inherit!important}
+html body.app.q #props .ppal button:hover{background:none!important;color:#fff!important}
+html body.app.q #props .ppal button[aria-checked="true"]{background:none!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)!important;color:#fff!important;font-weight:600!important}
+html body.app.q #props .ppal i{display:block!important;height:5px!important;border-radius:99px!important;opacity:.82!important;transition:height .28s var(--ne),opacity .2s!important}
+html body.app.q #props .ppal button:hover i{opacity:1!important}
+html body.app.q #props .ppal button[aria-checked="true"] i{height:10px!important;opacity:1!important}
+html body.app.q #props .ppal button::after{content:""!important;width:14px!important;height:14px!important;background:#fff!important;opacity:0!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat!important}
+html body.app.q #props .ppal button[aria-checked="true"]::after{opacity:1!important}
+html body.app.q #props .chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important} html body.app.q #props .chip{height:30px!important;padding:0 12px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.07)!important;font:600 12px/30px var(--font)!important;color:rgba(255,255,255,.72)!important} html body.app.q #props .chip[aria-pressed="true"]{background:#fff!important;color:#000!important}
+html body.app.q #props .link{margin-top:10px!important}
+
+/* ----- a note */
+html body.app.q #entryBody h3{margin:6px 0 10px!important;font:600 22px/26px var(--font)!important;letter-spacing:-.022em!important;color:#fff!important}
+html body.app.q #entryBody .tags{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 12px!important;margin:0 0 10px!important}
+html body.app.q #entryBody .tags>span{display:inline-flex!important;align-items:center!important;gap:7px!important;height:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;font:500 12.5px/1.3 var(--font)!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #entryBody .tag{font-weight:600!important;color:rgba(255,255,255,.86)!important}
+html body.app.q #entryBody .tag::before{content:""!important;display:block!important;position:static!important;width:7px!important;height:7px!important;border-radius:50%!important;background:var(--c,#fff)!important}
+html body.app.q #entryBody .tag.dash{font-weight:500!important;color:rgba(255,255,255,.5)!important} html body.app.q #entryBody .tag.dash::before{display:none!important}
+html body.app.q #entryBody p.fine{margin:0 0 8px!important;font:400 12.5px/1.45 var(--font)!important;color:rgba(255,255,255,.56)!important}
+html body.app.q #entryBody .body{margin:4px 0 14px!important;font:400 13.5px/1.55 var(--font)!important;color:rgba(255,255,255,.8)!important;white-space:pre-wrap!important}
+html body.app.q #entryBody details{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
+html body.app.q #entryBody summary{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:14px 0 8px!important;font:600 12px/16px var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.46)!important;cursor:pointer!important;list-style:none!important}
+html body.app.q #entryBody summary:hover{color:#fff!important}
+html body.app.q #entryBody .kv{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:0!important;row-gap:0!important;margin:0 0 10px!important;padding:0!important;background:none!important}
+html body.app.q #entryBody .kv>span{padding:9px 16px 9px 0!important;font:400 12.5px/1.35 var(--font)!important;color:rgba(255,255,255,.5)!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important}
+html body.app.q #entryBody .kv>b{padding:9px 0!important;text-align:right!important;font:600 13px/1.35 var(--font)!important;color:#fff!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important}
+html body.app.q #entryBody .lk{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:baseline!important;gap:10px!important;width:100%!important;padding:9px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.06)!important;font:600 13.5px/1.35 var(--font)!important;letter-spacing:-.004em!important;color:#fff!important;text-align:left!important}
+html body.app.q #entryBody .lk:hover{background:none!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:4px!important;text-decoration-color:rgba(255,255,255,.4)!important}
+html body.app.q #entryBody .lk small{margin-left:12px!important;white-space:nowrap!important;font:500 12px/1 var(--font)!important;color:rgba(255,255,255,.46)!important}
+html body.app.q #entryBody .nav2{display:flex!important;justify-content:space-between!important;gap:8px!important;margin:22px 0 0!important}
+
+/* ----- the record's menu: small, and the four figures the main thing in it */
+html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) [hidden],html body.app.q #recordMenu[hidden]{display:none!important}
+html body.app.q #recordMenu:not([hidden]){display:flex!important}
+html body.app.q #recordMenu{flex-direction:column!important;position:fixed!important;left:30px!important;top:58px!important;right:auto!important;width:252px!important;padding:16px!important;border-radius:22px!important;animation:none!important}
+html body.app.q #recordMenu h3{order:0!important;margin:0!important;font:600 14.5px/18px var(--font)!important;letter-spacing:-.01em!important;color:#fff!important}
+html body.app.q #recordMenu .hint{order:1!important;margin:4px 0 0!important;font:400 11.5px/1.45 var(--font)!important;color:rgba(255,255,255,.52)!important}
+html body.app.q #recordMenu .stats{order:2!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:12px 14px!important;margin:16px 0!important;font:500 11.5px/1.2 var(--font)!important;text-transform:capitalize!important;color:rgba(255,255,255,.52)!important}
+html body.app.q #recordMenu .stats>div{padding:0!important;border-radius:0!important;background:none!important}
+html body.app.q #recordMenu .stats b{display:block!important;margin:0 0 3px!important;font:600 20px/22px var(--font)!important;letter-spacing:-.02em!important;font-variant-numeric:tabular-nums!important;color:#fff!important}
+html body.app.q #recordMenu .acts{order:3!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}
+html body.app.q #recordMenu .acts .pill{width:100%!important;height:30px!important;padding:0 10px!important;font-size:12px!important}
+html body.app.q #recordMenu .acts .pill.solid{grid-column:1/-1!important;height:32px!important;font-size:12.5px!important}
+html body.app.q #recordMenu .acts .pill:last-child:nth-child(even){grid-column:1/-1!important}
+
+/* ----- a space's card */
+html body.app.q #npop>.box{position:relative!important;width:236px!important;padding:16px 16px 14px!important;border-radius:22px!important;font:400 12.5px/1.35 var(--font)!important}
+html body.app.q #npop h4{display:flex!important;align-items:center!important;gap:8px!important;margin:0 0 12px!important;font:600 15px/20px var(--font)!important;letter-spacing:-.01em!important;color:#fff!important}
+html body.app.q #npop h4 i{width:8px!important;height:8px!important;border-radius:50%!important;background:var(--c,#fff)!important}
+html body.app.q #npop .mr{display:flex!important;justify-content:space-between!important;font:500 12.5px/1.3 var(--font)!important;color:rgba(255,255,255,.72)!important}
+html body.app.q #npop .mr span{font-weight:600!important;color:#fff!important;font-variant-numeric:tabular-nums!important}
+html body.app.q #npop .mb{height:4px!important;margin:7px 0 5px!important;border-radius:99px!important;overflow:hidden!important;background:rgba(255,255,255,.1)!important}
+html body.app.q #npop .mb i{border-radius:99px!important}
+html body.app.q #npop .mu{margin:0 0 11px!important;font:400 11.5px/1.3 var(--font)!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #npop .hint{margin:2px 0 0!important;font:400 11.5px/1.45 var(--font)!important;color:rgba(255,255,255,.5)!important}
+html body.app.q #npop .list button{border-radius:10px!important} html body.app.q #npop .list button:hover{background:rgba(255,255,255,.07)!important}
+
+/* ----- the Appearance window */
+html body.app.q #lookDlg{background:rgba(0,0,0,.24)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body.app.q #lookDlg .dlg{position:relative!important;padding:22px!important;border-radius:26px!important}
+html body.app.q #lookDlg .dlg-head h2{font:600 18px/22px var(--font)!important;letter-spacing:-.015em!important;color:#fff!important}
+html body.app.q #lookDlg .sub{font:400 13px/1.5 var(--font)!important;color:rgba(255,255,255,.62)!important}
+html body.app.q #lookDlg .cap{font:600 12px/16px var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.46)!important}
+html body.app.q #lookDlg #lookClose{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.07)!important;color:rgba(255,255,255,.72)!important}
+html body.app.q #lookDlg #lookClose:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+html body.app.q #lookDlg :is(#themeList,#paletteList)>button{border:0!important;border-radius:14px!important;background:rgba(255,255,255,.05)!important;box-shadow:none!important;font:600 12.5px/1.2 var(--font)!important;color:rgba(255,255,255,.8)!important;transition:background .2s,box-shadow .2s!important}
+html body.app.q #lookDlg :is(#themeList,#paletteList)>button:hover{background:rgba(255,255,255,.09)!important}
+html body.app.q #lookDlg :is(#themeList,#paletteList)>button[aria-checked="true"]{background:rgba(255,255,255,.09)!important;box-shadow:inset 0 0 0 1.5px #fff!important;color:#fff!important}
+html body.app.q #lookDlg :is(#themeList)>button canvas{border-radius:10px!important}
+html body.app.q #lookDlg .seg{padding:3px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.07)!important;box-shadow:none!important}
+html body.app.q #lookDlg .seg button{height:30px!important;border:0!important;border-radius:99px!important;background:none!important;font:600 13px/30px var(--font)!important;color:rgba(255,255,255,.52)!important}
+html body.app.q #lookDlg .seg button[aria-pressed="true"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
+html body.app.q #lookDlg .gnote{font:400 12px/1.45 var(--font)!important;color:rgba(255,255,255,.5)!important}
+
+/* ----- the search line: the Ask box's light standing on it, in the chosen colours */
+#qfx{display:none!important}
+html body.app.q #qfx{display:block!important;position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:-1px!important;height:64px!important;border-radius:0!important;overflow:visible!important;z-index:-1!important;pointer-events:none!important}
+html body.app.q #qfx canvas{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;opacity:1!important;transition:none!important}
+html body.app.q label.search input:focus,html body.app.q label.search input:focus-visible{outline:0!important;box-shadow:none!important;border:0!important;background:none!important}
 }
 </style>
 </head>
@@ -4704,8 +4871,10 @@ const theme = () => THEMES.find(t => t.id === st.theme) || THEMES[0];
 let lay = null, litE = new Uint8Array(0);
 const HI_COL = ['#b79cff', '#f2e491', '#7fe3ff', '#ff9ec4', '#9ff0c8', '#ffb27a'];
 
+var WHIRL_BRAIN = true;      /* the brain is the whirl: the notes filed on it stand in the whirl at every distance */
 const keyOf = v => [v.form, v.a, v.ao, v.b, v.bo, v.order, v.figure, v.d3, v.scatter, v.boxes, v.scale, v.smooth, v.win, v.own, v.split, v.hideUn, v.size, v.showN, v.showR, v.colorBy, v.palette, st.theme, lightOn(), v.inner ? 1 : 0, scopeKey(v)].join('|');
 const colKey = v => [v.colorBy, v.palette, st.theme, lightOn(), v.form === 'brain'].join('|');
+const geoKey = v => { const k = keyOf(v).split('|'); k.splice(20, 2); return k.join('|'); };      /* the layout's key without the colour set and the theme: what decides where things are */
 const ctxOf = v => { const fd = Store.field(v.colorBy), gc = Store.fieldColours(v.colorBy, theme(), v.palette); return { gcol: id => Store.fieldColours(id, theme(), v.palette), ecol: e => gc[fd.of[e]], light: lightOn() }; };
 /* every point's place in line when the shape changes: the order the new shape is filled in */
 function waveOf(l) { const M = S.model, w = new Float32Array(M.N), sq = l.seq, pe = M.pEntry; for (let p = 0; p < M.P; p++) w[p] = sq[pe[p]]; w.fill(0.5, M.P); return w; }
@@ -4794,13 +4963,14 @@ function show(p, opt) {
   opt = opt || {};
   const next = Object.assign({}, cur, p); if (next.inner && !opt.inner && (p.inner != null || next.form !== 'brain' || p.scope)) next.inner = 0;      // the whirl inside the head belongs to the figure with nothing gone into, and only the dive puts the view in it
   const formCh = next.form !== cur.form, posCh = opt.force || keyOf(next) !== keyOf(cur) || next.blend !== cur.blend, colCh = opt.force || colKey(next) !== colKey(cur), lookCh = next.counts !== cur.counts;
+  const sameGeo = !formCh && geoKey(next) === geoKey(cur);
   cur = next; if (cur.form !== 'brain') st.lastForm = cur.form;
   if (!posCh && !colCh && !lookCh) { syncChrome(); return; }
   if (posCh) lay = layoutFor(cur);
   const fx = posCh && !REDUCED && st.open && !R.stub && (formCh || opt.fx) && opt.fx !== false && st.trans !== 'plain';
   const TR = transFor(fx); if (formCh && Cine.flying) Cine.flyStop();
   if (posCh || colCh) R.setTargets(posCh ? lay.pos : null, colCh ? Store.colours(cur, theme()) : null, REDUCED ? 0.001 : opt.dur || (fx ? TR.dur : 0.7), posCh ? waveOf(lay) : null, fx, posCh ? shadeFor(lay) : null);
-  if (posCh) { R.setLines('guide', lay.lines.pos, lay.lines.col); refit(formCh || opt.force); refilter(true); }
+  if (posCh) { R.setLines('guide', lay.lines.pos, lay.lines.col); if (!sameGeo) refit(formCh || opt.force); refilter(true); }
   buildLabels(fx ? TR.dur * 1000 : 0); if (fx) { Hud.start(TR.dur); if (formCh || opt.fx === true) Cine.kick(TR.kick); }
   if (posCh || colCh) { buildLinks(); buildTimeline(); }
   syncChrome();
@@ -5149,7 +5319,7 @@ function frame(ms) {
         U.camR[0] = view[0] * ax; U.camR[1] = view[4] * ax; U.camR[2] = view[8] * ax; U.camU[0] = view[1] * tf; U.camU[1] = view[5] * tf; U.camU[2] = view[9] * tf; U.camF[0] = -view[2]; U.camF[1] = -view[6]; U.camF[2] = -view[10]; U.camS[0] = shift[0]; U.camS[1] = shift[1]; }
       U.bodyH += ((human ? on : 0) - U.bodyH) * ku; U.bodyS += ((human ? 0 : on) - U.bodyS) * ku; if (on > 0) bodyFor(human);
       const lo = human ? Anatomy.feet : Anatomy.tail, sc = (t / 8.5) % 1; U.scanY = REDUCED || !lay.scaf ? -1e3 : lo - 1 + (Anatomy.crown - lo + 2.5) * Math.min(1, sc * 1.35);
-      U.linkK = (st.sel >= 0 || st.web || calmOn() ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? smooth(0.75, 1, Dive.innerK) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku; U.calm = (U.calm || 0) + ((calmOn() ? 1 : 0) - (U.calm || 0)) * ku;
+      U.linkK = (st.sel >= 0 || st.web || calmOn() ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? (WHIRL_BRAIN ? 1 : smooth(0.75, 1, Dive.innerK)) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku; U.calm = (U.calm || 0) + ((calmOn() ? 1 : 0) - (U.calm || 0)) * ku;
       if (slow > 50 && scale <= 0.72 && !(U.lod > 1)) { U.lod = 2; slow = 0; }
       /* a card that still cannot keep up is given the points instead, for this visit */
       if (slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
@@ -5986,9 +6156,9 @@ function renderRecordMenu() {
   m.append(h('h3', { text: S.rec.name }), h('div', { class: 'stats' }, stat(S.n, 'entries'), stat(S.words, 'words'), stat(S.folderCount, 'folders'), stat(S.linkCount, 'links')));
   const acts = h('div', { class: 'acts' });
   acts.append(h('button', { type: 'button', class: 'pill solid', onclick: () => { toggleRecordMenu(false); openAdd(); } }, own ? 'Add more notes' : 'Add your own notes'));
-  if (downloads) acts.append(h('button', { type: 'button', class: 'pill', onclick: saveRecord }, 'Download the record as JSON'));
-  else if (location.protocol === 'file:') acts.append(h('button', { type: 'button', class: 'pill', onclick: saveLocal }, 'Save the record as a file'));
-  acts.append(h('button', { type: 'button', class: 'pill', onclick: copyRecord }, 'Copy the record as JSON'));
+  if (downloads) acts.append(h('button', { type: 'button', class: 'pill', onclick: saveRecord }, 'Download'));
+  else if (location.protocol === 'file:') acts.append(h('button', { type: 'button', class: 'pill', onclick: saveLocal }, 'Save as a file'));
+  acts.append(h('button', { type: 'button', class: 'pill', onclick: copyRecord }, 'Copy as JSON'));
   if (own) acts.append(h('button', { type: 'button', class: 'pill', onclick: removeMine }, 'Remove my notes'));
   m.append(acts, h('p', { class: 'hint', text: own ? (S.rec.kept ? 'Kept on this computer. Nothing has been uploaded.' : 'Held in memory only. It will be gone when Wit closes.') : 'An invented record, so there is something to explore before you add your own.' }));
 }
@@ -8693,7 +8863,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       if (!alive) return; measure(); camera();
       const dn = Math.max(0.05, v.d - 1.25), df = v.d + 1.45, gain = 0.15 * Math.pow(clamp(3.2 / v.d, 0.5, 30), 0.6) / lod, tt = reduced ? 0 : t;
       into(tex); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      gl.useProgram(lnP.p); gl.uniformMatrix4fv(lnP.u.u_vp, false, VP); gl.uniform3f(lnP.u.u_col, 0.3, 0.33, 0.36); gl.bindVertexArray(lnVao); gl.drawArrays(gl.LINES, 0, nLn);
+      /* (the cube's edges and its floor are no longer drawn: they cut across the web) */
       let u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_flow, reduced ? flow * 0 : 0.2 + 0.8 * flow); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_gain, gain); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform3f(u.u_col, COL[0], COL[1], COL[2]);
       gl.bindVertexArray(ptVao); gl.drawArrays(gl.POINTS, 0, Math.floor(nG * lod));
       u = ndP.u; gl.useProgram(ndP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform1f(u.u_gain, hot >= 0 ? 0.7 : 1); gl.uniform1f(u.u_t, tt);
@@ -14334,7 +14504,7 @@ const VERT = 'attribute vec2 p; varying vec2 v; void main() { v = p * 0.5 + 0.5;
 // against that, so a low wave shows only its pale rim and a tall one its deep heart.
 const FRAG = `precision highp float;
 varying vec2 v;
-uniform vec2 R; uniform float PX, T, TH, HREF, HNOW, LITE, GAIN, CW, CH, MUTE, LAT, HK; uniform vec3 B[3];
+uniform vec2 R; uniform float PX, T, TH, HREF, HNOW, LITE, GAIN, CW, CH, MUTE, LAT, HK; uniform vec3 B[3]; uniform vec3 PA[7], PV[7];
 float lor(float d) { return 1.0 / (1.0 + d * d); }
 float hash1(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 float noise1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(hash1(i), hash1(i + 1.0), f); }
@@ -14342,23 +14512,23 @@ float noise1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0
 // Only the teal is a strong colour in it. The blue is a steel blue and the violet and magenta are soft, which is what
 // keeps the wave from ever looking like a rainbow.
 vec3 anchor(int i) {
-  if (i == 0) return vec3(0.10, 0.70, 0.60);
-  if (i == 1) return vec3(0.50, 0.63, 0.82);
-  if (i == 2) return vec3(0.62, 0.53, 0.82);
-  if (i == 3) return vec3(0.78, 0.44, 0.74);
-  if (i == 4) return vec3(0.82, 0.38, 0.40);
-  if (i == 5) return vec3(0.88, 0.58, 0.30);
-  return vec3(0.38, 0.68, 0.40);
+  if (i == 0) return PA[0];
+  if (i == 1) return PA[1];
+  if (i == 2) return PA[2];
+  if (i == 3) return PA[3];
+  if (i == 4) return PA[4];
+  if (i == 5) return PA[5];
+  return PA[6];
 }
 // the same band as the curtains over the wave wear it: darker and greyer (measured too), all but the teal
 vec3 anchorV(int i) {
-  if (i == 0) return vec3(0.14, 0.72, 0.60);
-  if (i == 1) return vec3(0.36, 0.54, 0.66);
-  if (i == 2) return vec3(0.55, 0.43, 0.66);
-  if (i == 3) return vec3(0.66, 0.29, 0.60);
-  if (i == 4) return vec3(0.66, 0.34, 0.34);
-  if (i == 5) return vec3(0.62, 0.42, 0.24);
-  return vec3(0.30, 0.56, 0.36);
+  if (i == 0) return PV[0];
+  if (i == 1) return PV[1];
+  if (i == 2) return PV[2];
+  if (i == 3) return PV[3];
+  if (i == 4) return PV[4];
+  if (i == 5) return PV[5];
+  return PV[6];
 }
 vec3 pal(float s, float veil) {
   s = fract(s) * 7.0;
@@ -14451,10 +14621,11 @@ function createGlow(canvas) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const u = {}; ['R', 'PX', 'T', 'TH', 'HREF', 'HNOW', 'LITE', 'GAIN', 'CW', 'CH', 'MUTE', 'LAT', 'HK', 'B'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
+  const u = {}; ['R', 'PX', 'T', 'TH', 'HREF', 'HNOW', 'LITE', 'GAIN', 'CW', 'CH', 'MUTE', 'LAT', 'HK', 'B', 'PA', 'PV'].forEach((n) => { u[n] = gl.getUniformLocation(p, n); });
+  const PA0 = new Float32Array([0.10, 0.70, 0.60, 0.50, 0.63, 0.82, 0.62, 0.53, 0.82, 0.78, 0.44, 0.74, 0.82, 0.38, 0.40, 0.88, 0.58, 0.30, 0.38, 0.68, 0.40]), PV0 = new Float32Array([0.14, 0.72, 0.60, 0.36, 0.54, 0.66, 0.55, 0.43, 0.66, 0.66, 0.29, 0.60, 0.66, 0.34, 0.34, 0.62, 0.42, 0.24, 0.30, 0.56, 0.36]);      // the band it was made with
   const bumps = new Float32Array(9);
   // w, h: the box in CSS px. bumps: three of [middle, height, width] in CSS px.
-  function draw({ w, h, href, t, th, lite, gain, cw = 1.35, ch = 0.5, mute = 0.3, lat = 1.3, hk = 0.35, maxpx = 2, b }) {
+  function draw({ w, h, href, t, th, lite, gain, cw = 1.35, ch = 0.5, mute = 0.3, lat = 1.3, hk = 0.35, maxpx = 2, b, pa, pv }) {
     const px = Math.min(window.devicePixelRatio || 1, maxpx);
     const pw = Math.max(2, Math.round(w * px)), ph = Math.max(2, Math.round(h * px));
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
@@ -14463,7 +14634,7 @@ function createGlow(canvas) {
     gl.uniform1f(u.HNOW, Math.max(b[1], b[4], b[7])); gl.uniform1f(u.PX, px); gl.uniform1f(u.T, t); gl.uniform1f(u.TH, th);
     gl.uniform1f(u.HREF, href); gl.uniform1f(u.LITE, lite ? 1 : 0); gl.uniform1f(u.GAIN, gain);
     for (let i = 0; i < 9; i++) bumps[i] = b[i];
-    gl.uniform3fv(u.B, bumps);
+    gl.uniform3fv(u.B, bumps); gl.uniform3fv(u.PA, pa || PA0); gl.uniform3fv(u.PV, pv || PV0);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -14495,7 +14666,7 @@ function shape(s, w, h) {
     mid * w - w0 * (1.20 + 0.22 * Math.sin(t * 0.9 + 2.0)), side * 0.34 * (0.55 + 0.45 * Math.sin(t * 1.5 + 0.4)) + s.j[0] * href, w0 * 0.92,
     mid * w + w0 * (1.28 + 0.22 * Math.sin(t * 0.77 + 4.0)), side * 0.30 * (0.55 + 0.45 * Math.sin(t * 2.2 + 2.4)) + s.j[1] * href, w0 * 0.98,
   ];
-  return { w, h, href, t, th: s.th, lite: lite(), gain: 1, cw: s.wide ? 3.0 : 1.35, ch: s.wide ? 1.05 : 0.5, mute: s.wide ? 0 : 0.12, lat: s.wide ? 0.5 : 1.3, hk: s.wide ? 1 : 0.35, maxpx: s.wide ? 1.5 : 2, b };
+  return { pa: s.pa, pv: s.pv, w, h, href, t, th: s.th, lite: lite(), gain: 1, cw: s.wide ? 3.0 : 1.35, ch: s.wide ? 1.05 : 0.5, mute: s.wide ? 0 : 0.12, lat: s.wide ? 0.5 : 1.3, hk: s.wide ? 1 : 0.35, maxpx: s.wide ? 1.5 : 2, b };
 }
 
 function paint(s) {
@@ -14594,7 +14765,19 @@ if (typeof document !== 'undefined') {
   }, true);
 }
 
-window.WitFx = { attach: fxAttach, base: fxBase, kick: fxKick };
+window.WitFx = { attach: fxAttach, base: fxBase, kick: fxKick, colours: (layer, pa, pv) => { const s = layers.get(layer); if (!s) return; s.pa = pa; s.pv = pv; if (!moving.has(s)) paint(s); } };
+/* the same light under the search line on the quiet page, in the colours chosen in Colours; a key typed in the search lifts it */
+setTimeout(function qfx() {
+  const lab = document.querySelector('label.search'); if (!lab) return;
+  let layer = document.getElementById('qfx'); if (!layer) { layer = document.createElement('div'); layer.id = 'qfx'; layer.className = 'vfx'; layer.setAttribute('aria-hidden', 'true'); layer.append(document.createElement('canvas')); lab.append(layer); }
+  if (!fxAttach(layer)) return;
+  let pk = '';
+  const tint = () => { try { const id = cur.palette; if (!id || id === pk) return; pk = id; const a = new Float32Array(21), b = new Float32Array(21); for (let i = 0; i < 7; i++) { a.set(palBand(id, i, false), i * 3); b.set(palBand(id, i, true), i * 3); } window.WitFx.colours(layer, a, b); } catch (e) { /* the record is not open yet */ } };
+  tint(); setInterval(tint, 400);
+  const q = document.getElementById('q'); if (q) q.addEventListener('input', () => fxKick(layer, 0.22));
+}, 0);
+/* the welcome card's light, on the pop-ups: it follows the pointer round their edge */
+document.addEventListener('pointermove', (e) => { const g = e.target && e.target.closest && e.target.closest('#props, #recordMenu, #npop > .box, #lookDlg .dlg'); if (!g) return; const r = g.getBoundingClientRect(); g.style.setProperty('--mx', (e.clientX - r.left) + 'px'); g.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
 })();
 
 /* ---------- Explore ----------
@@ -14667,13 +14850,13 @@ const Dive = (function () {
   function headK(H) { const dq = discFit(H), hd = Math.hypot(cam.t[0] - H.c[0], cam.t[1] - H.c[1], cam.t[2] - H.c[2]); return Math.min(clamp(Math.log(dq * 5.2 / Math.max(cam.d, 1e-6)) / Math.log(5.2 / 1.04), 0, 1), 1 - smooth(H.R * 3, H.R * 6, hd)); }
   function keepCam(fn) { const g = [goal.t[0], goal.t[1], goal.t[2], goal.d, goal.pitch]; fn(); goal.t = [g[0], g[1], g[2]]; goal.d = g[3]; goal.pitch = g[4]; }
   /* is this entry where its place on the sheet says it is? Inside the head an entry of the whirl is, once the view is near enough for every star to be out; and what is not of the whirl is, until the rest of the figure has stepped back */
-  const can = i => !cur.inner || !lay || !lay.discE || (lay.discE[i] ? inK >= 0.6 : inK < 0.75);
+  const can = i => !cur.inner || !lay || !lay.discE || (lay.discE[i] ? (WHIRL_BRAIN || inK >= 0.6) : inK < 0.75);
   function innerTick() {
     if (!cur.inner) {
       inFormed = false; inK = 0;
       if (!lightOn() || st.page !== 'brain' || !st.open || R.stub || cur.form !== 'brain' || !lay || !lay.scaf || lay.mixOf || !lay.head || R.mix < 1 || U.scrub != null) return;
       const H = lay.head, k = headK(H);
-      if (k < 0.004) {                                         // the two places of every point are worked out ahead, while nothing else is happening (or at the latest on the way there), so nothing halts
+      if (!WHIRL_BRAIN && k < 0.004) {                                         // the two places of every point are worked out ahead, while nothing else is happening (or at the latest on the way there), so nothing halts
         if (warm !== lay && (perf() > lastTouch + 1.5 || (cam.d < discFit(H) * 9 && Math.hypot(cam.t[0] - H.c[0], cam.t[1] - H.c[1], cam.t[2] - H.c[2]) < H.R * 9))) { warm = lay; shadeFor(layoutFor(Object.assign({}, cur, { inner: 1 }))); }
         return;
       }
@@ -14685,7 +14868,7 @@ const Dive = (function () {
     if (st.page !== 'brain' || !st.open) return;
     if (R.mix >= 1 && R.fromTag !== 1) { R.nestFrom(layoutFor(Object.assign({}, cur, { inner: 0 })).pos, null, Z3, 1, Z3); R.fromTag = 1; }      // something else redrew the sheet: the places on the brain are given again
     const W = lay.whirl, k = headK(W);
-    if (k <= 0.002 && R.mix >= 1) { keepCam(() => { show({ inner: 0 }, { fx: false }); R.snap(); }); inK = 0; inFormed = false; return; }      // far enough off that all of it is on the brain: the plain figure again
+    if (!WHIRL_BRAIN && k <= 0.002 && R.mix >= 1) { keepCam(() => { show({ inner: 0 }, { fx: false }); R.snap(); }); inK = 0; inFormed = false; return; }      // far enough off that all of it is on the brain: the plain figure again
     /* the view comes round to look down on the whirl as it nears, and settles on its middle; drawing back, to how it was */
     const kp = smooth(0, 0.7, k), kp0 = smooth(0, 0.7, inK), dk = k - inK;
     if (kp > kp0) goal.pitch += (Math.max(goal.pitch, PIN) - goal.pitch) * clamp((kp - kp0) / (1.0001 - kp0), 0, 1);
@@ -14697,7 +14880,7 @@ const Dive = (function () {
   function inner() {
     IV.wh = null; IV.disc = D00; IV.refQ = 0; IV.plate = 0; IV.k = 0; IV.centre = null; IV.rev = 1; IV.dsv = 0; IV.xr = 0; let W = null, k = 0, form = 0;
     if (pass) { W = pass.wh; if (W) { k = 1 - smooth(0.24, 0.62, pass.t); form = pass.inn ? 1 : 0; if (pass.inn) { IV.disc = D11; IV.refQ = pass.fitQs; IV.plate = 0.5 * (1 - smooth(0, 0.1, pass.t)); IV.k = 1; } } }
-    else if (lay && lay.whirl && !lay.mixOf && cur.form === 'brain' && lightOn()) { W = lay.whirl; k = 1; IV.xr = 4 * (1 - smooth(0.12, 0.6, cur.inner && lay.discP ? inK : 0));      /* from outside it is seen through the brain: the brain's own lights would hide it, and it is there */ if (cur.inner && lay.discP) { form = inK; IV.disc = D01; IV.dsv = 1; IV.rev = inK; IV.refQ = discFit(W); IV.plate = 0.5 * smooth(0.6, 1, inK); IV.k = smooth(0.5, 1, inK); IV.centre = W.c; } }
+    else if (lay && lay.whirl && !lay.mixOf && cur.form === 'brain' && lightOn()) { W = lay.whirl; k = 1; IV.xr = 4 * (1 - smooth(0.12, 0.6, cur.inner && lay.discP ? inK : 0));      /* from outside it is seen through the brain: the brain's own lights would hide it, and it is there */ if (cur.inner && lay.discP) { form = inK; IV.disc = D01; IV.dsv = 1; IV.rev = WHIRL_BRAIN ? 1 : inK; IV.refQ = discFit(W); IV.plate = 0.5 * smooth(0.6, 1, inK); IV.k = smooth(0.5, 1, inK); IV.centre = W.c; } }
     if (W && k > 0.003) { WU.c = W.c; WU.R = W.R; WU.r0 = W.r0; WU.D = W.D; WU.W = W.W; WU.nA = W.nA; WU.arm = W.arm; WU.armA = W.armA; WU.ramp = W.ramp; WU.J = W.J || null; WU.ez = W.ez || 1; WU.thick = pass ? 0 : 1 - smooth(0.2, 0.5, Math.abs(Math.sin(cam.pitch))); WU.k = st.backdrop * k * (0.85 + 0.15 * smooth(0.06, 0.45, Math.abs(Math.sin(cam.pitch)))); WU.form = form; WU.near = discFit(W) * 0.3; IV.wh = WU; }
     return IV;
   }
@@ -15475,7 +15658,7 @@ var Nx = (function () {
   const wide = () => innerWidth > 1180;
   const propsShown = () => B.classList.contains('reading') || (wide() ? !B.classList.contains('props-off') : B.classList.contains('props-open'));
   let slideT = 0;
-  function settle() { clearTimeout(slideT); slideT = setTimeout(() => { try { sizeCanvas(); refit(false); drawTimeline(); renderSpaces(); } catch (e) { /* nothing drawn yet */ } }, 470); }
+  function settle() { clearTimeout(slideT); slideT = setTimeout(() => { try { sizeCanvas(); { const g0 = [goal.t[0], goal.t[1], goal.t[2], goal.d, goal.pitch]; refit(false); goal.t = [g0[0], g0[1], g0[2]]; goal.d = g0[3]; goal.pitch = g0[4]; } drawTimeline(); renderSpaces(); } catch (e) { /* nothing drawn yet */ } }, 470); }
   function syncToggle() { const t = $('#propsToggle'); if (t) t.setAttribute('aria-pressed', String(on() && propsShown())); }
   function setProps(show) {
     if (wide()) { B.classList.toggle('props-off', !show); try { localStorage.setItem('wit.props', show ? 'on' : 'off'); } catch (e) { /* kept for this visit only */ } }
