@@ -1705,7 +1705,7 @@ html body.app.nx.jv.q #webBtn[aria-pressed="true"]{color:#ffb877}
   <symbol id="n-look" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6A8.4 8.4 0 0 0 12 20.4Z" fill="currentColor" stroke="none"/></g></symbol>
   <symbol id="n-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 8.1 16.3 9.4M16.9 11.3 12.6 16.3M10.3 16.2 7 9.9"/><circle cx="5.9" cy="7.9" r="2.1"/><circle cx="18.1" cy="9.6" r="2.1"/><circle cx="11.2" cy="18" r="2.1"/></g></symbol>
   <symbol id="n-web-f" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.9 7.9 18.1 9.6 11.2 18Z" fill="none"/></g><circle cx="5.9" cy="7.9" r="2.7" fill="currentColor"/><circle cx="18.1" cy="9.6" r="2.7" fill="currentColor"/><circle cx="11.2" cy="18" r="2.7" fill="currentColor"/></symbol>
-  <symbol id="n-look-f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.1"/><path fill="currentColor" d="M12 3.8A8.2 8.2 0 0 0 12 20.2Z"/></symbol>
+  <symbol id="n-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g></symbol><symbol id="n-look-f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.1"/><path fill="currentColor" d="M12 3.8A8.2 8.2 0 0 0 12 20.2Z"/></symbol>
   <symbol id="n-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6V11.2"/><path d="M7.2 6.85A7.55 7.55 0 1 0 16.8 6.85"/></g></symbol>
   <symbol id="n-close-f" viewBox="0 0 24 24"><path d="M12 3.4V11.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7.1 6.75A7.7 7.7 0 1 0 16.9 6.75" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19"/></g></symbol>
@@ -1746,6 +1746,7 @@ html body.app.nx.jv.q #webBtn[aria-pressed="true"]{color:#ffb877}
       <button type="button" data-page="connect" aria-selected="false"><span class="ni" style="--c:#40c8e0;--cut:#40c8e0" aria-hidden="true"><svg class="o"><use href="#n-connect"/></svg><svg class="f"><use href="#n-connect-f"/></svg></span>Connect apps</button>
       <button type="button" id="lookBtn"><span class="ni" style="--c:#3a3a3c;--cut:#3a3a3c" aria-hidden="true"><svg class="o"><use href="#n-look"/></svg><svg class="f"><use href="#n-look-f"/></svg></span>Appearance</button>
       <button type="button" id="webBtn" aria-pressed="false" title="Show every connection"><span class="ni" style="--c:#5e5ce6;--cut:#5e5ce6" aria-hidden="true"><svg class="o"><use href="#n-web"/></svg><svg class="f"><use href="#n-web-f"/></svg></span>Connections</button>
+      <button type="button" id="cubeBtn" title="The web: every note and every link, in a cube you can turn"><span class="ni" style="--c:#4aa8ff;--cut:#4aa8ff" aria-hidden="true"><svg class="o"><use href="#n-cube"/></svg></span>The web</button>
       <button type="button" id="lockBtn"><span class="ni" style="--c:#636366;--cut:#636366" aria-hidden="true"><svg class="o"><use href="#n-close"/></svg><svg class="f"><use href="#n-close-f"/></svg></span>Close the brain</button>
     </div>
     <canvas id="stars" width="260" height="170" tabindex="0" role="img" aria-label="A globe of your spaces. The arrow keys step through them, Enter lights one on the sheet, and Shift with Enter goes inside it."></canvas>
@@ -2434,6 +2435,7 @@ function aurora(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f
 const PAL = {
   andromeda: { name: 'Andromeda',
     band: [[1, 0.86, 0.7], [1, 0.68, 0.45], [0.98, 0.5, 0.42], [0.86, 0.42, 0.24], [0.7, 0.52, 0.86], [0.45, 0.6, 0.98], [0.62, 0.84, 1]],
+    webOwn: [0.3, 0.62, 1],
     gr: [[1, 0.96, 0.9], [1, 0.84, 0.7], [1, 0.55, 0.36], [0.5, 0.34, 0.62], [0.95, 0.44, 0.13], [0.2, 0.09, 0.05], [1, 0.62, 0.42], [0.3, 0.44, 0.86], [0.95, 0.05, 0.16], [0.5, 0.66, 1], [1, 0.8, 0.46], [0.0, 0, 0]],
     st: [[0.06, 0.2, 0.95], [1, 0.36, 0.1], [1, 0.12, 0.34], [1, 0.55, 0.2], [0.92, 1.5, 0.16], [0.45, 0, 0]],
     age: [[0, [0.7, 0.83, 1]], [0.2, [0.9, 0.94, 1]], [0.5, [1, 0.95, 0.88]], [1, [1, 0.79, 0.58]]],
@@ -2442,6 +2444,7 @@ const PAL = {
     band: [[0.36, 0.9, 1.0], [0.34, 0.6, 1.0], [0.56, 0.48, 1.0], [0.84, 0.46, 1.0], [1.0, 0.48, 0.72], [1.0, 0.64, 0.4], [1.0, 0.87, 0.54]],
     bandV: [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]],
     coreOwn: [0.92, 0.04, 0.3],
+    webOwn: [0.2, 0.6, 1],
     gr: [[1, 0.97, 0.94], [1, 0.86, 0.78], [0.95, 0.5, 0.64], [0.5, 0.36, 0.9], [0.9, 0.36, 0.62], [0.1, 0.05, 0.16], [1, 0.62, 0.52], [0.25, 0.5, 0.95], [0.2, 0.85, 0.95], [0.62, 0.52, 1], [1, 0.87, 0.62], [0.85, 0, 0]],
     st: [[0.05, 0.22, 1], [0.5, 0.06, 0.95], [0.95, 0.06, 0.6], [1, 0.36, 0.08], [0.92, 1.8, 0.18], [0.55, 0, 0]],
     age: [[0, [0.62, 0.88, 1]], [0.25, [0.78, 0.72, 1]], [0.6, [1, 0.74, 0.86]], [1, [1, 0.84, 0.6]]],
@@ -2491,7 +2494,8 @@ const PAL = {
     age: [[0, [0.95, 0.97, 1]], [0.4, [0.85, 0.85, 0.85]], [0.8, [0.7, 0.68, 0.64]], [1, [0.6, 0.56, 0.5]]],
     gold: [1, 0.8, 0.6] }
 };
-Object.keys(PAL).forEach(k => { const P = PAL[k]; if (!P.bandV) P.bandV = P.band.map(c => c.map(x => Math.pow(x, 1.9) * 0.68)); P.grF = new Float32Array(P.gr.flat()); P.stF = new Float32Array(P.st.flat()); });
+Object.keys(PAL).forEach(k => { const P = PAL[k]; if (!P.bandV) P.bandV = P.band.map(c => c.map(x => Math.pow(x, 1.9) * 0.68)); P.grF = new Float32Array(P.gr.flat()); P.stF = new Float32Array(P.st.flat());
+  { const o = P.bodyOwn || P.st[0], mx = Math.max(o[0], o[1], o[2], 1e-3), sk = o.map(v => v / mx * 0.85 + 0.15), w = (c, t) => c.map(v => v + (1 - v) * t); P.bdF = new Float32Array([...sk, ...w(sk, 0.45), ...w(P.st[2], 0.1), ...P.gr[10]]); } /* (the body's colours under this set) */ });
 const PALETTES = Object.keys(PAL).map(k => [k, PAL[k].name]);
 function palBand(pal, s, veil) { const P = PAL[pal] || PAL.opal, L = veil ? P.bandV : P.band; s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 
@@ -3468,19 +3472,19 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star); if (fz > 0.) vBk.x = -fz; vLk = vec2(atan(Vd.x, Vd.z), asin(clamp(Vd.y, -1., 1.)));      // (the way this one is seen from)      // a star of the whirl: a fine white core, and its own colour faintly round it
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
-uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD, uIn;
+uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD, uIn; uniform vec3 uBd[4];      // uBd: the body's colour, the same lighter, its vessels', its signal's
 varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
 ` + SLIP + LT_PLACE + `void main(){
   float c = floor(aNrm.w + .001), ex = fract(aNrm.w), seed = aSeed; vec3 p = aPos, col; float size;
   if (c > 4.5) p += vec3(sin(uT*.11 + seed*30.), sin(uT*.07 + seed*50.)*1.4, cos(uT*.09 + seed*70.))*.7;
   vec3 pw = uNest.xyz + uNest.w*(p - uNestA);                                  // carried into another shape's space during a passage; the same place otherwise
   vec3 Vd = normalize(uEye - pw); float nv = abs(dot(aNrm.xyz, Vd)), rim = pow(1. - nv, 2.4), edge = pow(1. - nv, 4.5), scan = exp(-pow((p.y - uScanY)/.2, 2.));
-  if (c < .5) { col = vec3(.2, .52, 1.)*(edge*.42 + rim*.05 + .004) + vec3(.45, .85, 1.)*scan*(.05 + rim*.4); size = .024; }
-  else if (c < 1.5) { col = vec3(1., .16, .3)*(rim*.11 + .012) + vec3(1., .45, .4)*scan*.05; size = .028; }
-  else if (c < 2.5) { float path = max(0., -.5 - p.y) + .5*abs(p.x), ph = fract(path*.19 + uT*.3 + ex), pulse = exp(-ph*11.) + exp(-(1. - ph)*60.); col = vec3(.45, .78, 1.)*.02 + vec3(1., .78, .42)*pulse*.14; size = .019 + .014*pulse; }
-  else if (c < 3.5) { float front = smoothstep(-.25, .35, dot(normalize(p - vec3(0., .02, -.08)), Vd)); col = vec3(.62, .72, 1.)*(.006 + rim*.04)*mix(.1, 1., front); size = .024; }
-  else if (c < 4.5) { float kk = ex*8., a = atan(p.z, p.x), run = .5 + .5*sin(a*3. - uT*(.5 - kk*.05) + kk*1.7); col = vec3(.2, .55, 1.)*(.035 + .16*pow(run, 6.))/(1. + kk*.3); size = .03; }
-  else { col = vec3(.45, .7, 1.)*.07*(.3 + seed)*(1. - uIn); size = .03 + .03*seed; }
+  if (c < .5) { col = uBd[0]*(edge*.42 + rim*.05 + .004) + uBd[1]*scan*(.05 + rim*.4); size = .024; }
+  else if (c < 1.5) { col = uBd[2]*(rim*.11 + .012) + mix(uBd[2], vec3(1.), .3)*scan*.05; size = .028; }
+  else if (c < 2.5) { float path = max(0., -.5 - p.y) + .5*abs(p.x), ph = fract(path*.19 + uT*.3 + ex), pulse = exp(-ph*11.) + exp(-(1. - ph)*60.); col = uBd[1]*.02 + uBd[3]*pulse*.14; size = .019 + .014*pulse; }
+  else if (c < 3.5) { float front = smoothstep(-.25, .35, dot(normalize(p - vec3(0., .02, -.08)), Vd)); col = mix(uBd[1], vec3(1.), .2)*(.006 + rim*.04)*mix(.1, 1., front); size = .024; }
+  else if (c < 4.5) { float kk = ex*8., a = atan(p.z, p.x), run = .5 + .5*sin(a*3. - uT*(.5 - kk*.05) + kk*1.7); col = uBd[0]*(.035 + .16*pow(run, 6.))/(1. + kk*.3); size = .03; }
+  else { col = uBd[1]*.07*(.3 + seed)*(1. - uIn); size = .03 + .03*seed; }
   vec4 clip = slip(uVP*vec4(pw, 1.), uFx);
   float zk = uRefD/max(clip.w, .02), zd = max(zk/2.2, 1.);
   gCoc = 1. - uIn;
@@ -4042,7 +4046,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   function drawBody(b, a, fx, gainT) {
     if (!b.n || a < 0.004) return; const u = BD.u, lod = U.lod > 1 ? 2 : 1, st = 32 * lod; gl.useProgram(BD.p); unbind(3); gl.bindBuffer(gl.ARRAY_BUFFER, b.buf);      // when frames run slow every other point of the body is drawn, twice as bright
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, st, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, st, 12); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, st, 28);
-    lightCommon(u, gainT); gl.uniform1f(u.uIn, U.inK || 0); if (U.refP) gl.uniform1f(u.uRefD, U.refP[0]); gl.uniform4fv(u.uFx, fx); gl.uniform1f(u.uA, a * lod * (1 - 0.55 * (U.hotK || 0)));      // in a passage the body keeps the measure of the figure it belongs to
+    lightCommon(u, gainT); gl.uniform1f(u.uIn, U.inK || 0); if (u.uBd && U.bdc) gl.uniform3fv(u.uBd, U.bdc); if (U.refP) gl.uniform1f(u.uRefD, U.refP[0]); gl.uniform4fv(u.uFx, fx); gl.uniform1f(u.uA, a * lod * (1 - 0.55 * (U.hotK || 0)));      // in a passage the body keeps the measure of the figure it belongs to
     gl.drawArrays(gl.POINTS, 0, Math.floor(b.n / lod));
   }
   function drawLight(fx, gainT) {
@@ -4973,7 +4977,7 @@ function frame(ms) {
     m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), U.far || 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
     const lt = lightOn(); U.light = lt ? 1 : 0; U.glyph = MARKN[st.mark];
-    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; { const P_ = PAL[cur.palette] || PAL.opal; U.grade = P_.grF; U.stc = P_.stF; if (U.palId !== cur.palette) { if (U.palId != null && typeof Far === 'object' && Far.again) Far.again(); U.palId = cur.palette; } } U.inK = iv.k; { const W_ = lay && lay.whirl; U.deep = W_ && iv.k > 0 ? 0.86 * iv.k * clamp((0.8 - cam.d / W_.R) / 0.45, 0, 1) * clamp((Math.hypot(cam.t[0] - W_.c[0], cam.t[2] - W_.c[2]) / W_.R - 0.1) / 0.2, 0, 1) : 0; } U.rev = iv.rev; U.dsv = iv.dsv; U.whX = lt ? iv.xr : 0; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
+    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; { const P_ = PAL[cur.palette] || PAL.opal; U.grade = P_.grF; U.stc = P_.stF; U.bdc = P_.bdF; if (U.palId !== cur.palette) { if (U.palId != null && typeof Far === 'object' && Far.again) Far.again(); U.palId = cur.palette; } } U.inK = iv.k; { const W_ = lay && lay.whirl; U.deep = W_ && iv.k > 0 ? 0.86 * iv.k * clamp((0.8 - cam.d / W_.R) / 0.45, 0, 1) * clamp((Math.hypot(cam.t[0] - W_.c[0], cam.t[2] - W_.c[2]) / W_.R - 0.1) / 0.2, 0, 1) : 0; } U.rev = iv.rev; U.dsv = iv.dsv; U.whX = lt ? iv.xr : 0; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
     if (lt) {
       const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0) * (1 - (U.inK || 0)), dR0 = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5), dR = Math.max(dR0, lay.depth || 0);      // a shape that is deep front to back is kept in focus through its depth
       const a0 = lay.flat ? 0.006 : 0.0043 * 2 * Math.tan(FOV / 2) * (fitDist + dR) / dR;
@@ -6120,6 +6124,7 @@ var Far = (function () {
   const B = document.body;
   const PLACES = [
     ['galaxy', 'The galaxy', 'Plate I', 'An arm for each space, a ring for each year'],
+    ['cube', 'The web', 'Plate VI', 'Every note a light, every link a thread, in a cube you can turn'],
     ['sky', 'The sky overhead', 'Plate II', 'A constellation for each space, a star for each note'],
     ['nebula', 'A space, face on', 'Plate III', 'One space as a galaxy of its own'],
     ['board', 'The orbits', 'Plate IV', 'How often you come back to each space'],
@@ -6130,7 +6135,7 @@ var Far = (function () {
   let el = null, stage = null, ring = null, nav = null, ttl = null, note = null, now = null, rec = null, recKey = '', noteT = 0, st8 = null;
   /* the reveal: k from 0 (the eye) to 1 (the plate); 'state' says what leads it */
   let k = 0, state = 'closed', lastWheel = 0, raf = 0, auto = 0, lastT = 0;
-  function load() { let o = null; try { o = JSON.parse(localStorage.getItem('wit.far') || 'null'); } catch (e) { /* none yet */ } const s = Object.assign({ open: ['galaxy'], stars: 0, spaces: [], visited: [] }, o || {}); if (s.open.indexOf('galaxy') < 0) s.open.unshift('galaxy'); return s; }
+  function load() { let o = null; try { o = JSON.parse(localStorage.getItem('wit.far') || 'null'); } catch (e) { /* none yet */ } const s = Object.assign({ open: ['galaxy'], stars: 0, spaces: [], visited: [] }, o || {}); if (s.open.indexOf('galaxy') < 0) s.open.unshift('galaxy'); if (s.open.indexOf('cube') < 0) s.open.push('cube'); return s; }      // (the galaxy and the web are open from the first)
   function save() { try { localStorage.setItem('wit.far', JSON.stringify(st8)); } catch (e) { /* kept for this visit only */ } }
   const isOpen = id => st8.open.indexOf(id) >= 0 && !!(window.WitPlaces && WitPlaces[id]);
   function unlock(id) { if (st8.open.indexOf(id) >= 0 || !NAME[id]) return; st8.open.push(id); save(); drawNav(); if (window.WitPlaces && WitPlaces[id]) tell(PLATE[id] + ' · ' + NAME[id] + ' has opened'); }
@@ -6362,7 +6367,7 @@ var Far = (function () {
   function again() { if (state === 'open' && now && now.id) mount(now.id, null, true); }
   /* Connections has been turned on or off on the sheet: the place in view draws its own, if it has any */
   function web(on) { try { if (now && now.inst && now.inst.web) now.inst.web(!!on); } catch (e) { /* this place has none */ } }
-  return { open, close, go, through, panel, again, web, _wh: WH, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
+  return { open, close, go, through, panel, again, web, at: () => (state !== 'closed' && now && now.id) || '', _wh: WH, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
 })();
 if (typeof window === 'object') window.__far = Far;
 /* Wit · the far side · THE CORE
@@ -8308,6 +8313,269 @@ void main() {
     sub: 'Your record as a spiral galaxy: the newest at the centre, an arm for each larger space, winding out into the past.',
     mount
   };
+})();
+
+/* Wit · the far side · THE WEB
+   The whole record as a web in a cube, after the maps of how matter lies in the universe: threads, knots where they meet, and the dark between.
+   Every note is a light and every link a thread. Threads that join the same two spaces run together (each is drawn by way of its note's folder and
+   its space's middle), so the links between two spaces make one strong strand, the folders are its branches and the notes its twigs.
+   A thread is not a line: it is some dozens of grains strewn along its course, so that where many run together there is a bright cord and where
+   one runs alone there is a breath of dust.
+
+   It is a thing in a room: drag turns it any way round, the wheel goes in (toward the pointer) and out, shift-drag slides it, a double click on a
+   light goes to it. A light under the pointer is named and its own threads stand out; a click opens it. With Connections on (the sheet's switch)
+   a light runs along every thread toward the newer note.
+
+   Plain script, no libraries, no network. WebGL2; drawn as amounts of light into a sheet of half-floats and rolled off at the end.
+   WitPlaces.cube.mount(host, rec, api) -> { stop(), resize(), web(on), focus(), _set(o), _state() }
+*/
+(function () {
+  'use strict';
+  const TAU = 2 * Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function sh(gl, type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function program(gl, vs, fs) {
+    const p = gl.createProgram(); gl.attachShader(p, sh(gl, gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl, gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), nm = a.name.replace(/\[0\]$/, ''); u[nm] = gl.getUniformLocation(p, nm); }
+    return { p, u };
+  }
+  /* the grains of the threads. a_p: where, and how far along its thread (0 at the newer note). a_q: its own number, its thread's, and the two notes the thread joins */
+  const PT_VS = `#version 300 es
+layout(location = 0) in vec4 a_p; layout(location = 1) in vec4 a_q;
+uniform mat4 u_vp; uniform float u_px, u_dpr, u_t, u_flow, u_hot, u_gain, u_dn, u_df; out float v_b;
+void main(){ vec4 c = u_vp*vec4(a_p.xyz, 1.); gl_Position = c; float dist = max(c.w, .02);
+  float st = u_px*.0052*(.75 + .5*fract(a_q.x*91.7))/dist, sz = clamp(st, 1.3, 3.4);               // as large as it is; never less than a point, never a blob
+  float b = u_gain*min((st*st)/(sz*sz), 1.)*a_q.x*6.;
+  b *= mix(1., .3, smoothstep(u_dn, u_df, dist));                                       // what is further off is fainter: that is how its depth is read
+  float x = fract(a_p.w + u_t*.05 + a_q.y) - .5, bead = exp(-x*x/.0016);               // the light that runs along it, toward the newer note
+  b *= 1. + 5.*bead*u_flow;
+  if (u_hot >= 0.) b *= (abs(a_q.z - u_hot) < .5 || abs(a_q.w - u_hot) < .5) ? 4.5 : .4;   // a note under the pointer: its own threads stand out
+  v_b = b; gl_PointSize = sz*u_dpr; }`;
+  const PT_FS = `#version 300 es
+precision highp float; in float v_b; uniform vec3 u_col; out vec4 o;
+void main(){ vec2 d = gl_PointCoord - .5; float r2 = dot(d, d)*4.; if (r2 > 1.) discard; float f = 1. - r2; o = vec4(u_col*v_b*f*f, 1.); }`;
+  /* the notes: small hard lights, each a little of its space's colour; the more linked, the larger */
+  const ND_VS = `#version 300 es
+layout(location = 0) in vec4 a_p; layout(location = 1) in vec4 a_c;
+uniform mat4 u_vp; uniform float u_px, u_dpr, u_hot, u_dn, u_df, u_gain; out vec4 v_c; out float v_sz;
+void main(){ vec4 c = u_vp*vec4(a_p.xyz, 1.); gl_Position = c; float dist = max(c.w, .02), hot = step(abs(float(gl_VertexID) - u_hot), .5);
+  float st = u_px*(.0095 + .03*a_p.w)/dist, sz = clamp(st, 2., 15.) + 6.*hot;
+  v_c = vec4(a_c.rgb, a_c.a*u_gain*min(st/sz + .25, 1.)*mix(1., .35, smoothstep(u_dn, u_df, dist))*(1. + 3.*hot)); v_sz = sz; gl_PointSize = sz*u_dpr; }`;
+  const ND_FS = `#version 300 es
+precision highp float; in vec4 v_c; in float v_sz; out vec4 o;
+void main(){ vec2 d = (gl_PointCoord - .5)*v_sz; float r2 = dot(d, d), w = max(v_sz*.16, .7);
+  float core = exp(-r2/(w*w)), halo = exp(-sqrt(r2)/(v_sz*.14))*.16;
+  o = vec4((mix(v_c.rgb, vec3(1.), .7)*core*2.2 + v_c.rgb*halo)*v_c.a, 1.); }`;
+  /* the cube's edges and its floor */
+  const LN_VS = `#version 300 es
+layout(location = 0) in vec4 a_p; uniform mat4 u_vp; out float v_a; void main(){ gl_Position = u_vp*vec4(a_p.xyz, 1.); v_a = a_p.w; }`;
+  const LN_FS = `#version 300 es
+precision highp float; in float v_a; uniform vec3 u_col; out vec4 o; void main(){ o = vec4(u_col*v_a, 1.); }`;
+  const TRI_VS = `#version 300 es
+void main(){ vec2 a = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(a*2. - 1., 0., 1.); }`;
+  /* the finish: the light rolled off, and where a great deal of it lies together it goes over to white */
+  const FIN_FS = `#version 300 es
+precision highp float; uniform sampler2D u_tex; out vec4 o;
+void main(){ vec3 c = texelFetch(u_tex, ivec2(gl_FragCoord.xy), 0).rgb; float l = dot(c, vec3(.3333));
+  vec3 v = 1. - exp(-c*1.5); v = mix(v, vec3(1.), .8*smoothstep(1.2, 9., l)); o = vec4(pow(v, vec3(.92)), 1.); }`;
+
+  function mount(host, rec, api) {
+    api = api || {};
+    const MONO = (api.mono && String(api.mono).trim()) || 'ui-monospace, Menlo, Consolas, monospace', reduced = !!api.reduced;
+    const wrap = document.createElement('div'); wrap.style.cssText = 'position:absolute;inset:0;overflow:hidden;background:#000;cursor:grab;touch-action:none';
+    const mk = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none'; return c; };
+    const canvas = mk(), over = mk(); wrap.append(canvas, over); host.appendChild(wrap);
+    const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) { wrap.textContent = ''; return { stop() { wrap.remove(); }, resize() {} }; }
+    const ox = over.getContext('2d'), hdr = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+    let ptP, ndP, lnP, finP;
+    try { ptP = program(gl, PT_VS, PT_FS); ndP = program(gl, ND_VS, ND_FS); lnP = program(gl, LN_VS, LN_FS); finP = program(gl, TRI_VS, FIN_FS); }
+    catch (err) { if (window.console) console.warn('cube: cannot be drawn here', err); return { stop() { wrap.remove(); }, resize() {} }; }
+
+    // ---- its colour: the chosen set's (one colour, as such maps are; the notes keep a little of their spaces')
+    const COL = (() => { const g = api.grade, o = g && (g.webOwn || (g.st && g.st[0])); if (!o) return [0.2, 0.6, 1]; const mx = Math.max(o[0], o[1], o[2], 1e-3); return o.map(v => v / mx * 0.84 + 0.16 * (g.webOwn ? 0 : 1) + (g.webOwn ? v / mx * 0.16 : 0)); })();
+
+    // ---- where everything is. A web is a net of knots and of threads between them, with the dark in the meshes.
+    //      Its knots: a great one for each space, set well apart through the whole cube; about it one for each of its folders; and about a folder one for
+    //      each of its most linked notes (a hub: one to some 45 notes). Its threads: each knot to the one it hangs from, the spaces to their nearest (so
+    //      that the whole holds together), and here and there a knot to a near one besides, which is what closes the meshes.
+    //      A note lies on a thread, near the knot it belongs to (the hub it is linked to, if any). A link goes from note to note the shortest way along
+    //      the net, so links that go the same way lie in the same thread, and a thread is as bright as what it carries.
+    const n = rec.n | 0, SP = rec.space, FO = rec.folder || new Uint16Array(n), DG = rec.deg || new Uint16Array(n), CH = rec.chat || new Uint8Array(n), T = rec.t, L = rec.links || [], nS = rec.spaces ? rec.spaces.length : 1, nL = L.length >> 1;
+    const R = rng(20261203 + n), gauss = () => { let u = 0; for (let k = 0; k < 4; k++) u += R(); return (u - 2) * 1.1; }, rdir = () => { const d = [gauss(), gauss(), gauss()], l = Math.hypot(d[0], d[1], d[2]) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
+    const warp = q => [clamp(q[0] + 0.06 * (Math.sin(2.1 * q[1] + 1.3) + Math.sin(2.9 * q[2] + 4.1)) + 0.02 * (Math.sin(7.3 * q[1] + 0.6) + Math.sin(9.1 * q[2] + 2.9)), -0.985, 0.985), clamp(q[1] + 0.05 * (Math.sin(2.3 * q[2] + 0.4) + Math.sin(3.1 * q[0] + 2.2)) + 0.02 * (Math.sin(8.2 * q[2] + 1.9) + Math.sin(6.7 * q[0] + 4.4)), -0.985, 0.985), clamp(q[2] + 0.06 * (Math.sin(1.9 * q[0] + 5.0) + Math.sin(2.7 * q[1] + 0.9)) + 0.02 * (Math.sin(7.9 * q[0] + 3.3) + Math.sin(8.8 * q[1] + 5.2)), -0.985, 0.985)];
+    const cnt = new Float64Array(nS); for (let e = 0; e < n; e++) cnt[SP[e]]++;
+    const KP = [], KPar = [], dK = (i, j) => Math.hypot(KP[i][0] - KP[j][0], KP[i][1] - KP[j][1], KP[i][2] - KP[j][2]);
+    { const ordS = Array.from({ length: nS }, (_, i) => i).sort((a, b) => cnt[b] - cnt[a]); for (let s = 0; s < nS; s++) { KP.push([0, 0, 0]); KPar.push(-1); }
+      ordS.forEach((s, k) => { if (k === 0) { KP[s] = [0.05, 0.02, -0.04]; return; } let best = null, bd = -1;
+        for (let c = 0; c < 80; c++) { const q = [(R() * 2 - 1) * 0.8, (R() * 2 - 1) * 0.72, (R() * 2 - 1) * 0.8]; let dm = 9; for (let j = 0; j < k; j++) { const o = KP[ordS[j]]; dm = Math.min(dm, Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2])); } if (dm > bd) { bd = dm; best = q; } } KP[s] = best; }); }
+    let nF = 0; for (let e = 0; e < n; e++) if (FO[e] + 1 > nF) nF = FO[e] + 1;
+    const fSp = new Int32Array(nF).fill(-1), fR = new Float32Array(nF), mem = Array.from({ length: nF }, () => []); for (let e = 0; e < n; e++) { if (fSp[FO[e]] < 0) fSp[FO[e]] = SP[e]; mem[FO[e]].push(e); }
+    for (let f = 0; f < nF; f++) { const s = Math.max(0, fSp[f]), share = Math.sqrt(cnt[s] / Math.max(1, n)), rr = (0.22 + 0.34 * R()) * (0.8 + 0.9 * share), d = rdir(); fR[f] = rr; KP.push([KP[s][0] + d[0] * rr, KP[s][1] + d[1] * rr, KP[s][2] + d[2] * rr]); KPar.push(s); }
+    for (let f = 0; f < nF; f++) { const s = fSp[f]; if (s < 0) continue; let bd = dK(nS + f, s), bp = s; for (let g = 0; g < nF; g++) if (g !== f && fSp[g] === s && fR[g] < fR[f] * 0.8) { const d = dK(nS + f, nS + g); if (d < bd) { bd = d; bp = nS + g; } } KPar[nS + f] = bp; }
+    const knotOf = new Int32Array(n).fill(-1), isHub = new Uint8Array(n), adj = Array.from({ length: n }, () => []); for (let k = 0; k + 1 < L.length; k += 2) { adj[L[k]].push(L[k + 1]); adj[L[k + 1]].push(L[k]); }
+    for (let f = 0; f < nF; f++) { const M = mem[f]; if (!M.length) continue; const srt = M.slice().sort((a, b) => DG[b] - DG[a]), h = clamp(Math.round(M.length / 26), 0, 16), mine = [nS + f];
+      for (let i = 0; i < h; i++) { const d = rdir(), rr = 0.08 + 0.2 * R(), c = KP[nS + f]; KP.push([c[0] + d[0] * rr, c[1] + d[1] * rr, c[2] + d[2] * rr]); KPar.push(nS + f); knotOf[srt[i]] = KP.length - 1; isHub[srt[i]] = 1; mine.push(KP.length - 1); }
+      for (const e of M) { if (isHub[e]) continue; let k = -1, bdg = -1; for (const o of adj[e]) if (isHub[o] && FO[o] === f && DG[o] > bdg) { bdg = DG[o]; k = knotOf[o]; } knotOf[e] = k >= 0 ? k : mine[Math.floor(R() * mine.length)]; } }
+    const K = KP.length;
+    for (let it = 0; it < 28; it++) for (let i = 0; i < K; i++) for (let j = i + 1; j < K; j++) { const dm = i < nS || j < nS ? 0.17 : 0.1, dx = KP[j][0] - KP[i][0], dy = KP[j][1] - KP[i][1], dz = KP[j][2] - KP[i][2], d = Math.hypot(dx, dy, dz); if (d >= dm || d < 1e-6) continue; const p = (dm - d) * 0.5 / d, wi = i < nS ? 0.15 : 0.5, wj = j < nS ? 0.15 : 0.5;
+      KP[i][0] = clamp(KP[i][0] - dx * p * wi, -0.9, 0.9); KP[i][1] = clamp(KP[i][1] - dy * p * wi, -0.84, 0.84); KP[i][2] = clamp(KP[i][2] - dz * p * wi, -0.9, 0.9); KP[j][0] = clamp(KP[j][0] + dx * p * wj, -0.9, 0.9); KP[j][1] = clamp(KP[j][1] + dy * p * wj, -0.84, 0.84); KP[j][2] = clamp(KP[j][2] + dz * p * wj, -0.9, 0.9); }
+    // the threads of the net
+    const E0 = [], E1 = [], EM = [], EL = [], eMap = new Map(), inc = Array.from({ length: K }, () => []);
+    const join = (i, j) => { if (i === j) return; const a = Math.min(i, j), b = Math.max(i, j), key = a * K + b; if (eMap.has(key)) return; const len = dK(a, b), bw = 0.2 * len; eMap.set(key, E0.length); inc[a].push(E0.length); inc[b].push(E0.length);
+      E0.push(a); E1.push(b); EL.push(len); EM.push([(KP[a][0] + KP[b][0]) / 2 + gauss() * bw, (KP[a][1] + KP[b][1]) / 2 + gauss() * bw, (KP[a][2] + KP[b][2]) / 2 + gauss() * bw]); };
+    for (let k = 0; k < K; k++) if (KPar[k] >= 0) join(k, KPar[k]);
+    { const inT = new Uint8Array(nS); inT[0] = 1; for (let c = 1; c < nS; c++) { let bi = -1, bj = -1, bd = 1e9; for (let i = 0; i < nS; i++) if (inT[i]) for (let j = 0; j < nS; j++) if (!inT[j]) { const d = dK(i, j); if (d < bd) { bd = d; bi = i; bj = j; } } if (bj < 0) break; inT[bj] = 1; join(bi, bj); }
+      for (let i = 0; i < nS; i++) { const o = Array.from({ length: nS }, (_, j) => j).filter(j => j !== i).sort((x, y) => dK(i, x) - dK(i, y)); for (const j of o.slice(0, 2)) join(i, j); } }
+    for (let k = nS; k < K; k++) { let b1 = -1, d1 = 0.3, b2 = -1, d2 = 0.3; for (let j = nS; j < K; j++) { if (j === k || KPar[k] === j || KPar[j] === k) continue; const d = dK(k, j); if (d < d1) { b2 = b1; d2 = d1; b1 = j; d1 = d; } else if (d < d2) { b2 = j; d2 = d; } } if (b1 >= 0 && R() < 0.9) join(k, b1); if (b2 >= 0 && R() < 0.4) join(k, b2); }
+    const nE = E0.length, curve = (e, u) => { const a = KP[E0[e]], m = EM[e], b = KP[E1[e]], w0 = (1 - u) * (1 - u), w1 = 2 * u * (1 - u), w2 = u * u; return [w0 * a[0] + w1 * m[0] + w2 * b[0], w0 * a[1] + w1 * m[1] + w2 * b[1], w0 * a[2] + w1 * m[2] + w2 * b[2]]; };
+    // the shortest way from any knot to any other
+    const DD = new Float32Array(K * K).fill(1e9), NX = new Int16Array(K * K).fill(-1);
+    for (let e = 0; e < nE; e++) { const a = E0[e], b = E1[e]; DD[a * K + b] = DD[b * K + a] = EL[e]; NX[a * K + b] = b; NX[b * K + a] = a; } for (let i = 0; i < K; i++) DD[i * K + i] = 0;
+    for (let k = 0; k < K; k++) { const rk = k * K; for (let i = 0; i < K; i++) { const ri = i * K, dik = DD[ri + k]; if (dik > 1e8) continue; for (let j = 0; j < K; j++) { const dnew = dik + DD[rk + j]; if (dnew < DD[ri + j]) { DD[ri + j] = dnew; NX[ri + j] = NX[ri + k]; } } } }
+    // the notes, on their threads
+    const P = new Float32Array(n * 3), nEdge = new Int32Array(n).fill(-1), nU = new Float32Array(n), pt = (arr, i) => [arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]];
+    for (let e = 0; e < n; e++) { const k = knotOf[e] < 0 ? SP[e] : knotOf[e], I = inc[k]; let q;
+      if (isHub[e] || !I.length) { q = KP[k]; nU[e] = -1; } else { const ed = I[Math.floor(R() * I.length)], fr = 0.03 + 0.62 * Math.pow(R(), 1.25), u = E0[ed] === k ? fr : 1 - fr, c = curve(ed, u); nEdge[e] = ed; nU[e] = u; q = [c[0] + gauss() * 0.0045, c[1] + gauss() * 0.0045, c[2] + gauss() * 0.0045]; }
+      knotOf[e] = k; P[e * 3] = q[0]; P[e * 3 + 1] = q[1]; P[e * 3 + 2] = q[2]; }
+
+    // ---- the links, as grains along the way each goes. A link is not a line: it is some dozens of grains strewn along its course
+    const BUDGET = 600000, G = [], rank = new Int32Array(n), traffic = new Float32Array(nE); if (rec.byDate) rec.byDate.forEach((e, i) => { rank[e] = i; });
+    { const paths = new Array(nL); let total = 0;
+      for (let li = 0; li < nL; li++) { let a = L[li * 2], b = L[li * 2 + 1]; if (rank[a] < rank[b]) { const q = a; a = b; b = q; }      // a: the newer of the two
+        const segs = [], ka = knotOf[a], kb = knotOf[b]; let len = 0; const seg = (e, u0, u1, w) => { if (Math.abs(u1 - u0) < 1e-4) return; segs.push(e, u0, u1); len += EL[e] * Math.abs(u1 - u0); traffic[e] += w * Math.abs(u1 - u0); };
+        if (nEdge[a] >= 0 && nEdge[a] === nEdge[b]) seg(nEdge[a], nU[a], nU[b], 1);
+        else { if (nEdge[a] >= 0) seg(nEdge[a], nU[a], E0[nEdge[a]] === ka ? 0 : 1, 1);
+          let c = ka, guard = 0; while (c !== kb && guard++ < 64) { const nx = NX[c * K + kb]; if (nx < 0) break; const e = eMap.get(Math.min(c, nx) * K + Math.max(c, nx)); seg(e, E0[e] === c ? 0 : 1, E0[e] === c ? 1 : 0, 1); c = nx; }
+          if (nEdge[b] >= 0) seg(nEdge[b], E0[nEdge[b]] === kb ? 0 : 1, nU[b], 1); }
+        paths[li] = [a, b, segs, len]; total += 0.12 + len; }
+      const per = BUDGET / Math.max(1e-6, total), tmax = Math.max(1, ...traffic);
+      for (let li = 0; li < nL; li++) { const [a, b, segs, len] = paths[li]; if (!segs.length) continue; const cntG = Math.max(2, Math.round(per * (0.12 + len))), ph = R(), o = [gauss() * 0.0035, gauss() * 0.0035, gauss() * 0.0035];
+        for (let g = 0; g < cntG; g++) { const t = (g + R()) / cntG; let s = t * len, i = 0; for (; i < segs.length - 3; i += 3) { const l = EL[segs[i]] * Math.abs(segs[i + 2] - segs[i + 1]); if (s <= l) break; s -= l; }
+          const e = segs[i], l = EL[e] * Math.abs(segs[i + 2] - segs[i + 1]), u = segs[i + 1] + (segs[i + 2] - segs[i + 1]) * clamp(s / Math.max(l, 1e-6), 0, 1), c = curve(e, u), rw = R(), wide = rw < 0.4, jit = rw < 0.1 ? 0.05 : wide ? 0.012 + 0.014 * R() : 0.002, al = u * EL[e], clump = 0.3 + 1.5 * Math.pow(0.5 + 0.5 * Math.sin(al * 52 + e * 1.7) * Math.sin(al * 23 + e * 0.9), 2), w = Math.pow(Math.max(1, traffic[e]), -0.56) * clump;      // (a thread is not even along its length: it is strung with thicker and thinner places)
+          const q = warp([c[0] + o[0] + gauss() * jit, c[1] + o[1] + gauss() * jit, c[2] + o[2] + gauss() * jit]);
+          G.push(q[0], q[1], q[2], t, clamp(w * (rw < 0.1 ? 0.45 : wide ? 0.95 : 2.2) * (0.5 + R()), 0.012, 1), ph, a, b); } } }
+    for (let e = 0; e < n; e++) { const q = warp(pt(P, e)); P[e * 3] = q[0]; P[e * 3 + 1] = q[1]; P[e * 3 + 2] = q[2]; }
+    const SC = new Float32Array(nS * 3); for (let s = 0; s < nS; s++) { const q = warp(KP[s]); SC[s * 3] = q[0]; SC[s * 3 + 1] = q[1]; SC[s * 3 + 2] = q[2]; }
+    const nG = G.length / 8, ptVao = gl.createVertexArray(), ptBuf = gl.createBuffer();
+    gl.bindVertexArray(ptVao); gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(G), gl.STATIC_DRAW); G.length = 0;
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
+    // the notes
+    const ndVao = gl.createVertexArray(), ndBuf = gl.createBuffer();
+    { const maxD = Math.max(1, ...DG), B = new Float32Array(n * 8);
+      for (let e = 0; e < n; e++) { const c = rec.spaces && rec.spaces[SP[e]] ? rec.spaces[SP[e]].rgb : [0.8, 0.85, 1], mx = Math.max(c[0], c[1], c[2], 1e-3);
+        B.set([P[e * 3], P[e * 3 + 1], P[e * 3 + 2], Math.sqrt(DG[e] / maxD), 0.5 * c[0] / mx + 0.5 * COL[0], 0.5 * c[1] / mx + 0.5 * COL[1], 0.5 * c[2] / mx + 0.5 * COL[2], (CH[e] ? 0.3 : 0.62) + 0.9 * Math.sqrt(DG[e] / maxD)], e * 8); }
+      gl.bindVertexArray(ndVao); gl.bindBuffer(gl.ARRAY_BUFFER, ndBuf); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); }
+    // the cube and its floor
+    const lnVao = gl.createVertexArray(), lnBuf = gl.createBuffer(); let nLn = 0;
+    { const V = [], ln = (a, b, w) => { V.push(a[0], a[1], a[2], w, b[0], b[1], b[2], w); }, c = [-1, 1];
+      for (const y of c) for (const z of c) ln([-1, y, z], [1, y, z], 1); for (const x of c) for (const z of c) ln([x, -1, z], [x, 1, z], 1); for (const x of c) for (const y of c) ln([x, y, -1], [x, y, 1], 1);
+      for (let i = 1; i < 10; i++) { const v = -1 + i * 0.2; ln([v, -1, -1], [v, -1, 1], 0.42); ln([-1, -1, v], [1, -1, v], 0.42); }
+      nLn = V.length / 4; gl.bindVertexArray(lnVao); gl.bindBuffer(gl.ARRAY_BUFFER, lnBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); }
+    gl.bindVertexArray(null); const triVao = gl.createVertexArray();
+    // the sheet the light is gathered on
+    const fbo = gl.createFramebuffer(), tex = gl.createTexture(); let W = 0, H = 0, cw = 0, chh = 0, dpr = 1;
+    function measure() { const r = wrap.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d)); if (w === W && h === H) return false;
+      W = w; H = h; dpr = d; cw = r.width; chh = r.height; canvas.width = W; canvas.height = H; over.width = W; over.height = H;
+      gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, hdr ? gl.RGBA16F : gl.RGBA8, W, H, 0, gl.RGBA, hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return true; }
+
+    // ---- the view: about a point (piv), from a direction (yaw, pit), at a distance (d). What is asked for (g*) is come to smoothly
+    const DMAX = 4.6, DMIN = 0.1, FOV = 0.66;
+    const v = { yaw: 0.62, pit: 0.22, d: 3.0, piv: [0, -0.04, 0] }, gv = { yaw: 0.62, pit: 0.22, d: 3.0, piv: [0, -0.04, 0] };
+    const VP = new Float32Array(16); let eye = [0, 0, 1], px = 1;
+    function camera() {
+      const cp = Math.cos(v.pit), f = [-cp * Math.sin(v.yaw), -Math.sin(v.pit), -cp * Math.cos(v.yaw)]; eye = [v.piv[0] - f[0] * v.d, v.piv[1] - f[1] * v.d, v.piv[2] - f[2] * v.d];
+      let r = [f[2], 0, -f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = [-r[0] / rl, 0, -r[2] / rl]; const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      const t = 1 / Math.tan(FOV / 2), asp = W / Math.max(1, H), nr = 0.02, fr = 30, A = (fr + nr) / (nr - fr), Bz = 2 * fr * nr / (nr - fr), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const ex = -dot(r, eye), ey = -dot(u, eye), ez = dot(f, eye);                                    // view rows: r, u, -f
+      VP.set([t / asp * r[0], t * u[0], -A * f[0], f[0], t / asp * r[1], t * u[1], -A * f[1], f[1], t / asp * r[2], t * u[2], -A * f[2], f[2], t / asp * ex, t * ey, A * -ez + Bz, -ez]);
+      px = (H / dpr) / (2 * Math.tan(FOV / 2)); return { f, r, u };
+    }
+    function proj(x, y, z) { const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if (w < 0.03) return null; return [((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w * 0.5 + 0.5) * cw, (1 - ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w * 0.5 + 0.5)) * chh, w]; }
+    function pick(mx, my) { let b = -1, bs = 1e9; for (let e = 0; e < n; e++) { const q = proj(P[e * 3], P[e * 3 + 1], P[e * 3 + 2]); if (!q) continue; const dd = Math.hypot(q[0] - mx, q[1] - my); if (dd > 11) continue; const sc = dd + q[2] * 2.5 - 3 * Math.sqrt(DG[e]); if (sc < bs) { bs = sc; b = e; } } return b; }
+
+    let alive = true, raf = 0, last = 0, t = 0, hot = -1, webOn = !!api.web, flow = webOn ? 1 : 0, idle = 0, outAcc = 0;
+    function render() {
+      if (!alive) return; measure(); camera();
+      const dn = Math.max(0.05, v.d - 1.25), df = v.d + 1.45, gain = 0.24 * Math.pow(clamp(3.0 / v.d, 0.5, 30), 0.6);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(lnP.p); gl.uniformMatrix4fv(lnP.u.u_vp, false, VP); gl.uniform3f(lnP.u.u_col, 0.2 + 0.1 * COL[0], 0.22 + 0.1 * COL[1], 0.26 + 0.1 * COL[2]); gl.bindVertexArray(lnVao); gl.drawArrays(gl.LINES, 0, nLn);
+      let u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, reduced ? 0 : t); gl.uniform1f(u.u_flow, flow); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_gain, gain); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform3f(u.u_col, COL[0], COL[1], COL[2]);
+      gl.bindVertexArray(ptVao); gl.drawArrays(gl.POINTS, 0, nG);
+      u = ndP.u; gl.useProgram(ndP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform1f(u.u_gain, hot >= 0 ? 0.7 : 1);
+      gl.bindVertexArray(ndVao); gl.drawArrays(gl.POINTS, 0, n);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.useProgram(finP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(finP.u.u_tex, 0); gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
+      drawOver();
+    }
+    // ---- what is written
+    function spaced(x, s, px_, py, sp, align) { let w = 0; for (const c of s) w += x.measureText(c).width + sp; w -= sp; let cx = align === 'right' ? px_ - w : align === 'center' ? px_ - w / 2 : px_; for (const c of s) { x.fillText(c, cx, py); cx += x.measureText(c).width + sp; } return w; }
+    const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], dateOf = ms => { const d = new Date(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }, fmt = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    function drawOver() {
+      const x = ox; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.textBaseline = 'middle';
+      // the spaces, each named at its middle (the nearer, the plainer)
+      x.font = `8.5px ${MONO}`;
+      for (let s = 0; s < nS; s++) { if (!cnt[s]) continue; const q = proj(SC[s * 3], SC[s * 3 + 1], SC[s * 3 + 2]); if (!q || q[0] < 40 || q[0] > cw - 40 || q[1] < 30 || q[1] > chh - 30) continue;
+        const a = (hot >= 0 ? 0.25 : 0.62) * (1 - 0.6 * sstep(v.d - 0.8, v.d + 1.2, q[2])), nm = String(rec.spaces && rec.spaces[s] ? rec.spaces[s].label : 'Space').toUpperCase();
+        x.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; x.fillRect(q[0] + 9, q[1] - 0.5, 9, 1); spaced(x, nm, q[0] + 23, q[1], 1.5); x.fillStyle = `rgba(255,255,255,${(a * 0.55).toFixed(3)})`; spaced(x, fmt(cnt[s]), q[0] + 23, q[1] + 12, 1.3); }
+      const mg = Math.max(24, Math.min(64, cw * 0.04)), sp = 1.53; let y = mg + 6;
+      x.fillStyle = 'rgba(255,243,228,0.82)'; spaced(x, 'PLATE VI · THE WEB', mg, y, sp); y += 22;
+      x.fillStyle = 'rgba(255,243,228,0.6)'; spaced(x, `${fmt(n)} ENTRIES AND THE ${fmt(nL)} LINKS AMONG THEM · ${fmt(K)} KNOTS, ${fmt(nE)} THREADS`, mg, y, sp); y += 15;
+      x.fillStyle = 'rgba(255,243,228,0.4)'; spaced(x, 'A LIGHT FOR EACH NOTE · LINKS THAT GO THE SAME WAY LIE IN ONE THREAD, AND A THREAD IS AS BRIGHT AS WHAT IT CARRIES', mg, y, sp);
+      if (webOn) { x.fillStyle = 'rgba(255,184,119,0.78)'; spaced(x, 'CONNECTIONS · THE LIGHT RUNS TO THE NEWER NOTE', cw - mg, chh - mg - 36, sp, 'right'); }
+      x.fillStyle = 'rgba(255,243,228,0.4)'; spaced(x, 'A LIGHT UNDER THE POINTER IS NAMED · A CLICK OPENS IT · A DOUBLE CLICK GOES TO IT', cw - mg, chh - mg - 21, sp, 'right'); spaced(x, 'DRAG TO TURN IT · SCROLL TO GO IN · SHIFT-DRAG TO SLIDE IT · DRAW BACK TO LEAVE', cw - mg, chh - mg - 6, sp, 'right');
+      if (hot >= 0) { const q = proj(P[hot * 3], P[hot * 3 + 1], P[hot * 3 + 2]); if (!q) return; const r = 9;
+        x.strokeStyle = 'rgba(255,243,228,0.9)'; x.lineWidth = 1; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.beginPath(); x.moveTo(q[0] + sx * r, q[1] + sy * (r - 4)); x.lineTo(q[0] + sx * r, q[1] + sy * r); x.lineTo(q[0] + sx * (r - 4), q[1] + sy * r); x.stroke(); }
+        const ti = String((rec.title && rec.title(hot)) || 'Untitled').toUpperCase(), tt = ti.length > 54 ? ti.slice(0, 52) + '…' : ti, spn = rec.spaces && rec.spaces[SP[hot]] ? String(rec.spaces[SP[hot]].label).toUpperCase() : '', l2 = dateOf(T[hot]).toUpperCase() + (spn ? ' · ' + spn : '') + ' · ' + DG[hot] + (DG[hot] === 1 ? ' LINK' : ' LINKS');
+        const right = q[0] > cw * 0.62, tx = q[0] + (right ? -r - 10 : r + 10), al = right ? 'right' : 'left'; x.font = `9.5px ${MONO}`; let tw = 0; for (const c of tt) tw += x.measureText(c).width + 1.5; x.font = `8.5px ${MONO}`; let tw2 = 0; for (const c of l2) tw2 += x.measureText(c).width + 1.4; const bw = Math.max(tw, tw2) + 14;
+        x.fillStyle = 'rgba(0,0,0,0.6)'; x.fillRect(right ? tx - bw + 7 : tx - 7, q[1] - 16, bw, 33);
+        x.font = `9.5px ${MONO}`; x.fillStyle = 'rgba(255,255,255,0.96)'; spaced(x, tt, tx, q[1] - 6, 1.5, al); x.font = `8.5px ${MONO}`; x.fillStyle = 'rgba(255,243,228,0.62)'; spaced(x, l2, tx, q[1] + 8, 1.4, al); }
+    }
+    // ---- the hand
+    const local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+    let drag = null, moved = false, fly = null;
+    function onDown(ev) { if (ev.button !== undefined && ev.button > 2) return; const [x, y] = local(ev); drag = { x, y, yaw: gv.yaw, pit: gv.pit, piv: gv.piv.slice(), pan: ev.shiftKey || ev.button === 2 || ev.button === 1 }; moved = false; fly = null; idle = 0; wrap.style.cursor = 'grabbing'; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
+    function onMove(ev) { const [x, y] = local(ev);
+      if (drag) { const dx = x - drag.x, dy = y - drag.y; if (Math.hypot(dx, dy) > 4) moved = true; idle = 0;
+        if (drag.pan) { const c = camera(), k = v.d / px; for (let i = 0; i < 3; i++) gv.piv[i] = clamp(drag.piv[i] - (c.r[i] * dx - c.u[i] * dy) * k, -1.2, 1.2); }
+        else { gv.yaw = drag.yaw - dx * 0.0062; gv.pit = clamp(drag.pit + dy * 0.0062, -1.52, 1.52); } }
+      else { const h = pick(x, y); if (h !== hot) { hot = h; wrap.style.cursor = h >= 0 ? 'pointer' : 'grab'; } }
+      wake(); }
+    function onUp(ev) { const was = drag; drag = null; wrap.style.cursor = hot >= 0 ? 'pointer' : 'grab'; try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
+      if (was && !moved) { const [x, y] = local(ev), h = pick(x, y); if (h >= 0) { try { if (api.seen) api.seen('star'); if (api.open) api.open(h); } catch (e) { /* nothing to open */ } } } }
+    function onLeave() { if (!drag && hot >= 0) { hot = -1; wake(); } }
+    function onDbl(ev) { const [x, y] = local(ev), h = pick(x, y); if (h < 0) return; gv.piv = [P[h * 3], P[h * 3 + 1], P[h * 3 + 2]]; gv.d = Math.min(gv.d, 0.55); idle = 0; wake(); }
+    function onWheel(ev) { ev.preventDefault(); ev.stopPropagation(); const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * (ev.ctrlKey ? 8 : 1); if (!dy) return; idle = 0;
+      if (dy > 0 && gv.d >= DMAX - 1e-4) { if (api.coast) return; outAcc += dy; if (outAcc > 320 && api.back) { outAcc = 0; api.back(); } return; } outAcc = 0;
+      const d2 = clamp(gv.d * Math.exp(clamp(dy, -240, 240) * 0.0013), DMIN, DMAX), k = 1 - d2 / gv.d;
+      if (k > 0) { const [x, y] = local(ev), c = camera(), nx = (x / cw * 2 - 1) * Math.tan(FOV / 2) * (cw / chh), ny = (1 - y / chh * 2) * Math.tan(FOV / 2);      // going in: toward what is under the pointer
+        for (let i = 0; i < 3; i++) gv.piv[i] = clamp(gv.piv[i] + (c.r[i] * nx + c.u[i] * ny) * gv.d * k * 0.9, -1.2, 1.2); }
+      else { const back = sstep(0.8, DMAX, d2) * 0.5 * -k * 4; for (let i = 0; i < 3; i++) gv.piv[i] += ((i === 1 ? -0.04 : 0) - gv.piv[i]) * clamp(back, 0, 1); }      // drawing back: it comes to the middle again
+      gv.d = d2; wake(); }
+    wrap.addEventListener('pointerdown', onDown); wrap.addEventListener('pointermove', onMove); wrap.addEventListener('pointerup', onUp); wrap.addEventListener('pointercancel', onUp); wrap.addEventListener('pointerleave', onLeave); wrap.addEventListener('dblclick', onDbl); wrap.addEventListener('wheel', onWheel, { passive: false }); wrap.addEventListener('contextmenu', ev => ev.preventDefault());
+
+    function frame(now) { raf = 0; if (!alive) return; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; t += dt; idle += dt;
+      if (!reduced && !drag && hot < 0 && idle > 1.6) gv.yaw += 0.022 * dt * sstep(1.6, 4, idle);      // left alone, it turns, slowly: a thing in depth is only seen to be so when it moves
+      const e = 1 - Math.exp(-dt / 0.11); v.yaw += (gv.yaw - v.yaw) * e; v.pit += (gv.pit - v.pit) * e; v.d *= Math.exp(Math.log(gv.d / v.d) * e); for (let i = 0; i < 3; i++) v.piv[i] += (gv.piv[i] - v.piv[i]) * e;
+      flow += ((webOn ? 1 : 0) - flow) * (1 - Math.exp(-dt / 0.5));
+      render(); if (!document.hidden) raf = requestAnimationFrame(frame); }
+    function wake() { if (!raf && alive) { if (reduced) { v.yaw = gv.yaw; v.pit = gv.pit; v.d = gv.d; v.piv = gv.piv.slice(); raf = requestAnimationFrame(() => { raf = 0; render(); }); } else raf = requestAnimationFrame(frame); } }
+    const onVis = () => { last = 0; wake(); }; document.addEventListener('visibilitychange', onVis);
+    measure(); render(); wake();
+    return {
+      stop() { alive = false; if (raf) cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis);
+        try { for (const b of [ptBuf, ndBuf, lnBuf]) gl.deleteBuffer(b); for (const a of [ptVao, ndVao, lnVao, triVao]) gl.deleteVertexArray(a); gl.deleteTexture(tex); gl.deleteFramebuffer(fbo); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) { /* gone already */ } wrap.remove(); },
+      resize() { if (alive && measure()) render(); },
+      web(on) { webOn = !!on; wake(); },
+      focus() { gv.yaw = 0.62; gv.pit = 0.22; gv.d = 3.0; gv.piv = [0, -0.04, 0]; wake(); },
+      _set(o) { for (const k of ['yaw', 'pit', 'd']) if (o[k] != null) v[k] = gv[k] = o[k]; if (o.piv) { v.piv = o.piv.slice(); gv.piv = o.piv.slice(); } if (o.hot != null) hot = o.hot; if (o.web != null) { webOn = !!o.web; flow = webOn ? 1 : 0; } if (o.t != null) t = o.t; idle = -1e9; render(); },
+      _state() { return { grains: nG, notes: n, links: nL, knots: K, threads: nE, folders: nF, hdr, d: +v.d.toFixed(3), yaw: +v.yaw.toFixed(3), pit: +v.pit.toFixed(3), hot, web: webOn }; }, _pos: e => [P[e * 3], P[e * 3 + 1], P[e * 3 + 2]], _proj: proj
+    };
+  }
+  window.WitPlaces = window.WitPlaces || {};
+  window.WitPlaces.cube = { id: 'cube', title: 'The web', sub: 'Every note a light and every link a thread, in a cube you can turn any way and go into.', mount };
 })();
 
 /* Wit · the far side · PLATE II · THE SKY OVERHEAD
@@ -15076,6 +15344,7 @@ function randomView() {
   { const wb = $('#webBtn'), set = on => { st.web = !!on; wb.setAttribute('aria-pressed', String(st.web)); wb.title = st.web ? 'Showing every connection. Click to show them only for what is selected' : 'Show every connection'; };
     let w0 = false; try { w0 = localStorage.getItem('wit.web') === '1'; } catch (e) { /* not kept */ } set(w0);
     wb.addEventListener('click', () => { set(!st.web); try { localStorage.setItem('wit.web', st.web ? '1' : '0'); } catch (e) { /* this visit only */ } buildLinks(); try { if (typeof Far === 'object' && Far && Far.web) Far.web(st.web); } catch (e) { /* no place open */ } }); }
+  $('#cubeBtn').addEventListener('click', () => { try { if (Far.at() === 'cube') Far.close(); else Far.go('cube'); } catch (e) { /* no record yet */ } });
   $('#lookBtn').addEventListener('click', openLook); $('#lookClose').addEventListener('click', () => { $('#lookDlg').hidden = true; });
   $('#lookDlg').addEventListener('mousedown', e => { if (e.target.id === 'lookDlg') e.target.hidden = true; });
   $('#lockBtn').addEventListener('click', () => { setPage('brain'); closeBrain(); });
