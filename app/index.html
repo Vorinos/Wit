@@ -2441,12 +2441,14 @@ const PAL = {
   opal: { name: 'Opal',
     band: [[0.36, 0.9, 1.0], [0.34, 0.6, 1.0], [0.56, 0.48, 1.0], [0.84, 0.46, 1.0], [1.0, 0.48, 0.72], [1.0, 0.64, 0.4], [1.0, 0.87, 0.54]],
     bandV: [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]],
+    coreOwn: [0.92, 0.04, 0.3],
     gr: [[1, 0.97, 0.94], [1, 0.86, 0.78], [0.95, 0.5, 0.64], [0.5, 0.36, 0.9], [0.9, 0.36, 0.62], [0.1, 0.05, 0.16], [1, 0.62, 0.52], [0.25, 0.5, 0.95], [0.2, 0.85, 0.95], [0.62, 0.52, 1], [1, 0.87, 0.62], [0.85, 0, 0]],
     st: [[0.05, 0.22, 1], [0.5, 0.06, 0.95], [0.95, 0.06, 0.6], [1, 0.36, 0.08], [0.92, 1.8, 0.18], [0.55, 0, 0]],
     age: [[0, [0.62, 0.88, 1]], [0.25, [0.78, 0.72, 1]], [0.6, [1, 0.74, 0.86]], [1, [1, 0.84, 0.6]]],
     gold: [1, 0.8, 0.6] },
   spectrum: { name: 'Spectrum',
     band: [[1, 0.3, 0.36], [1, 0.6, 0.22], [1, 0.84, 0.25], [0.38, 0.88, 0.42], [0.2, 0.83, 0.76], [0.29, 0.6, 1], [0.55, 0.47, 1]],
+    coreOwn: [1, 0.38, 0.04],
     gr: [[1, 0.98, 0.94], [1, 0.9, 0.6], [1, 0.3, 0.36], [0.15, 0.85, 0.45], [1, 0.4, 0.12], [0.12, 0.03, 0.1], [1, 0.6, 0.15], [0.34, 0.3, 1], [1, 0.1, 0.5], [0.3, 0.85, 1], [1, 0.92, 0.4], [0.9, 0, 0]],
     st: [[0.05, 0.3, 1], [1, 0.2, 0.1], [1, 0.1, 0.55], [1, 0.8, 0.15], [0.92, 1.5, 0.1], [0.3, 0, 0]],
     age: [[0, [0.6, 0.75, 1]], [0.3, [0.7, 1, 0.8]], [0.6, [1, 0.9, 0.5]], [1, [1, 0.55, 0.4]]],
@@ -6169,7 +6171,10 @@ var Far = (function () {
     reduced: typeof REDUCED !== 'undefined' && REDUCED,
     get mono() { return css('--mono') || 'ui-monospace, "SF Mono", Menlo, monospace'; },
     get font() { return css('--font') || '-apple-system, system-ui, sans-serif'; },
-    ring: ['#ffb877', '#fff3e4', '#8cc4ff', '#c9a2ff']
+    ring: ['#ffb877', '#fff3e4', '#8cc4ff', '#c9a2ff'],
+    get web() { try { return !!st.web; } catch (e) { return false; } },
+    get coast() { return WH.coast; },                    // the wheel is coasting on after the hand has left it (a place that is led by the wheel takes nothing from that)
+    get grade() { try { return (PAL[cur.palette] || PAL.opal); } catch (e) { return null; } }
   };
 
   function build() {
@@ -6234,6 +6239,22 @@ var Far = (function () {
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const KW = 0.18, LAMC = 4.6, KCAM = 0.2;                  // the camera closes on the eye at this rate (per unit of k); by KW the eye's light is all there is, and a little after it the camera stops
   let kT = 0, fly = null, lastKp = -1, shutAt = -1e9, gone = false, eyeLast = null;
+  /* The way through is led by the hand and by nothing else. A trackpad goes on sending the wheel for a second or more after the fingers have
+     left it, falling away evenly; taken as the hand's, one flick carried the view all the way through on its own. So every stroke of the wheel
+     is watched (here, always, so that what a stroke is doing is already known when it reaches the eye): once what it sends has only fallen for
+     several steps and is well under the most it sent, it is coasting, and coasting leads nothing. A push begun afresh, or a rise, is the hand again.
+     (A wheel with notches sends the same amount each time and never falls away; a pinch has no coasting.) */
+  const WH = { t: -1e9, prev: 0, peak: 0, dec: 0, same: 0, coast: false };
+  function hand(e) {
+    const t = performance.now(), a = Math.abs(e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1));
+    if (e.ctrlKey) { WH.t = t; WH.prev = a; WH.peak = a; WH.dec = 0; WH.same = 0; WH.coast = false; return; }
+    if (t - WH.t > 140) { WH.peak = a; WH.dec = 0; WH.same = 0; WH.coast = false; }
+    else if (a > WH.prev * 1.12 + 0.6) { if (WH.coast || WH.dec >= 2) WH.peak = a; else if (a > WH.peak) WH.peak = a; WH.dec = 0; WH.same = 0; WH.coast = false; }      // a rise: the hand
+    else if (a >= WH.prev && a >= 4) { if (++WH.same >= 3) { WH.coast = false; WH.dec = 0; WH.peak = a; } }                                              // held steady: the hand, going slowly (coasting only ever falls)
+    else { WH.same = 0; if (a < WH.prev) WH.dec++; if (WH.dec >= 4 && a < WH.peak * 0.6) WH.coast = true; }
+    WH.t = t; WH.prev = a;
+  }
+  if (typeof addEventListener === 'function') addEventListener('wheel', hand, { capture: true, passive: true });
   function camAt(kk) {                                        // the sheet's camera, for k of the way in
     if (!fly) return;
     const z = Math.exp(-LAMC * Math.min(kk, KCAM)), c = sm(0, 0.8 * KW, kk), q = sm(0, KW, kk);
@@ -6292,7 +6313,8 @@ var Far = (function () {
     /* the same way round as the sheet: the wheel turned in (deltaY < 0, as a pinch out on a trackpad) goes further in */
     const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1) * (e.ctrlKey ? 8 : 1);
     const step = -Math.max(-0.035, Math.min(0.035, dy * (fly ? 0.00085 : 0.0011)));      // the way through the eye is some 1,200 px of the wheel: it is led by the wheel all the way, and it does not drag
-    kT = Math.max(0, Math.min(1, kT + step)); lastWheel = performance.now(); if (auto && Math.sign(step) !== Math.sign(auto)) auto = 0; kick();      // a turn the same way as it is already going leaves it going; a turn against it takes the lead
+    if (WH.coast && !auto) return;                                       // (the wheel coasting on after the hand has left it: it leads nothing)
+    kT = Math.max(Math.max(0, k - 0.07), Math.min(Math.min(1, k + 0.07), kT + step)); lastWheel = performance.now(); if (auto && Math.sign(step) !== Math.sign(auto)) auto = 0; kick();      // a turn the same way as it is already going leaves it going; a turn against it takes the lead
   }
   function settleOpen() { state = 'open'; auto = 0; k = kT = 1; gone = true; B.classList.remove('faring'); el.style.setProperty('--fb', '1'); el.style.setProperty('--fu', '1'); if (now) { now.host.style.transition = ''; if (fly && now.inst && now.inst.arrive) now.inst.arrive(1, null); } }
   function shut() {
@@ -6317,7 +6339,7 @@ var Far = (function () {
     return true;
   }
   /* through the eye: called by the sheet on the turn of the wheel that reaches the eye; from then on the wheel leads */
-  function through() { if (state !== 'closed') return true; if (performance.now() - shutAt < 450) return true; return start('galaxy', null, true, false); }   // just come back out: the same turn of the wheel does not go straight back in
+  function through() { if (state !== 'closed') return true; if (performance.now() - shutAt < 450) return true; if (WH.coast) return true; return start('galaxy', null, true, false); }   // just come back out: the same turn of the wheel does not go straight back in
   /* opened from the panel (no eye in view): the plate simply draws itself in */
   function open(id, arg) {
     st8 = st8 || load(); id = id && isOpen(id) ? id : 'galaxy';
@@ -6347,9 +6369,460 @@ var Far = (function () {
   }
   /* the colours chosen on the sheet have changed: the plate in view is drawn again in them, over itself */
   function again() { if (state === 'open' && now && now.id) mount(now.id, null, true); }
-  return { open, close, go, through, panel, again, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
+  /* Connections has been turned on or off on the sheet: the place in view draws its own, if it has any */
+  function web(on) { try { if (now && now.inst && now.inst.web) now.inst.web(!!on); } catch (e) { /* this place has none */ } }
+  return { open, close, go, through, panel, again, web, _wh: WH, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
 })();
 if (typeof window === 'object') window.__far = Far;
+/* Wit · the far side · THE CORE
+   What is at the very middle of the nebula at the middle of the galaxy: come to by going on in, and by nothing else.
+   The nebula's clouds part round an opening (led by the wheel: k), and through it, far off at first, the heart of the record: a disc of gas and
+   dust turning about one white point and lit by it, and a jet along its axis. In the disc, the newest notes: the newer, the nearer the middle.
+
+   - It can be turned (drag), a good way: it is a thing, with a near side and a far one.
+   - A note under the pointer is named; a click opens it.
+   - Connections (the sheet's switch): every link among these notes is an arc over the disc, going round with it, drawn in from the middle outward,
+     and a light goes along each of them, inward, from the older note to the newer.
+
+   Plain script, no libraries, no network. WebGL2. The gas is drawn at about a million points and laid up to the canvas; the stars, the notes and
+   the arcs are drawn over it at the canvas's own fineness.
+   WitCore.mount(wrap, rec, api) -> { set(k), k, pointer(type, x, y), web(on), resize(), stop(), _state() }
+*/
+(function () {
+  'use strict';
+  const TAU = 2 * Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function sh(gl, type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function program(gl, vs, fs) {
+    const p = gl.createProgram(); gl.attachShader(p, sh(gl, gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl, gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), nm = a.name.replace(/\[0\]$/, ''); u[nm] = gl.getUniformLocation(p, nm); }
+    return { p, u };
+  }
+  const TRI_VS = `#version 300 es
+void main(){ vec2 a = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(a*2. - 1., 0., 1.); }`;
+  /*CORE_FS_BEGIN*/
+  const CORE_FS = `#version 300 es
+precision highp float;
+/* THE CORE: what is at the middle of the nebula, come to by going on in.
+   The nebula's clouds part round an opening, and through it, in the deep field, far off at first: the heart of the record. A disc of gas and
+   dust turning about one white point, lit by that point and by nothing else, so every billow of it has a lit side (toward the middle) and a
+   dark one; fine red threads of glowing gas wound through it; and out of the middle, along the disc's axis, a jet.
+   Amounts of light throughout (the finish at the end rolls them off and brings them up).
+     u_c, u_s   the centre and the disc's radius at rest, px          u_k     how far in: 0 the clouds unbroken, 1 there
+     u_geo      its attitude: the disc's long axis as it is seen (x, y), and the sine and cosine of its tilt          u_sc  how large it is drawn, of u_s
+     u_col      0 the white of the middle  1 lit gas  2 gas in half light  3 the threads  4 dust in shadow  5 the jet's sheath  6 the deep field  7 the clouds' lit edge */
+uniform vec2 u_res, u_c; uniform float u_s, u_t, u_k, u_fs, u_sc; uniform vec4 u_geo;
+uniform sampler2D u_noise, u_polar; uniform vec3 u_col[8];
+layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;      // o2: x how much of the deep field shows there (for the far stars), y how much of the opening is there
+const float TAU = 6.2831853;
+
+vec4 nz(vec2 x){ vec2 i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return textureLod(u_noise, (i + f + .5)/256., 0.); }
+vec4 np(vec2 x){ vec2 i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return textureLod(u_polar, (i + f + .5)/256., 0.); }      // (its rows repeat every 8: laid round a centre at 8 cells to the turn, or any doubling of it, it closes on itself)
+float fb(vec2 p){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nz(p).r; p = p*2.02 + vec2(17.3, 9.1); a *= .5; } return s/.9375; }
+float fp(vec2 p, int oc){ float a = .5, s = 0., n = 0.; for (int k = 0; k < oc; k++) { s += a*np(p).r; n += a; p = vec2(p.x*2. + 13.7, p.y*2.); a *= .5; } return s/n; }
+float bp(vec2 p, int oc){ float a = .5, s = 0., n = 0.; for (int k = 0; k < oc; k++) { s += a*abs(2.*np(p).g - 1.); n += a; p = vec2(p.x*2. + 5.3, p.y*2.); a *= .5; } return s/n; }
+float sq(float x){ return x*x; }
+
+/* The disc's cloud is a relief: at each place in its plane (P, the middle at 0) it stands so high, in parts of the disc's thickness (below 0: none there;
+   1: as tall as it gets). Its large shape is a few long arcs with dark between; on them, billows, rounded and creased; oc: how fine.
+   Also given: r, and the fields it was made from (q, wv, arms), for what else is drawn there */
+float relief(vec2 P, int oc, out float r, out vec2 q, out vec4 wv, out float arms){
+  r = length(P); float th = atan(P.y, P.x), lr = log(max(r, 1e-3));
+  float ang = (th - 1.5*lr)/TAU + u_t*.0016;                                  // wound up, and turning slowly
+  q = vec2(lr*2.2, ang*8.);
+  wv = np(q + vec2(31., 0.));
+  arms = fp(q + vec2(0., 1.3*(wv.r - .5)), 2);
+  float bil = bp(vec2(q.x*2.1 + (wv.b - .5)*1.8, q.y*2. + (wv.a - .5)*1.6), oc);
+  float env = smoothstep(.1, .18, r)*(1. - smoothstep(.45, 1.25, r + .6*(arms - .5)));
+  float hg = .62*bil + .72*arms + .14*smoothstep(.5, .16, r);
+  return (hg - .5 + .05*smoothstep(.35, .7, r))/.26*env - 1.5*(1. - env);
+}
+float dome(float H){ return pow(clamp(H, 0., 1.), .55); }
+
+void main(){
+  float K = clamp(u_k, 0., 1.);
+  /* ---- the clouds, and the opening in them (in half-heights of the window, about the middle) */
+  vec2 ps = (gl_FragCoord.xy - u_c)/(.5*min(u_res.x, u_res.y)); float rp = length(ps), lrp = log(max(rp, 1e-3)), tp = atan(ps.y, ps.x);
+  float open = 3.4*pow(K/.92, 1.9);                                            // how far they have parted
+  float swl = tp/TAU + .2*lrp, cwp = nz(ps*1.1 + 9.).g - .5;
+  vec2 qc = vec2(lrp*1.5 + 2. - .35*K*6., swl*8. + 1.2*cwp);                     // (they draw back as they part: their grain moves out with them)
+  vec4 wc = np(qc + vec2(7., 0.));
+  float tg = fp(qc, 3), bc = bp(vec2(qc.x*2. + (wc.b - .5)*1.4, qc.y*2. + (wc.a - .5)), 4);
+  float edge = open*(.62 + .5*tg + .22*(bc - .5)), fe = .03 + .05*open;          // the edge of the opening: ragged, in tongues swept round
+  float hole = 1. - smoothstep(edge - fe, edge + fe, rp);
+  float bandW = (.3 + .6*open)*(.55 + .9*tg), cl = smoothstep(edge - fe, edge + fe*1.5, rp)*(1. - smoothstep(edge + .12*bandW, edge + bandW, rp))*step(.002, K);
+  if (hole < .002 && cl < .002) { o = vec4(0.); o2 = vec4(0., 0., 0., 1.); return; }
+
+  /* ---- the thing itself: far off and small as the clouds first part, and nearer as you come */
+  float sc = u_sc;
+  vec2 p = (gl_FragCoord.xy - u_c)/(u_s*sc);
+  float si = u_geo.z, ci = u_geo.w;
+  vec2 a = u_geo.xy, m = vec2(-a.y, a.x);                      // a: along the disc's long axis as it is seen; m: across it, the way its axis leans
+  float pa = dot(p, a), pm = dot(p, m), r0 = length(vec2(pa, pm/ci));
+  vec3 col = vec3(0.); float T = 1.;
+  if (hole > .002) {
+    /* the jet: from the middle, along the axis. The half that comes toward you is in front of the disc; the other is behind it */
+    float sj = pm/si, aj = abs(sj), up = step(0., sj), rj = .016 + (.1 + .05*up)*pow(aj, .8), len = 1.0 + .55*up;
+    vec2 uj = vec2(aj*3.6 - u_t*.04, pa/rj*.8 + 11.*up);
+    vec2 wj = nz(uj*.7 + 5.).rg - .5;
+    float hj = .6*fb(uj + .7*wj) + .5*abs(2.*nz(uj*vec2(2.2, 2.6) + wj + 3.).g - 1.), hji = .6*fb(vec2(uj.x, uj.y*.8) + .7*wj) + .5*abs(2.*nz(vec2(uj.x, uj.y*.8)*vec2(2.2, 2.6) + wj + 3.).g - 1.);
+    float grj = nz(vec2(aj, pa)*u_s*sc/2.6).r - .5;
+    float wall = exp(-sq(pa/rj)*.9)*smoothstep(.03, .16, aj)*smoothstep(len*1.25, len*.55, aj);
+    float fo = hj + .2*grj - .14*smoothstep(.3, 1.3, abs(pa)/rj), cj = wall*smoothstep(.3, .56, fo);
+    float beam = exp(-sq(pa/(.003 + .008*aj)))*smoothstep(len*1.1, 0., aj)*(.7 + .6*nz(vec2(aj*9. - u_t*.2, 3.)).r);
+    float lj = (.22 + .78*clamp(.35 + 3.4*(hj - hji), 0., 1.))*exp(-abs(pa)/rj*.75)*(.35 + .65*exp(-aj/.9))*(.7 + .6*(grj + .5));
+    vec3 ej = mix(mix(u_col[4]*2., u_col[5]*.55, smoothstep(0., .3, lj)), mix(u_col[5], u_col[1], .5), smoothstep(.25, .85, lj))*cj*(.05 + 1.5*lj) + u_col[0]*beam*2.2 + mix(u_col[1], u_col[0], .5)*exp(-sq(pa/(.012 + .03*aj)))*smoothstep(len, 0., aj)*.16;
+    float ajl = clamp(cj*.85 + beam*.5, 0., 1.);
+    vec3 eFront = ej*step(0., sj), eBack = ej*(1. - step(0., sj)); float aFront = ajl*step(0., sj), aBack = ajl*(1. - step(0., sj));
+    col += eFront; T *= 1. - aFront;
+    /* the disc. The line of sight is followed down through its thickness until it meets the cloud; what it meets is lit by the middle: the side of a
+       billow that faces the middle bright, the far side dark, and what stands behind a taller cloud in that cloud's shadow */
+    float flare = .03 + .1*smoothstep(.1, .9, r0), px = u_s*sc/2.6;
+    vec2 P0 = vec2(pa, pm/ci), disp = (vec2(fb(P0*1.5 + 1.7), fb(P0*1.5 + 9.3)) - .5)*.34*smoothstep(.12, .8, r0);      // (it is not drawn with compasses: pulled about, more the further out)
+    float zh = 0., zp = 1.25, fpv = -1.; bool hit = false; float r; vec2 q; vec4 wv; float arms;
+    if (r0 < 1.9) for (int k = 0; k < 9; k++) {
+      float z = 1. - .25*float(k), f = dome(relief(vec2(pa, (pm - z*flare*si)/ci) + disp, 2, r, q, wv, arms)) - abs(z);
+      if (f > 0.) { zh = mix(zp, z, clamp(fpv/(fpv - f), 0., 1.)); hit = true; break; }
+      zp = z; fpv = f;
+    }
+    /* fine threads of glowing gas, long round the middle, on a sheet of their own above the cloud: their own light, and only here and there */
+    { vec2 Pt = vec2(pa, (pm - .7*flare*si)/ci) + disp*1.2; float rt; vec2 qt; vec4 wt; float at; relief(Pt, 1, rt, qt, wt, at);
+      float tf = fp(vec2(qt.x*1.6 + 40. + (wt.r - .5), qt.y + (wt.g - .5)*.8), 3), thr = pow(1. - abs(2.*tf - 1.), 9.)*smoothstep(.3, .55, rt)*(1. - smoothstep(.95, 1.5, rt));
+      thr *= smoothstep(.4, .58, at)*(.35 + .65*smoothstep(.3, .6, nz(Pt*px*.5 + 3.).g));
+      if (!hit || zh < .7) { col += T*u_col[3]*thr*(.3 + .5/(1. + sq(rt/.4))); T *= 1. - .3*thr; } }
+    /* veils: thin gas in sheets before and behind the cloud, drawn out long round the middle; its own light, brightest where it is thinnest drawn. And specks in it */
+    vec3 vE[3]; float vA[3];
+    for (int k = 0; k < 3; k++) {
+      float zv = k == 0 ? .95 : k == 1 ? -.15 : -.95; vec2 Pv = vec2(pa, (pm - zv*flare*1.35*si)/ci) + disp*(1.25 + .2*float(k));
+      float rv = length(Pv), lrv = log(max(rv, 1e-3)), av = (atan(Pv.y, Pv.x) - 1.5*lrv)/TAU + u_t*.0016*(1.35 - .3*float(k));
+      vec2 qv = vec2(lrv*3. + 5.*float(k), av*8.); vec4 wq = np(qv + vec2(11., 0.));
+      float wis = fp(vec2(qv.x*1.5 + (wq.r - .5)*2.2, qv.y + (wq.g - .5)*1.6), 4), rid = pow(1. - abs(2.*wis - 1.), 3.);
+      float ev = smoothstep(.2, .42, rv)*(1. - smoothstep(.85, 1.5, rv + .35*(wq.b - .5))), grv = nz(Pv*px*.9 + 5.*float(k)).r;
+      float aV = ev*smoothstep(.5, 1.05, rid*.75 + .5*wq.a + .25*(grv - .5)), Iv = 1./(1. + pow(rv/.42, 1.7));
+      float spk = pow(nz(Pv*px*1.25 + 9.*float(k)).b, 14.)*ev*smoothstep(.3, .6, wq.a);
+      float hv = nz(Pv*2.7 + 13.*float(k)).g;
+      vec3 cv = mix(u_col[3], mix(u_col[3].rbg*vec3(1., .5, 1.3), u_col[2], step(.5, hv)), .5*abs(2.*hv - 1.));
+      vE[k] = mix(cv*.55, mix(cv, vec3(1., .86, .84), .4), pow(rid, 4.))*aV*(.03 + .3*Iv + .22*pow(rid, 3.))*(.6 + .8*grv) + mix(u_col[1], vec3(1.), .4)*spk*(.4 + 1.6*Iv);
+      vA[k] = aV*(k == 0 ? .22 : .4);
+    }
+    if (!hit || zh < .95) { col += T*vE[0]; T *= 1. - vA[0]; }
+    if (hit) {
+      vec2 Ph = vec2(pa, (pm - zh*flare*si)/ci) + disp; float ri, ai; vec2 qi; vec4 wi;
+      float Hh = relief(Ph, 4, r, q, wv, arms), Hi = relief(Ph*.93, 4, ri, qi, wi, ai);
+      /* how much cloud the line of sight has before it, past where it met it: at its edges a cloud is thin, and the light comes through */
+      float z1 = max(zh - .3, -1.), z2 = max(zh - .62, -1.), rx; vec2 qx; vec4 wx; float ax;
+      float t1 = smoothstep(-.12, .12, dome(relief(vec2(pa, (pm - z1*flare*si)/ci) + disp, 2, rx, qx, wx, ax)) - abs(z1)), t2 = smoothstep(-.12, .12, dome(relief(vec2(pa, (pm - z2*flare*si)/ci) + disp, 2, rx, qx, wx, ax)) - abs(z2));
+      float thick = .5*(t1 + t2), thin = 1. - thick;
+      float I = 1./(1. + pow(r/.42, 1.7));                                       // the middle's light, falling away
+      float g = flare*(Hh - Hi)/(.07*r)*.9, lam = clamp(g/sqrt(1. + g*g), 0., 1.);  // the side that faces the middle is lit; its top, which the light only grazes, hardly at all
+      float sh = 1. - .8*smoothstep(0., .5, dome(Hi) - max(zh, -.2))*smoothstep(.13, .25, r);      // a taller cloud between here and the middle
+      float zone = smoothstep(.3, .6, r + .34*(arms - .5) + .14*(wv.r - .5));     // inward the gas is the middle's colour; further out it is its own
+      float dusty = smoothstep(.52, .68, nz(Ph*1.9 + 21.).a)*smoothstep(.35, .7, r);      // and here and there it is plain dust, with no light of its own
+      float hueN = nz(Ph*3.1 + 40.).g;                                           // (and no two clouds of it quite the one colour)
+      /* fine fibres along the flow, and grain: there is nothing smooth in it */
+      float fibre = pow(1. - abs(2.*fp(vec2(q.x*6. + 2.*wv.r, q.y*8. + wv.g), 3) - 1.), 2.), gr = nz(Ph*px).r, gr2 = nz(Ph*px*.45 + 3.).g;
+      float lit = (I*(.1 + 1.9*lam)*sh + .9*I*thin + zone*(1. - dusty)*(.1 + .55*lam + .8*thin)*mix(1., sh, .6))*(.62 + .5*fibre)*(.72 + .56*gr);
+      vec3 own = mix(u_col[3], mix(u_col[3].rbg*vec3(1., .5, 1.3), u_col[2], step(.5, hueN)), .45*abs(2.*hueN - 1.));      // the outer gas: its own colour, leaning here to violet, there to rust
+      vec3 cS = mix(u_col[4], own*.03, zone), cM = mix(u_col[2], own*.75, zone), cL = mix(u_col[1], mix(own, vec3(1., .88, .86), .55), zone);
+      cS = mix(cS, vec3(.02, .016, .014), dusty); cM = mix(cM, vec3(.3, .23, .19), dusty); cL = mix(cL, vec3(.78, .64, .54), dusty);
+      vec3 body = mix(cS, cM, smoothstep(0., .22, lit)); body = mix(body, cL, smoothstep(.1, .7, lit)); body = mix(body, u_col[0], smoothstep(1.1, 2., lit)*(1. - zone));
+      /* the inner wall, where the disc ends about the middle: lit hard, in streaks drawn toward it */
+      float lr = log(r), sk = np(vec2(lr*1.3 + 9., ((atan(Ph.y, Ph.x) - .6*lr)/TAU)*64. + 3.*wv.r)).r, strk = pow(sk, 2.6)*(1. - smoothstep(.15, .3, r));
+      vec3 em = body*(.008 + lit)*(1. + 1.2*strk);
+      float al = smoothstep(-.02, .2, Hh + .45*(gr2 - .5)*smoothstep(.16, .4, r) + .08)*mix(.5, 1., thick)*(.82 + .36*gr);      // at its edges a cloud is dust, and comes apart into specks
+      col += T*em*al; T *= 1. - al*.96;
+    }
+    col += T*vE[1]; T *= 1. - vA[1]; col += T*vE[2]; T *= 1. - vA[2];
+    /* and beyond the cloud, loose grains of it, lit */
+    { float rg; vec2 qg; vec4 wg; float ag; relief(P0 + disp, 1, rg, qg, wg, ag);
+      float gr = nz((P0 + disp)*px*.8 + 7.).r, dust = smoothstep(.45, .8, rg)*(1. - smoothstep(1.0, 1.55, rg))*smoothstep(.7, .82, .5*ag + .5*gr);
+      col += T*mix(vec3(.3, .25, .22), u_col[2], .3)*dust*(.03 + .8/(1. + sq(rg/.4))); T *= 1. - .3*dust; }
+    col += T*eBack; T *= 1. - aBack;
+    /* the middle: one white point, small and hard, and the dark about it */
+    float rc = length(vec2(pa, pm));
+    col += u_col[0]*(2.4*exp(-sq(rc/.013)) + .1*exp(-rc/.035));
+    /* the deep field behind */
+    vec3 bg = u_col[6]*(.4 + 1.2*fb(p*.9 + 4.)) + u_col[3]*.004*exp(-dot(p, p)/2.2)*(.3 + fb(p*1.7 + 9.));
+    if (u_fs < .5) for (int k = 0; k < 2; k++) { float cs = k == 0 ? 23. : 61.; vec2 gs = gl_FragCoord.xy/cs + 31.*float(k), ig = floor(gs); vec4 hs = textureLod(u_noise, (ig + .5)/256., 0.); vec2 ds = (fract(gs) - .1 - .8*hs.gb)*cs;
+      bg += mix(vec3(1., .78, .6), vec3(.75, .84, 1.), hs.g)*step(.4, hs.r)*exp(-dot(ds, ds)/(.3 + (k == 0 ? .3 : 1.2)*hs.a*hs.a))*pow(hs.a, k == 0 ? 6. : 3.)*1.5; }      // (a few far stars; the place draws its own, sharp, over this)
+    col += T*bg;
+  }
+  /* ---- the clouds' edge. They are a relief too, in billows and in fibres drawn toward the opening, and they are lit from it: gold where a billow
+     faces the opening, violet where it faces away, and the light does not reach far in among them */
+  vec3 cc = vec3(0.);
+  if (cl > .002) {
+    float dE = max(rp - edge, 0.), fbr = pow(1. - abs(2.*fp(vec2(qc.x*1.4 + 5., swl*64. + 2.*wc.r), 3) - 1.), 2.);
+    vec2 qn = vec2(qc.x - .1, qc.y); vec4 wn = np(qn + vec2(7., 0.));
+    float hc = .6*bc + .5*tg + .22*fbr, hn = .6*bp(vec2(qn.x*2. + (wn.b - .5)*1.4, qn.y*2. + (wn.a - .5)), 4) + .5*fp(qn, 3) + .22*fbr;
+    float lamc = clamp(.5 + 4.5*(hc - hn), 0., 1.), lip = exp(-dE/(.04 + .1*open)), grc = nz(gl_FragCoord.xy/2.6).r;
+    float litc = (lip*(.2 + 1.3*lamc) + .2*lamc*lamc*exp(-dE/(.3 + .5*open)))*(.7 + .5*fbr)*(.8 + .4*grc);
+    vec3 shc = mix(vec3(.012, .012, .05), vec3(.07, .04, .16), bc);
+    cc = mix(shc, mix(vec3(.8, .36, .12), u_col[7], smoothstep(.25, 1., litc)), smoothstep(0., .55, litc))*(.3 + 1.25*litc);
+  }
+  col = col*hole + cc*cl*(1. - hole);
+  float alpha = max(hole, cl*(1. - hole));
+  /* ---- the finish */
+  col *= 1.15; col = (col*(2.51*col + .03))/(col*(2.43*col + .59) + .14); col = pow(clamp(col, 0., 1.), vec3(1./2.2));
+  o = vec4(col*alpha, alpha); o2 = vec4(hole*T, hole, 0., 1.);
+}`;
+  /*CORE_FS_END*/
+  /* the gas, laid up to the canvas */
+  const BLIT_FS = `#version 300 es
+precision highp float; uniform sampler2D u_tex; uniform vec2 u_res; uniform float u_gain; out vec4 o;
+void main(){ vec4 c = texture(u_tex, gl_FragCoord.xy/u_res); o = vec4(c.rgb*u_gain, c.a); }`;
+  /* where a place in the disc is on the canvas: the same numbers the gas is drawn by */
+  const PROJ = `uniform vec2 u_c; uniform float u_s; uniform vec4 u_geo;
+vec2 proj(float r, float th, float h){ vec2 a = u_geo.xy, m = vec2(-a.y, a.x); return u_c + u_s*(r*cos(th)*a + (r*sin(th)*u_geo.w + h*u_geo.z)*m); }
+float flare(float r){ return .03 + .1*smoothstep(.1, .9, r); }`;
+  /* the far stars: sharp, each its own size and colour, the brightest few with fine rays; seen only where the deep field is */
+  const FAR_VS = `#version 300 es
+layout(location = 0) in vec4 a_s; layout(location = 1) in vec4 a_c; uniform vec2 u_res, u_off; uniform float u_dpr, u_span; out vec4 v_c; out float v_sz;
+void main(){ vec2 p = .5*u_res + a_s.xy*u_span + u_off*(.3 + .7*a_s.w); float sz = (a_c.a > .5 ? 26. : 2.2 + 3.2*a_s.z)*u_dpr; v_sz = sz; v_c = vec4(a_c.rgb*a_s.z, a_c.a);
+  gl_Position = vec4(p/u_res*2. - 1., 0., 1.); gl_PointSize = sz; }`;
+  const FAR_FS = `#version 300 es
+precision highp float; in vec4 v_c; in float v_sz; uniform sampler2D u_mask; uniform vec2 u_res; uniform float u_dpr; out vec4 o;
+void main(){ vec2 d = (gl_PointCoord - .5)*v_sz/u_dpr; float r2 = dot(d, d), mk = texture(u_mask, gl_FragCoord.xy/u_res).r;
+  float core = exp(-r2/(v_c.a > .5 ? 1.1 : .55)), ray = v_c.a > .5 ? (exp(-abs(d.x)*1.6) *exp(-abs(d.y)/5.5) + exp(-abs(d.y)*1.6)*exp(-abs(d.x)/5.5))*.3 : 0.;
+  o = vec4(v_c.rgb*(core + ray)*mk, 0.); }`;
+  /* the notes */
+  const NOTE_VS = `#version 300 es
+layout(location = 0) in vec4 a_p; layout(location = 1) in vec4 a_c; ${PROJ} uniform vec2 u_res; uniform float u_dpr, u_hot, u_k, u_dim; out vec4 v_c; out float v_sz, v_hot;
+void main(){ vec2 p = proj(a_p.x, a_p.y, a_p.z*flare(a_p.x)); float hot = step(abs(float(gl_VertexID) - u_hot), .5), sz = (9. + 10.*a_p.w + 7.*hot)*u_dpr*mix(.6, 1., u_k);
+  v_sz = sz; v_hot = hot; v_c = vec4(a_c.rgb, a_c.a)*mix(1., u_dim, (1. - hot)*step(0., u_hot));
+  gl_Position = vec4(p/u_res*2. - 1., 0., 1.); gl_PointSize = sz; }`;
+  const NOTE_FS = `#version 300 es
+precision highp float; in vec4 v_c; in float v_sz, v_hot; uniform sampler2D u_mask; uniform vec2 u_res; out vec4 o;
+void main(){ vec2 d = (gl_PointCoord - .5)*v_sz; float r2 = dot(d, d), mk = texture(u_mask, gl_FragCoord.xy/u_res).g, w = v_sz*.09;
+  float core = exp(-r2/(w*w)), halo = exp(-sqrt(r2)/(v_sz*.12))*.3;      // a hard small light, and a little of its own colour about it
+  vec3 c = mix(v_c.rgb, vec3(1.), .78)*core*1.5 + v_c.rgb*halo;
+  o = vec4(c*v_c.a*mk, 0.); }`;
+  /* the arcs: each a ribbon a hair wide. t: how far along it (0 at the newer note). It is drawn in from the newer end, in its turn (u_draw); once
+     drawn, a light goes along it toward the newer note */
+  const ARC_VS = `#version 300 es
+layout(location = 0) in vec4 a_a; layout(location = 1) in vec4 a_b; layout(location = 2) in vec4 a_m; layout(location = 3) in vec4 a_c; layout(location = 4) in vec2 a_ij;
+${PROJ} uniform vec2 u_res; uniform float u_dpr, u_hot; out vec4 v_c; out vec4 v_m; out float v_hot;
+void main(){ vec2 A = proj(a_a.x, a_a.y, a_a.z), B = proj(a_b.x, a_b.y, a_b.z), d = B - A; float l = max(length(d), 1e-4); vec2 n = vec2(-d.y, d.x)/l;
+  float e = a_m.y, hw = 1.15*u_dpr; vec2 p = mix(A, B, e) + n*a_m.x*hw + d/l*(e*2. - 1.)*.5;
+  v_hot = u_hot < 0. ? .5 : (abs(a_ij.x - u_hot) < .5 || abs(a_ij.y - u_hot) < .5 ? 1. : 0.);
+  v_c = a_c; v_m = vec4(a_m.x, mix(a_a.w, a_b.w, e), a_m.z, a_m.w);
+  gl_Position = vec4(p/u_res*2. - 1., 0., 1.); }`;
+  const ARC_FS = `#version 300 es
+precision highp float; in vec4 v_c; in vec4 v_m; in float v_hot; uniform sampler2D u_mask; uniform vec2 u_res; uniform float u_t, u_draw, u_amt; out vec4 o;
+void main(){ float mk = texture(u_mask, gl_FragCoord.xy/u_res).g, t = v_m.y, across = smoothstep(1., .2, abs(v_m.x));
+  float head = clamp((u_draw*1.4 - v_m.w)/.4, 0., 1.), drawn = smoothstep(head, head - .05, t)*step(.001, head);      // drawn in from the newer end, each in its turn
+  float tb = 1. - fract(u_t*.085 + v_m.z), bead = exp(-((t - tb)*(t - tb))/.0012) + .22*exp(-max(t - tb, 0.)/.14)*step(tb, t);   // the light going along it, and what it leaves behind
+  float tip = exp(-((t - head)*(t - head))/.003)*step(head, .999)*step(.001, head);                                       // (and the point of the pen, while it is being drawn)
+  float hotK = step(.75, v_hot), calm = v_hot < .25 ? .35 : 1.;                                                            // a note under the pointer: its own arcs are plain, and the rest step back
+  float line = mix(v_c.a, .62, hotK)*mix(1., .35, t)*calm;
+  float a = (line + bead*(.1 + .55*v_c.a + .3*hotK)*calm + tip*(.25 + v_c.a))*drawn*across*u_amt;
+  vec3 c = mix(v_c.rgb, vec3(1., .95, .88), clamp(.45*bead + .6*tip + .2*hotK, 0., 1.));
+  o = vec4(c*a*mk, 0.); }`;
+
+  function mount(wrap, rec, api, opt) {
+    api = api || {}; opt = opt || {};
+    const MONO = (api.mono && String(api.mono).trim()) || 'ui-monospace, Menlo, Consolas, monospace', reduced = !!api.reduced;
+    const mk = () => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none'; return c; };
+    const canvas = mk(), over = mk(); canvas.style.display = 'none'; over.style.display = 'none'; wrap.append(canvas, over);
+    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) { canvas.remove(); over.remove(); return null; }
+    const ox = over.getContext('2d');
+    let sceneP, blitP, farP, noteP, arcP;
+    try { sceneP = program(gl, TRI_VS, CORE_FS); blitP = program(gl, TRI_VS, BLIT_FS); farP = program(gl, FAR_VS, FAR_FS); noteP = program(gl, NOTE_VS, NOTE_FS); arcP = program(gl, ARC_VS, ARC_FS); }
+    catch (err) { if (window.console) console.warn('core: cannot be drawn here', err); canvas.remove(); over.remove(); return null; }
+
+    // ---- noise: one sheet plain, one whose rows repeat every 8 (laid round a centre, it closes on itself)
+    function noiseTex(rows, seed) { const R = rng(seed), N = new Uint8Array(256 * 256 * 4);
+      for (let y = 0; y < rows; y++) for (let x = 0; x < 256; x++) for (let c = 0; c < 4; c++) N[(y * 256 + x) * 4 + c] = Math.floor(R() * 256);
+      for (let y = rows; y < 256; y++) N.copyWithin(y * 1024, (y % rows) * 1024, (y % rows) * 1024 + 1024);
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 256, 256, 0, gl.RGBA, gl.UNSIGNED_BYTE, N);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); return t; }
+    const nzTex = noiseTex(256, 20261203), npTex = noiseTex(8, 977);
+    // ---- where the gas is drawn before it is laid up: its light, and a mask of where the deep field and the opening are
+    const fbo = gl.createFramebuffer(), colTex = gl.createTexture(), mskTex = gl.createTexture(); let gw = 0, gh = 0, budget = 0.95e6;
+    function sizeScene() {
+      const gs = Math.min(1, Math.sqrt(budget / Math.max(1, W * H))), w = Math.max(2, Math.round(W * gs)), h = Math.max(2, Math.round(H * gs)); if (w === gw && h === gh) return;
+      gw = w; gh = h;
+      for (const t of [colTex, mskTex]) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gw, gh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colTex, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, mskTex, 0);
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    const triVao = gl.createVertexArray();
+
+    // ---- its colours: the chosen set's (the white of the middle, lit gas, half light, the outer gas, dust in shadow, the jet's sheath, the deep field, the clouds' lit edge)
+    function colours() {
+      const g = api.grade, mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+      if (g && g.core) return g.core;
+      if (!g || !g.gr || !g.st) return [[1, 0.97, 0.92], [1, 0.8, 0.58], [0.9, 0.36, 0.1], [0.9, 0.03, 0.16], [0.035, 0.008, 0.012], [0.85, 0.6, 0.32], [0.0035, 0.002, 0.004], [1, 0.86, 0.62]];
+      const own = g.coreOwn || g.st[0], lit = g.gr[1], half = mix(g.gr[4], g.gr[2], 0.35);
+      return [g.gr[0], lit, half, own, [0.012 + 0.03 * g.gr[5][0], 0.006 + 0.03 * g.gr[5][1], 0.008 + 0.03 * g.gr[5][2]], mul(mix(g.gr[10], lit, 0.4), 0.85), [0.002 + 0.006 * g.gr[5][0], 0.0016 + 0.006 * g.gr[5][1], 0.0028 + 0.008 * g.gr[5][2]], mix(lit, g.gr[0], 0.25)];
+    }
+    const COL = new Float32Array(colours().flat());
+
+    // ---- the notes in it: the newest, the newer the nearer the middle
+    const n = rec.n | 0, T = rec.t, CH = rec.chat || new Uint8Array(n), DG = rec.deg || new Uint16Array(n), WD = rec.words || new Uint32Array(n), SP = rec.space, order = rec.byDate;
+    const NMAX = 420, list = []; for (let i = n - 1; i >= 0 && list.length < NMAX; i--) { const e = order[i]; if (!CH[e]) list.push(e); }
+    if (list.length < 24) { list.length = 0; for (let i = n - 1; i >= 0 && list.length < NMAX; i--) list.push(order[i]); }      // (a record that is all chats: its newest entries, whatever they are)
+    const NC = list.length, slot = new Map(), R0 = 0.2, R1 = 1.14, nr = new Float32Array(NC), nth = new Float32Array(NC), nh = new Float32Array(NC), nsz = new Float32Array(NC), ncol = new Float32Array(NC * 3);
+    { const R_ = rng(977 + NC), maxD = Math.max(1, ...list.map(e => DG[e]));
+      const deepen = c => { const mx = Math.max(c[0], c[1], c[2], 1e-3), b = c.map(v => v / mx), mn = Math.min(b[0], b[1], b[2]) * 0.8; return b.map(v => Math.pow((v - mn) / (1 - mn), 1.25)); };      // (the colour of a light, not of a paint)
+      list.forEach((e, i) => { slot.set(e, i);
+        const f = NC > 1 ? i / (NC - 1) : 0; nr[i] = i === 0 ? 0 : R0 + (R1 - R0) * Math.pow(f, 0.62) * (0.97 + 0.06 * R_()); nth[i] = i * 2.399963 + 0.5 * (R_() - 0.5) + 1.5 * Math.log(Math.max(nr[i], 0.05));      // sown evenly, and wound a little as the gas is
+        nh[i] = i === 0 ? 0 : (R_() * 2 - 1) * 0.5; nsz[i] = clamp(0.25 * Math.sqrt(DG[e] / maxD) + 0.5 * sstep(40, 900, WD[e]) + 0.25 * (1 - f), 0, 1);
+        const sc = rec.spaces && rec.spaces[SP[e]] ? rec.spaces[SP[e]].rgb : [0.8, 0.8, 0.8], c = deepen(sc); ncol[i * 3] = c[0]; ncol[i * 3 + 1] = c[1]; ncol[i * 3 + 2] = c[2]; }); }
+    const noteVao = gl.createVertexArray(), noteBuf = gl.createBuffer();
+    { const B = new Float32Array(NC * 8); for (let i = 0; i < NC; i++) B.set([nr[i], nth[i], nh[i], nsz[i], ncol[i * 3], ncol[i * 3 + 1], ncol[i * 3 + 2], i === 0 ? 0 : 1], i * 8);      // (the newest note is the white point itself)
+      gl.bindVertexArray(noteVao); gl.bindBuffer(gl.ARRAY_BUFFER, noteBuf); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.bindVertexArray(null); }
+
+    // ---- the links among them, as arcs over the disc: round with it the short way, rising over it and coming down
+    const arcVao = gl.createVertexArray(), arcBuf = gl.createBuffer(); let nArcV = 0, nArcs = 0; const out = new Uint16Array(NC), adjC = Array.from({ length: NC }, () => []);
+    { const L = rec.links || [], V = [], R_ = rng(4099), flare = r => 0.03 + 0.1 * sstep(0.1, 0.9, r), degC = new Uint16Array(NC);
+      for (let k = 0; k + 1 < L.length; k += 2) { const ia = slot.get(L[k]), ib = slot.get(L[k + 1]); if (ia != null && ib != null && ia !== ib) { degC[ia]++; degC[ib]++; } }
+      for (let k = 0; k + 1 < L.length; k += 2) { const ia = slot.get(L[k]), ib = slot.get(L[k + 1]);
+        if (ia == null || ib == null) { if (ia != null) out[ia]++; if (ib != null) out[ib]++; continue; }
+        const i = Math.min(ia, ib), j = Math.max(ia, ib); if (i === j) continue;            // i: the newer of the two
+        let dth = nth[j] - nth[i]; dth -= TAU * Math.round(dth / TAU);
+        const rm = 0.5 * (nr[i] + nr[j]), span = Math.hypot(nr[j] - nr[i], rm * dth), nseg = clamp(Math.ceil(Math.abs(dth) / 0.085 + span / 0.06), 6, 44), lift = 0.03 + 0.13 * Math.min(1, span / 1.1);
+        const ph = R_(), ord = NC > 1 ? i / (NC - 1) : 0, kc = j, c = [0.82 * ncol[kc * 3] + 0.18, 0.82 * ncol[kc * 3 + 1] + 0.16, 0.82 * ncol[kc * 3 + 2] + 0.14], al = (0.035 + 0.6 / (1 + Math.pow(span / 0.32, 3))) * (0.6 + 0.4 * (1 - ord)) * Math.min(1, 3.2 / Math.sqrt(Math.max(degC[i], degC[j])));      // (most links reach a long way round: drawn as strongly as the short ones they would be a ball of wool)
+        const at = t => { const r = Math.max(0.02, nr[i] + (nr[j] - nr[i]) * t + 0.06 * Math.sin(Math.PI * t) * Math.min(1, Math.abs(dth) / 2)); return [r, nth[i] + dth * t, (nh[i] + (nh[j] - nh[i]) * t) * flare(r) + lift * Math.sin(Math.PI * t), t]; };
+        for (let s = 0; s < nseg; s++) { const A = at(s / nseg), B = at((s + 1) / nseg);
+          for (const [side, end] of [[-1, 0], [1, 0], [-1, 1], [1, 0], [1, 1], [-1, 1]]) V.push(A[0], A[1], A[2], A[3], B[0], B[1], B[2], B[3], side, end, ph, ord, c[0], c[1], c[2], al, i, j); }
+        adjC[i].push(j); adjC[j].push(i); nArcs++; }
+      nArcV = V.length / 18;
+      gl.bindVertexArray(arcVao); gl.bindBuffer(gl.ARRAY_BUFFER, arcBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
+      [[0, 4, 0], [1, 4, 16], [2, 4, 32], [3, 4, 48], [4, 2, 64]].forEach(([loc, size, off]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 72, off); }); gl.bindVertexArray(null); }
+
+    // ---- the far stars
+    const farVao = gl.createVertexArray(), farBuf = gl.createBuffer(), NFAR = 1500;
+    { const R_ = rng(8191), B = new Float32Array(NFAR * 8);
+      for (let i = 0; i < NFAR; i++) { const mag = Math.min(1, 0.05 / Math.max(R_(), 0.03)) * (0.35 + 0.65 * R_()), hh = R_(), c = hh < 0.5 ? [1, 0.72 + 0.2 * hh, 0.5 + 0.5 * hh] : [0.72 + 0.4 * (1 - hh), 0.84, 1];
+        B.set([R_() * 2 - 1, R_() * 2 - 1, i < 9 ? 1 : mag, R_(), c[0], c[1], c[2], i < 9 ? 1 : 0], i * 8); }      // (nine of them bright enough to have rays)
+      gl.bindVertexArray(farVao); gl.bindBuffer(gl.ARRAY_BUFFER, farBuf); gl.bufferData(gl.ARRAY_BUFFER, B, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.bindVertexArray(null); }
+
+    // ---- state
+    let gasSig = '', gasAt = -1, W = 0, H = 0, cw = 0, chh = 0, dpr = 1, K = 0, alive = true, t = 40, last = 0, raf = 0, hot = -1, webOn = !!api.web, drawK = webOn ? 1 : 0, webAmt = webOn ? 1 : 0, slow = 0;
+    const turn = { a: 0, b: 0, ta: 0, tb: 0 }, ptr = { x: -1, y: -1, in: false }; let drag = null, dragged = false;
+    function measure() {
+      const r = wrap.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
+      if (w === W && h === H) return false; W = w; H = h; dpr = d; cw = r.width; chh = r.height; canvas.width = W; canvas.height = H; over.width = W; over.height = H; return true;
+    }
+    // how it lies and how large it is, for k of the way in
+    const scaleAt = k => 0.12 + 0.88 * Math.pow(sstep(0.05, 1, k), 1.5);
+    function geo() { const phi = -0.56 + 0.5 * turn.a, inc = clamp(1.1 + turn.b, 0.5, 1.42); return [Math.cos(phi), Math.sin(phi), Math.sin(inc), Math.cos(inc)]; }
+    const S0 = () => 0.44 * Math.min(W, H);
+    function scr(i) {                                           // where note i is, in css px
+      const g = geo(), s = S0() * scaleAt(K), r = nr[i], th = nth[i], h = nh[i] * (0.03 + 0.1 * sstep(0.1, 0.9, r)), u = r * Math.cos(th), v = r * Math.sin(th), q = v * g[3] + h * g[2];
+      return [(W / 2 + s * (u * g[0] - q * g[1])) / dpr, (H - (H / 2 + s * (u * g[1] + q * g[0]))) / dpr];
+    }
+    function pick(x, y) { if (K < 0.6) return -1; let b = -1, bd = 15 * 15; for (let i = 0; i < NC; i++) { const p = scr(i), d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < bd) { bd = d; b = i; } } return b; }
+
+    function setGeo(u, s) { const g = geo(); gl.uniform2f(u.u_c, W / 2, H / 2); gl.uniform1f(u.u_s, s); gl.uniform4f(u.u_geo, g[0], g[1], g[2], g[3]); }
+    function render() {
+      if (!alive || K <= 0.0005) return;
+      measure(); sizeScene();
+      const s = S0() * scaleAt(K), gs = gw / W, g = geo(), sig = [K.toFixed(4), g[0].toFixed(4), g[3].toFixed(4), gw, gh].join('|');
+      // the gas, into its own sheet
+      let u;
+      if (sig !== gasSig || Math.abs(t - gasAt) >= 1 / 24 - 0.002) { gasSig = sig; gasAt = t;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, gw, gh); gl.disable(gl.BLEND); gl.useProgram(sceneP.p); u = sceneP.u;
+      gl.uniform2f(u.u_res, gw, gh); gl.uniform2f(u.u_c, gw / 2, gh / 2); gl.uniform1f(u.u_s, S0() * gs); gl.uniform1f(u.u_sc, scaleAt(K)); gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_k, K); gl.uniform1f(u.u_fs, 1 / gs);
+      gl.uniform4f(u.u_geo, g[0], g[1], g[2], g[3]); gl.uniform3fv(u.u_col, COL);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, nzTex); gl.uniform1i(u.u_noise, 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, npTex); gl.uniform1i(u.u_polar, 1);
+      gl.bindVertexArray(triVao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      // laid up, and over it what is fine
+      gl.bindVertexArray(triVao); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(blitP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, colTex); gl.uniform1i(blitP.u.u_tex, 0); gl.uniform2f(blitP.u.u_res, W, H); gl.uniform1f(blitP.u.u_gain, 1 - 0.52 * webAmt * sstep(0.5, 0.95, K)); gl.drawArrays(gl.TRIANGLES, 0, 3);      // (with the connections drawn, the gas steps back: less light, and the drawing is what is seen)
+      gl.blendFunc(gl.ONE, gl.ONE); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mskTex);
+      gl.useProgram(farP.p); u = farP.u; gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_span, 0.62 * Math.max(W, H) * (0.9 + 0.2 * scaleAt(K))); gl.uniform2f(u.u_off, -turn.a * 0.05 * W, turn.b * 0.05 * H); gl.uniform1i(u.u_mask, 0);
+      gl.bindVertexArray(farVao); gl.drawArrays(gl.POINTS, 0, NFAR);
+      if (webAmt > 0.003 && nArcV) { gl.useProgram(arcP.p); u = arcP.u; setGeo(u, s); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_t, reduced ? 0 : t); gl.uniform1f(u.u_draw, drawK); gl.uniform1f(u.u_amt, 1.5 * webAmt * sstep(0.45, 0.9, K)); gl.uniform1i(u.u_mask, 0);
+        gl.bindVertexArray(arcVao); gl.drawArrays(gl.TRIANGLES, 0, nArcV); }
+      gl.useProgram(noteP.p); u = noteP.u; setGeo(u, s); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_k, sstep(0.3, 1, K)); gl.uniform1f(u.u_dim, webOn ? 0.55 : 1); gl.uniform1i(u.u_mask, 0);
+      gl.bindVertexArray(noteVao); gl.drawArrays(gl.POINTS, 0, NC);
+      gl.bindVertexArray(null);
+      drawOver();
+    }
+
+    // ---- what is written: its corner notes, in the plate's hand, and the name of the note under the pointer
+    function spaced(x, s, px, py, sp, align) { let w = 0; for (const c of s) w += x.measureText(c).width + sp; w -= sp; let cx = align === 'right' ? px - w : align === 'center' ? px - w / 2 : px; for (const c of s) { x.fillText(c, cx, py); cx += x.measureText(c).width + sp; } return w; }
+    const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], dateOf = ms => { const d = new Date(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+    function drawOver() {
+      const x = ox; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const a = sstep(0.82, 1, K); if (a <= 0.003) return;
+      x.textBaseline = 'middle'; x.font = `8.5px ${MONO}`; const sp = 1.53, mg = Math.max(24, Math.min(64, cw * 0.04)); let y = mg + 6;
+      x.fillStyle = `rgba(255,243,228,${(0.82 * a).toFixed(3)})`; spaced(x, 'PLATE I · THE CORE', mg, y, sp); y += 22;
+      x.fillStyle = `rgba(255,243,228,${(0.62 * a).toFixed(3)})`; spaced(x, 'THE HEART OF THE NEBULA: YOUR NEWEST ' + NC + (NC === 1 ? ' NOTE' : ' NOTES') + ', SINCE ' + dateOf(T[list[NC - 1]]).toUpperCase(), mg, y, sp); y += 15;
+      x.fillStyle = `rgba(255,243,228,${(0.42 * a).toFixed(3)})`; spaced(x, 'THE NEWEST IS THE WHITE POINT · THE NEWER A NOTE, THE NEARER IT LIES', mg, y, sp);
+      if (webOn) { x.fillStyle = `rgba(255,184,119,${(0.78 * a).toFixed(3)})`; spaced(x, 'CONNECTIONS · ' + nArcs + ' AMONG THESE NOTES · THE LIGHT RUNS TO THE NEWER', cw - mg, chh - mg - 36, sp, 'right'); }
+      x.fillStyle = `rgba(255,243,228,${(0.4 * a).toFixed(3)})`; spaced(x, 'A NOTE UNDER THE POINTER IS NAMED · A CLICK OPENS IT', cw - mg, chh - mg - 21, sp, 'right'); spaced(x, 'DRAG TO TURN IT · DRAW BACK FOR THE NEBULA', cw - mg, chh - mg - 6, sp, 'right');
+      if (hot >= 0) {
+        const e = list[hot], p = scr(hot), r = 9; x.strokeStyle = `rgba(255,243,228,${(0.9 * a).toFixed(3)})`; x.lineWidth = 1;
+        for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.beginPath(); x.moveTo(p[0] + sx * r, p[1] + sy * (r - 4)); x.lineTo(p[0] + sx * r, p[1] + sy * r); x.lineTo(p[0] + sx * (r - 4), p[1] + sy * r); x.stroke(); }
+        const title = String((rec.title && rec.title(e)) || 'Untitled').toUpperCase(), tt = title.length > 54 ? title.slice(0, 52) + '…' : title, spn = rec.spaces && rec.spaces[SP[e]] ? String(rec.spaces[SP[e]].label).toUpperCase() : '';
+        const l2 = (hot === 0 ? 'THE NEWEST · ' : '') + dateOf(T[e]).toUpperCase() + (spn ? ' · ' + spn : '') + ' · ' + DG[e] + (DG[e] === 1 ? ' LINK' : ' LINKS') + (out[hot] ? ' (' + out[hot] + ' FURTHER BACK)' : '');
+        const right = p[0] > cw * 0.62, tx = p[0] + (right ? -r - 10 : r + 10), al = right ? 'right' : 'left';
+        x.font = `9.5px ${MONO}`;
+        x.fillStyle = 'rgba(0,0,0,0.55)'; let tw = 0; for (const c of tt) tw += x.measureText(c).width + 1.5; x.font = `8.5px ${MONO}`; let tw2 = 0; for (const c of l2) tw2 += x.measureText(c).width + 1.4; const bw = Math.max(tw, tw2) + 14;
+        x.fillRect(right ? tx - bw + 7 : tx - 7, p[1] - 16, bw, 33);
+        x.font = `9.5px ${MONO}`; x.fillStyle = `rgba(255,255,255,${(0.96 * a).toFixed(3)})`; spaced(x, tt, tx, p[1] - 6, 1.5, al);
+        x.font = `8.5px ${MONO}`; x.fillStyle = `rgba(255,243,228,${(0.62 * a).toFixed(3)})`; spaced(x, l2, tx, p[1] + 8, 1.4, al);
+        if (webOn && adjC[hot].length) {                          // with the connections drawn: what it is joined to, each named where it lies (the nearest few, and apart from one another)
+          const done = [[p[0], p[1]]], near = adjC[hot].map(j => [j, scr(j)]).sort((q0, q1) => Math.hypot(q0[1][0] - p[0], q0[1][1] - p[1]) - Math.hypot(q1[1][0] - p[0], q1[1][1] - p[1])); let shown = 0;
+          x.font = `8px ${MONO}`;
+          for (const [j, q] of near) { if (shown >= 7) break; if (done.some(d => Math.abs(d[1] - q[1]) < 13 && Math.abs(d[0] - q[0]) < 190)) continue; done.push(q); shown++;
+            const nm = String((rec.title && rec.title(list[j])) || 'Untitled').toUpperCase(), s2 = nm.length > 30 ? nm.slice(0, 28) + '…' : nm, rt = q[0] > cw * 0.7;
+            x.strokeStyle = `rgba(255,243,228,${(0.7 * a).toFixed(3)})`; x.beginPath(); x.arc(q[0], q[1], 4.5, 0, TAU); x.stroke();
+            x.fillStyle = `rgba(0,0,0,0.5)`; let w2 = 0; for (const c of s2) w2 += x.measureText(c).width + 1.3; x.fillRect(rt ? q[0] - 12 - w2 : q[0] + 8, q[1] - 7, w2 + 6, 14);
+            x.fillStyle = `rgba(255,243,228,${(0.78 * a).toFixed(3)})`; spaced(x, s2, q[0] + (rt ? -10 : 11), q[1], 1.3, rt ? 'right' : 'left'); } }
+      }
+    }
+
+    function frame(now) {
+      raf = 0; if (!alive) return; const raw = last ? now - last : 0, dt = Math.min(0.05, raw / 1000); last = now;
+      if (K <= 0.0005) { last = 0; return; }
+      t += dt;
+      const ea = 1 - Math.exp(-dt / 0.24), tk = sstep(0.55, 0.9, K), wa = (turn.ta + (ptr.in && !drag ? (ptr.x / Math.max(1, cw) - 0.5) * 0.12 : 0)) * tk, wb = (turn.tb + (ptr.in && !drag ? (ptr.y / Math.max(1, chh) - 0.5) * 0.08 : 0)) * tk;
+      turn.a += (wa - turn.a) * ea; turn.b += (wb - turn.b) * ea;
+      webAmt += ((webOn ? 1 : 0) - webAmt) * (1 - Math.exp(-dt / 0.3)); if (webOn && drawK < 1) drawK = Math.min(1, drawK + dt / 2.6); if (!webOn && webAmt < 0.01) drawK = 0;
+      render();
+      slow = raw > 42 ? slow + 1 : Math.max(0, slow - 1); if (slow > 24 && budget > 0.3e6) { budget *= 0.7; slow = 0; gasSig = ''; }      // (a machine it is too much for, going by how long its frames take: a coarser sheet for the gas)
+      schedule();
+    }
+    function schedule() { if (raf || !alive || K <= 0.0005 || document.hidden) return; if (reduced) { raf = requestAnimationFrame(() => { raf = 0; render(); }); return; } raf = requestAnimationFrame(frame); }
+    const onVis = () => { last = 0; schedule(); }; document.addEventListener('visibilitychange', onVis);
+
+    return {
+      /* how far in, as the wheel has it: 0 not there at all (nothing is drawn, nothing costs), 1 there */
+      set(k) { k = clamp(+k || 0, 0, 1); if (k === K) return; const was = K; K = k;
+        if (K > 0.0005 && was <= 0.0005) { canvas.style.display = 'block'; over.style.display = 'block'; last = 0; }
+        if (K <= 0.0005) { canvas.style.display = 'none'; over.style.display = 'none'; hot = -1; turn.a = turn.b = turn.ta = turn.tb = 0; }
+        if (K < 0.6 && hot >= 0) hot = -1;
+        if (reduced || !raf) schedule(); },
+      get k() { return K; },
+      /* the pointer, handed on by the plate while this is what is in view (x, y in css px within it). Returns true if it was a click on a note */
+      pointer(type, x, y) {
+        if (type === 'move') { ptr.x = x; ptr.y = y; ptr.in = true; if (drag) { const dx = x - drag.x, dy = y - drag.y; if (Math.hypot(dx, dy) > 4) dragged = true; turn.ta = clamp(drag.ta + dx / Math.max(1, cw) * 2.2, -1.1, 1.1); turn.tb = clamp(drag.tb + dy / Math.max(1, chh) * 1.1, -0.5, 0.28); } else { const h = pick(x, y); if (h !== hot) { hot = h; wrap.style.cursor = h >= 0 ? 'pointer' : 'grab'; } } schedule(); }
+        else if (type === 'down') { drag = { x, y, ta: turn.ta, tb: turn.tb }; dragged = false; wrap.style.cursor = 'grabbing'; }
+        else if (type === 'up') { const was = drag; drag = null; wrap.style.cursor = hot >= 0 ? 'pointer' : 'grab'; if (was && !dragged) { const h = pick(x, y); if (h >= 0) { try { if (api.seen) api.seen('star'); if (api.open) api.open(list[h]); } catch (e) { /* nothing to open */ } return true; } } }
+        else if (type === 'leave') { ptr.in = false; if (!drag) hot = -1; schedule(); }
+        return false;
+      },
+      web(on) { on = !!on; if (on === webOn) return; webOn = on; if (on) drawK = 0; schedule(); },
+      resize() { if (alive && measure() && K > 0.0005) render(); },
+      stop() { alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; document.removeEventListener('visibilitychange', onVis);
+        try { for (const b of [noteBuf, arcBuf, farBuf]) gl.deleteBuffer(b); for (const v of [noteVao, arcVao, farVao, triVao]) gl.deleteVertexArray(v); for (const tx of [nzTex, npTex, colTex, mskTex]) gl.deleteTexture(tx); gl.deleteFramebuffer(fbo); for (const p of [sceneP, blitP, farP, noteP, arcP]) gl.deleteProgram(p.p); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) { /* gone already */ }
+        canvas.remove(); over.remove(); },
+      _state() { return { K, notes: NC, arcs: nArcs, arcVerts: nArcV, web: webOn, drawK: +drawK.toFixed(3), hot, gw, gh, budget, turn: [+turn.a.toFixed(3), +turn.b.toFixed(3)] }; },
+      _scr: scr, _set(o) { if (o.budget) { budget = o.budget; gasSig = ''; } if (o.t != null) t = o.t; if (o.turn) { turn.a = turn.ta = o.turn[0]; turn.b = turn.tb = o.turn[1]; } if (o.draw != null) drawK = o.draw; if (o.web != null) { webOn = !!o.web; webAmt = webOn ? 1 : 0; } if (o.hot != null) hot = o.hot; gasSig = ''; if (o.k != null) { K = clamp(o.k, 0, 1); canvas.style.display = K > 0.0005 ? 'block' : 'none'; over.style.display = canvas.style.display; } render(); }
+    };
+  }
+  window.WitCore = { mount };
+})();
+
 /* Wit · the far side · PLATE I · THE GALAXY
    The record as a face-on spiral galaxy, drawn as a plate in an atlas. This is the place you arrive at through the eye.
 
@@ -6755,6 +7228,24 @@ void main() {
   if (al < 0.004) discard;
   o = vec4(lit, al);
 }`;
+  /* The connections among the notes in the nebula: each link a ribbon a hair wide, bowed, at the depth of the notes it joins (so it turns as they do).
+     t: how far along it (0 at the newer note). It is drawn in from the newer end, in its turn; once drawn, a light goes along it toward the newer note */
+  const LNK_VS = `#version 300 es
+layout(location = 0) in vec4 a_a; layout(location = 1) in vec4 a_b; layout(location = 2) in vec4 a_m; layout(location = 3) in vec4 a_c;
+uniform vec2 u_view, u_scr, u_res; uniform float u_k, u_dpr; uniform vec4 u_turn; out vec4 v_c; out vec4 v_m;
+vec2 pr(vec3 P){ vec2 xy = vec2(P.x*u_turn.y + P.z*u_turn.x, P.y*u_turn.w + P.z*u_turn.z); return u_scr + vec2(xy.x - u_view.x, u_view.y - xy.y)*u_k*u_dpr; }
+void main(){ vec2 A = pr(a_a.xyz), B = pr(a_b.xyz), d = B - A; float l = max(length(d), 1e-4); vec2 n = vec2(-d.y, d.x)/l;
+  float e = a_m.y; vec2 p = mix(A, B, e) + n*a_m.x*1.15*u_dpr + d/l*(e*2. - 1.)*.5;
+  v_c = a_c; v_m = vec4(a_m.x, mix(a_a.w, a_b.w, e), a_m.z, a_m.w);
+  gl_Position = vec4(p.x/u_res.x*2. - 1., 1. - p.y/u_res.y*2., 0., 1.); }`;
+  const LNK_FS = `#version 300 es
+precision highp float; in vec4 v_c; in vec4 v_m; uniform float u_t, u_draw, u_amt; out vec4 o;
+void main(){ float t = v_m.y, across = smoothstep(1., .2, abs(v_m.x));
+  float head = clamp((u_draw*1.4 - v_m.w)/.4, 0., 1.), drawn = smoothstep(head, head - .05, t)*step(.001, head);
+  float tb = 1. - fract(u_t*.085 + v_m.z), bead = exp(-((t - tb)*(t - tb))/.0012) + .22*exp(-max(t - tb, 0.)/.14)*step(tb, t);
+  float tip = exp(-((t - head)*(t - head))/.003)*step(head, .999)*step(.001, head);
+  float a = (v_c.a*mix(1., .35, t) + bead*(.1 + .55*v_c.a) + tip*(.25 + v_c.a))*drawn*across*u_amt;
+  o = vec4(mix(v_c.rgb, vec3(1., .95, .88), clamp(.5*bead + .6*tip, 0., 1.))*a, 0.); }`;
   const QUAD_VS = `#version 300 es
 in vec2 a; uniform vec4 u_rect; uniform vec2 u_res; uniform vec4 u_uv; out vec2 v_uv;
 void main() { vec2 p = u_rect.xy + a * u_rect.zw; v_uv = u_uv.xy + a * u_uv.zw; gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0); }`;
@@ -6850,6 +7341,10 @@ void main() {
     const mk = pe => { const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block' + (pe ? '' : ';pointer-events:none'); return c; };
     const canvas = mk(true), furn = mk(false), ncap = mk(false), over = mk(false);
     wrap.append(canvas, furn, ncap, over); host.appendChild(wrap); ncap.style.opacity = '0';
+    /* the core: what is at the middle of the nebula. It is a place of its own (places/core.js), laid over this one and led from here: coreK is how far
+       into it the view has gone (0 not at all), and it only ever follows the wheel */
+    let core = null; try { core = window.WitCore ? WitCore.mount(wrap, rec, api) : null; } catch (err) { if (window.console) console.warn('galaxy: the core cannot be drawn here', err); core = null; }
+    let coreK = 0, coreT = 0, webOn = !!api.web, webAmt = webOn ? 1 : 0, webDraw = webOn ? 1 : 0;
     const fctx = furn.getContext('2d'), nctx = ncap.getContext('2d'), octx = over.getContext('2d');
     const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' });
     if (!gl) {
@@ -7109,6 +7604,21 @@ void main() {
       gl.bindVertexArray(spkVao); gl.bindBuffer(gl.ARRAY_BUFFER, spkBuf); gl.bufferData(gl.ARRAY_BUFFER, SB, gl.STATIC_DRAW);
       if (spkP) for (const [name, size, off] of [['a_s', 4, 0], ['a_c', 4, 16]]) { const loc = gl.getAttribLocation(spkP.p, name); if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 32, off); } }
       gl.bindVertexArray(null); }
+    // the connections among the notes in and about the nebula
+    let lnkP = null; try { lnkP = program(gl, LNK_VS, LNK_FS); } catch (err) { lnkP = null; }
+    const lnkVao = gl.createVertexArray(), lnkBuf = gl.createBuffer(); let nLnkV = 0, nLnk = 0;
+    if (lnkP && rec.links) { const inN = new Int32Array(n).fill(-1); const byNew = nucList.slice().sort((a, b) => T[b] - T[a]); byNew.forEach((e, i) => { inN[e] = i; });
+      const zOf = e => eZ(e) * 0.55 * RN * (1 - sstep(1.3 * RN, 2.4 * RN, Math.hypot(ex[e], ey[e]))), V = [], L = rec.links, R_ = rng(60013), NB = Math.max(1, byNew.length - 1);
+      const deepen = c => { const mx = Math.max(c[0], c[1], c[2], 1e-3), b = c.map(v => v / mx), mn = Math.min(b[0], b[1], b[2]) * 0.8; return b.map(v => Math.pow((v - mn) / (1 - mn), 1.25)); };
+      for (let k = 0; k + 1 < L.length && nLnk < 1400; k += 2) { let a = L[k], b = L[k + 1]; if (inN[a] < 0 || inN[b] < 0 || Math.hypot(ex[a], ey[a]) > 1.7 * RN || Math.hypot(ex[b], ey[b]) > 1.7 * RN) continue; if (inN[a] > inN[b]) { const q = a; a = b; b = q; }      // a: the newer of the two
+        const P0 = [ex[a], ey[a], zOf(a)], P1 = [ex[b], ey[b], zOf(b)], dx = P1[0] - P0[0], dy = P1[1] - P0[1], len = Math.hypot(dx, dy); if (len < 1e-6) continue;
+        const bow = 0.2 * len, C = [(P0[0] + P1[0]) / 2 - dy / len * bow, (P0[1] + P1[1]) / 2 + dx / len * bow, (P0[2] + P1[2]) / 2 + 0.32 * len];      // bowed the way the nebula is wound, and lifted toward you
+        const at = t => { const u = 1 - t; return [u * u * P0[0] + 2 * u * t * C[0] + t * t * P1[0], u * u * P0[1] + 2 * u * t * C[1] + t * t * P1[1], u * u * P0[2] + 2 * u * t * C[2] + t * t * P1[2], t]; };
+        const sc = rec.spaces && rec.spaces[rec.space[a]] ? rec.spaces[rec.space[a]].rgb : [0.8, 0.8, 0.8], c0 = deepen(sc), c = [0.45 * c0[0] + 0.55, 0.45 * c0[1] + 0.506, 0.45 * c0[2] + 0.44], ph = R_(), ord = inN[a] / NB, nseg = 14, al = (0.014 + 0.32 / (1 + Math.pow(len / (0.3 * RN), 3))) * (0.6 + 0.4 * (1 - ord));      // (a link between neighbours is a plain line; one that reaches across the nebula, a hair)
+        for (let q = 0; q < nseg; q++) { const A_ = at(q / nseg), B_ = at((q + 1) / nseg); for (const [side, end] of [[-1, 0], [1, 0], [-1, 1], [1, 0], [1, 1], [-1, 1]]) V.push(A_[0], A_[1], A_[2], A_[3], B_[0], B_[1], B_[2], B_[3], side, end, ph, ord, c[0], c[1], c[2], al); }
+        nLnk++; }
+      nLnkV = V.length / 16; gl.bindVertexArray(lnkVao); gl.bindBuffer(gl.ARRAY_BUFFER, lnkBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.STATIC_DRAW);
+      [[0, 4, 0], [1, 4, 16], [2, 4, 32], [3, 4, 48]].forEach(([loc, size, off]) => { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 64, off); }); gl.bindVertexArray(null); }
     const quadVao = gl.createVertexArray(); gl.bindVertexArray(quadVao);
     const qb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, qb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     const ql = gl.getAttribLocation(quadP.p, 'a'); gl.enableVertexAttribArray(ql); gl.vertexAttribPointer(ql, 2, gl.FLOAT, false, 0, 0);
@@ -7454,8 +7964,9 @@ void main() {
       let y = mg + 6; put('PLATE I · THE NEBULA', mg, y, 0.82); y += 22;
       put(`THE NEBULA AT THE MIDDLE: THE NEWEST OF YOUR RECORD, SINCE ${fmtDate(tOfR(RN * 1.4)).toUpperCase()}`, mg, y, 0.62); y += 15;
       for (const s of ['THE NEWEST NOTE AT ITS HEART · ITS FLARES STAND TOWARD THE ARMS:', 'THE LONGER, THE BUSIER THAT SPACE HAS LATELY BEEN']) { put(s, mg, y, 0.42); y += 15; }
+      if (webOn && nLnk) { x.font = font; inked(x, `CONNECTIONS · ${fmtN(nLnk)} AMONG THESE NOTES · THE LIGHT RUNS TO THE NEWER`, cw - mg, chh - mg - 36, css(GOLD, 0.78), 1, SPC, 3); }
       put(`${fmtN(nNuc)} ENTRIES IN IT · THE MOST LINKED NOTES CARRY RAYS`, cw - mg, chh - mg - 21, 0.4, 1);
-      put('DRAG TO TURN IT A LITTLE · DRAW BACK FOR THE GALAXY', cw - mg, chh - mg - 6, 0.4, 1);
+      put(core ? 'DRAG TO TURN IT A LITTLE · GO ON IN AT ITS MIDDLE · DRAW BACK FOR THE GALAXY' : 'DRAG TO TURN IT A LITTLE · DRAW BACK FOR THE GALAXY', cw - mg, chh - mg - 6, 0.4, 1);
     }
     function rebuild() { furnBoxes = drawFurniture(); drawNebCaps(); drawPlate(view); bFade = 1; aFade = 1; octxSig = ''; ovRect = null; }
 
@@ -7482,9 +7993,11 @@ void main() {
       wrap.style.cursor = hover >= 0 ? 'pointer' : 'default';
     }
     const local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+    const inCore = () => !!core && coreK > 0.5;
     function onMove(ev) {
       const [x, y] = local(ev);
       ptr.x = x; ptr.y = y; ptr.in = true;
+      if (inCore()) { if (hover >= 0 || tip) { hover = -1; tip = null; octxSig = ''; } core.pointer('move', x, y); return; }
       if (drag) {
         const dx = x - drag.x, dy = y - drag.y;
         if (!dragged && Math.hypot(dx, dy) > 4) dragged = true;
@@ -7494,8 +8007,9 @@ void main() {
       updateHover();
       if (reduced) render(); else wake();
     }
-    function onDown(ev) { if (ev.button !== undefined && ev.button !== 0) return; const [x, y] = local(ev); drag = { x, y, vx: vt.x, vy: vt.y, ta: turn.ta, tb: turn.tb, turns: nebNow > 0.5 }; dragged = false; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
+    function onDown(ev) { if (ev.button !== undefined && ev.button !== 0) return; const [x, y] = local(ev); if (inCore()) { core.pointer('down', x, y); try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} return; } drag = { x, y, vx: vt.x, vy: vt.y, ta: turn.ta, tb: turn.tb, turns: nebNow > 0.5 }; dragged = false; try { wrap.setPointerCapture(ev.pointerId); } catch (e) {} }
     function onUp(ev) {
+      if (inCore()) { const [x, y] = local(ev); try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {} drag = null; dragged = false; core.pointer('up', x, y); return; }
       const was = drag, moved = dragged; drag = null; dragged = false;
       try { wrap.releasePointerCapture(ev.pointerId); } catch (e) {}
       if (!was || moved || !revealed()) { updateHover(); wake(); return; }
@@ -7503,7 +8017,7 @@ void main() {
       if (tip && tip.kind === 'space') { api.seen && api.seen('space', spaceId(tip.space)); api.go && api.go('nebula', { space: spaceId(tip.space) }); return; }
       if (hover >= 0) { api.open && api.open(hover); api.seen && api.seen('star', hover); }
     }
-    function onLeave() { ptr.in = false; if (!drag) { hover = -1; tip = null; } if (reduced) render(); else wake(); }
+    function onLeave() { ptr.in = false; if (inCore()) core.pointer('leave', 0, 0); if (!drag) { hover = -1; tip = null; } if (reduced) render(); else wake(); }
     let wheelT = 0, outArmed = false, outAcc = 0, hold = false;
     function onWheel(ev) {
       if (!revealed()) return;
@@ -7511,6 +8025,11 @@ void main() {
       const dy = clamp(ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * (ev.ctrlKey ? 8 : 1), -240, 240);      // a pinch on a trackpad comes as the wheel with ctrl, in small steps
       const nowT = performance.now(), fresh = nowT - wheelT > 180; wheelT = nowT;
       if (hold) { if (fresh) hold = false; else return; }                 // the turn of the wheel that brought you in does not carry on into the plate
+      if (core && (coreT > 0 || (dy < 0 && vt.z >= zMaxAt(vt) * 0.995 && Math.hypot(vt.x, vt.y) < 0.6 * RN && nebNow > 0.9))) {
+        /* led by the hand and by nothing else: a wheel coasting on after the fingers have left it takes the view no further, and the view never runs ahead of the wheel */
+        if (api.coast) return;
+        coreT = clamp(coreT - clamp(dy * 0.0009, -0.04, 0.04), Math.max(0, coreK - 0.08), Math.min(1, coreK + 0.08)); wake(); return;
+      }
       const z2 = clamp(vt.z * Math.exp(-dy * 0.0016), 1, zMaxAt(vt));
       if (z2 === vt.z) {
         /* at the whole plate, drawing back further is the way back out through the eye: but only a turn of the wheel begun
@@ -7531,7 +8050,7 @@ void main() {
 
     // ------------------------------------------------ focus
     function focus(a, instant) {
-      a = a || {};
+      a = a || {}; coreT = 0; if (instant || reduced) { coreK = 0; if (core) core.set(0); }
       if (a.e != null && a.e >= 0 && a.e < n && use[a.e]) {
         focusE = a.e | 0; marker = focusE; focusSpace = -1; if (eL[focusE] >= 0) refLane = eL[focusE]; else refLane = refDefault;
         Object.assign(vt, { x: ex[focusE], y: ey[focusE], z: 2.6 });
@@ -7595,6 +8114,13 @@ void main() {
       gl.uniform1f(u.u_g, G); gl.uniform1f(u.u_t, t); gl.uniform1f(u.u_tw, reduced ? 0 : 1); gl.uniform1f(u.u_max, maxPt); gl.uniform1f(u.u_zs, Math.pow(Math.max(1, view.z) / 34, 0.4)); gl.uniform1f(u.u_RN, RN); { const q = tvec(); gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]); }
       gl.uniform1f(u.u_far, 0); gl.bindVertexArray(spkVao); gl.drawArrays(gl.POINTS, 0, nSpk);
     }
+    function drawLinks(G, v, scr) {
+      if (!lnkP || !nLnkV) return; const amt = webAmt * sstep(0.25, 0.7, G) * (1 - sstep(0.25, 0.7, coreK)); if (amt < 0.004) return;
+      gl.useProgram(lnkP.p); const u = lnkP.u, q = tvec();
+      gl.uniform2f(u.u_view, v.x, v.y); gl.uniform2f(u.u_scr, scr[0], scr[1]); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_k, K * v.z); gl.uniform1f(u.u_dpr, dpr); gl.uniform4f(u.u_turn, q[0], q[1], q[2], q[3]);
+      gl.uniform1f(u.u_t, reduced ? 0 : t); gl.uniform1f(u.u_draw, webDraw); gl.uniform1f(u.u_amt, amt);
+      gl.bindVertexArray(lnkVao); gl.drawArrays(gl.TRIANGLES, 0, nLnkV);
+    }
     function drawFar(G) {                                      // the far stars, sharp, at the canvas's own fineness: they move less than the nebula does, and the other way as it is turned
       if (!spkP) return; gl.useProgram(spkP.p); const u = spkP.u, S = 0.8 * Math.max(cw, chh) * Math.pow(Math.max(1, view.z) / 34, 0.35) * dpr;
       gl.uniform2f(u.u_scr, cx * dpr, cy * dpr); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_g, 1); gl.uniform1f(u.u_max, maxPt);
@@ -7610,6 +8136,8 @@ void main() {
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (A.k <= 0) { furn.style.opacity = '0'; ncap.style.opacity = '0'; nebNow = 0; drawOverlay(); return; }
       const G = nebG(); nebNow = G;
+      if (coreK > 0.985) { furn.style.opacity = '0'; ncap.style.opacity = '0'; drawOverlay(); return; }      // the core is all there is: nothing of this is seen
+      const zKeep = view.z; if (coreK > 0) view.z *= Math.exp(1.7 * coreK);      // going on in: the nebula comes by, and is left behind
       const s = 1 / A.dist, gx = A.free ? cx : A.gx, gy = A.free ? cy : A.gy;
       const at = (px, py) => [gx + (px - cx) * s, gy + (py - cy) * s];        // where a point of the plate at rest is drawn now
       // the nebula: there from when the galaxy's lights are out, where the middle of the galaxy is drawn
@@ -7622,6 +8150,7 @@ void main() {
       // far off, each light is fainter and finer (not by the full inverse square: it has to be seen)
       stars(view, [gx * dpr, gy * dpr], Math.pow(view.z, 0.3) * (0.74 + 0.26 * Math.min(1, s)), Math.min(1, 1.18 * Math.pow(s, 0.62)));
       if (gasOn && G > 0.004) drawRays(G);
+      if (gasOn && webAmt > 0.003) { drawLinks(G, view, [gx * dpr, gy * dpr]); gl.blendFunc(gl.ONE, gl.ONE); }
       { const E = st.corners > 0.003 ? edgeBox() : null; if (E && G < 0.98) { stars({ x: 0, y: 0, z: E.s / K }, [E.x * dpr, E.y * dpr], 0.62, 0.42 * st.corners * (1 - sstep(0, 0.4, G)), [Math.cos(BAR), Math.sin(BAR), 1]); gl.blendFunc(gl.ONE, gl.ONE); } }      // (the same lights, from the side)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       if (plateOK && A.ink > 0.003 && G < 0.995) {
@@ -7633,8 +8162,8 @@ void main() {
       }
       if (A.eye && A.k < 0.48) { const e = A.eye, far = Math.hypot(Math.max(e.x, W / dpr - e.x), Math.max(e.y, H / dpr - e.y));      // the light of the eye, over all of it, and the dark that opens in it
         quad(texA, [0, 0, W, H], [0, 0, 1, 1], 1, 3, [e.x * dpr, e.y * dpr, e.rho * dpr, far * dpr], [A.k, reduced ? 0 : t]); }
-      furn.style.opacity = String(st.corners * (1 - sstep(0, 0.4, G))); ncap.style.opacity = G > 0.6 ? sstep(0.6, 1, G).toFixed(3) : '0';      // one set of corner notes goes before the other comes
-      gl.bindVertexArray(null);
+      furn.style.opacity = String(st.corners * (1 - sstep(0, 0.4, G))); ncap.style.opacity = G > 0.6 ? (sstep(0.6, 1, G) * (1 - sstep(0.02, 0.3, coreK))).toFixed(3) : '0';      // one set of corner notes goes before the other comes
+      gl.bindVertexArray(null); view.z = zKeep;
       drawOverlay();
     }
 
@@ -7732,7 +8261,11 @@ void main() {
       const parMove = Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > 0.0006 || Math.abs(wantA - turn.a) + Math.abs(wantB - turn.b) > 0.0004;
       turn.a += (wantA - turn.a) * tf; turn.b += (wantB - turn.b) * tf; if (Math.abs(turn.a) < 1e-5 && !wantA) turn.a = 0; if (Math.abs(turn.b) < 1e-5 && !wantB) turn.b = 0;
       if (parMove && nebNow > 0.004) octxSig = '';
-      const busy = revealDirty || moving || (nebNow > 0.004 && parMove) || (A.k > 0 && A.k < 1) || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
+      let coreMove = false;
+      if (core) { if (coreK !== coreT) { coreK += clamp((coreT - coreK) * (1 - Math.exp(-dt * 9)), -1.1 * dt, 1.1 * dt); if (Math.abs(coreT - coreK) < 0.0008) coreK = coreT; coreMove = true; core.set(coreK); if (coreK > 0.3 && (hover >= 0 || tip)) { hover = -1; tip = null; octxSig = ''; } }
+        else if (coreK > 0 && coreK < 0.02 && !coreT) { coreK = 0; core.set(0); coreMove = true; } }
+      { const wT = webOn ? 1 : 0; if (Math.abs(wT - webAmt) > 0.002) { webAmt += (wT - webAmt) * (1 - Math.exp(-dt / 0.3)); coreMove = true; } else webAmt = wT; if (webOn && webDraw < 1) { webDraw = Math.min(1, webDraw + dt / 2.4); coreMove = true; } if (!webOn && webAmt < 0.01) webDraw = 0; }
+      const busy = coreMove || revealDirty || moving || (nebNow > 0.004 && parMove) || (A.k > 0 && A.k < 1) || Math.abs(bT - bFade) > 0.004 || Math.abs(1 - aFade) > 0.004 || plateStale;
       if (busy || sinceDraw >= 1 / 24 - 0.004) { render(); sinceDraw = 0; revealDirty = false; }
       schedule();
     }
@@ -7750,7 +8283,7 @@ void main() {
 
     return {
       stop() {
-        alive = false; if (raf) cancelAnimationFrame(raf); raf = 0;
+        alive = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { if (core) core.stop(); } catch (e) {}
         if (ro) ro.disconnect(); window.removeEventListener('resize', onWin); document.removeEventListener('visibilitychange', onVis);
         wrap.removeEventListener('pointermove', onMove); wrap.removeEventListener('pointerdown', onDown); wrap.removeEventListener('pointerup', onUp);
         wrap.removeEventListener('pointercancel', onUp); wrap.removeEventListener('pointerleave', onLeave); wrap.removeEventListener('wheel', onWheel);
@@ -7758,8 +8291,11 @@ void main() {
         try { gl.deleteBuffer(sb); gl.deleteBuffer(qb); gl.deleteVertexArray(starVao); gl.deleteVertexArray(quadVao); for (const tx of [siteTex, texA, texB]) gl.deleteTexture(tx); gl.deleteProgram(starP.p); gl.deleteProgram(quadP.p); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) {}
         wrap.remove();
       },
-      resize() { if (alive && measure()) render(); },
+      resize() { if (alive && measure()) { render(); if (core) core.resize(); } },
       focus(a) { focus(a, false); },
+      /* Connections, turned on or off on the sheet: the links among the notes in the nebula, and among those in the core */
+      web(on) { on = !!on; if (on === webOn) return; webOn = on; if (on) webDraw = 0; if (core) core.web(on); drawNebCaps(); wake(); },
+      _core: () => core, _coreK(k) { coreT = coreK = clamp(k, 0, 1); if (core) core.set(coreK); render(); return coreK; }, _web: () => ({ on: webOn, links: nLnk, verts: nLnkV, amt: +webAmt.toFixed(3), draw: +webDraw.toFixed(3) }),
       // opened from the panel, or from another plate: it draws itself in where it is
       reveal(k) { setReveal(k); octxSig = ''; revealDirty = true; if (reduced || !raf) { render(); revealDirty = false; } },
       // on the way in through the eye: k as the wheel has it, and the eye as it is on the screen now ({ x, y, r, f, bx, by } in css px: its dark opening and the bottom of it; r 0 once there is nothing of the eye left)
@@ -14548,7 +15084,7 @@ function randomView() {
   $$('.navlist [data-page]').forEach(b => b.addEventListener('click', () => { setPage(b.dataset.page); if (b.dataset.page === 'brain' && !st.open) openBrain(); }));
   { const wb = $('#webBtn'), set = on => { st.web = !!on; wb.setAttribute('aria-pressed', String(st.web)); wb.title = st.web ? 'Showing every connection. Click to show them only for what is selected' : 'Show every connection'; };
     let w0 = false; try { w0 = localStorage.getItem('wit.web') === '1'; } catch (e) { /* not kept */ } set(w0);
-    wb.addEventListener('click', () => { set(!st.web); try { localStorage.setItem('wit.web', st.web ? '1' : '0'); } catch (e) { /* this visit only */ } buildLinks(); }); }
+    wb.addEventListener('click', () => { set(!st.web); try { localStorage.setItem('wit.web', st.web ? '1' : '0'); } catch (e) { /* this visit only */ } buildLinks(); try { if (typeof Far === 'object' && Far && Far.web) Far.web(st.web); } catch (e) { /* no place open */ } }); }
   $('#lookBtn').addEventListener('click', openLook); $('#lookClose').addEventListener('click', () => { $('#lookDlg').hidden = true; });
   $('#lookDlg').addEventListener('mousedown', e => { if (e.target.id === 'lookDlg') e.target.hidden = true; });
   $('#lockBtn').addEventListener('click', () => { setPage('brain'); closeBrain(); });
