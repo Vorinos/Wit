@@ -3383,7 +3383,7 @@ void place(vec4 clip, float s, vec3 col, float occ, float cap){
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
-uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uOpenE, uOpen, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
+uniform float uPx, uPxW, uDim, uSel, uHov, uGrow, uRef, uBurst, uSwirl, uSpan, uIO, uT, uFocus, uAper, uScanY, uGain, uFigGain, uOcc, uK, uHot, uRefD, uFoc, uOpenE, uOpen, uMark, uDp, uCap, uLeave, uThin; uniform vec4 uNest; uniform vec3 uNestA; uniform vec2 uRefP, uDisc; uniform float uPass, uBirth, uSeed, uRefQ, uTint, uIn, uRev, uDsv, uCalm; uniform vec3 uRamp[7]; uniform vec4 uWd; uniform float uWe;
 float sgh(float i, float j){ return fract(sin(i*127.1 + j*311.7)*43758.5453); }
 float sgn(float x, float j){ float i = floor(x), f = fract(x); f = f*f*(3. - 2.*f); return mix(sgh(mod(i, 7.), j), sgh(mod(i + 1., 7.), j), f); }
 float signalAt(float u, float sw, float T){ float s = 0.;
@@ -3440,7 +3440,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float sf = max(aMeta.x, .3)*uPx*pow(clamp(refp/max(dist, .001), .3, 2.2), .45)*1.4*pow(zd, mix(.3, .8, anch))*mix(1., uMark, anch);        // where only a handful of entries are left, each is drawn as a world from the start
   /* closer than about twice, a point no longer grows as fast as the view closes in: it stays a point, and burns brighter, since fewer of them share a pixel. An entry's first point grows faster, until it is a mark that can be read */
   float sfig = sb*uNest.w*uPxW/refp*min(zk, 2.2)*pow(zd, mix(.3, .8, anch));
-  float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k);
+  float s = mix(sf, sfig, body); vec3 col = mix(dc*uGain*(.72 + .56*fract(seed*7.31))*(1. + step(.5, kind)*.7)*mix(1., bst, .6), cb, body)*mix(uDim, 1., k*mix(1., uHot, uCalm*dk));      // (in the whirl all of it is at the dimmed level, and what is lit is what a choice lifts out of it)
   float dust = dk*(1. - anch), star = dk*anch, lng = clamp((aMeta.x - 1.5)/.6, 0., 1.);                       // in the whirl an entry's own points are fine dust beside it, and the entry is the star: most are pinpoints, and the longer the entry the larger and brighter its star
   s *= mix(1., (.46 + 1.2*lng*lng)*(1. + .45*pow(zd/3., 1.1)), star)*(1. - .5*dust)*mix(1., pow(min(refp/max(dist, .001), 1.), .6), dk);      // (a star is seen larger, the nearer the view: by the end of the wheel some 150 px across) col *= mix(1., .85 + 1.5*lng, star)*(1. - .45*dust)*(1. + .2*dk*(1. - wx)*(1. - wx));
   if (dk > 0.) {                                                               // in the whirl: what comes up from the body lights the stars it passes (the same signal the cloud shows), and a few burn far brighter than the rest, as a few do on the brain
@@ -3449,6 +3449,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
     float hotS = step(.975, seed)*dk*(1. - star); col *= 1. + 2.6*hotS*(.7 + .3*sin(uT*(.8 + seed*2.2) + seed*40.)); col = mix(col, vec3(max(col.r, max(col.g, col.b))), .3*hotS); s *= 1. + .45*hotS;
   }
   float air = fly*max(uPass, dz*(uDisc.y - uDisc.x)); s = min(s*(1. - .3*air), mix(1e3, 4.5*uDp, smoothstep(.1, .45, air))); float pk = mix(mix(1., mix(uLeave, smoothstep(0., .22, t), born), inn)*mix(1., uLeave, lv), uSeed, mine*(1. - born)); col *= 1. - .35*air;                                              // on its way through a passage a point is fine dust, so the way stays clear
+  col *= mix(1., 1./mix(uDim, 1., k*mix(1., uHot, uCalm*dk)), star*uCalm*(1. - uHot)*smoothstep(8.*uDp, 28.*uDp, s));      // a star closed in on is at its full light
   float hot = uHot*step(.5, k); col *= 1. + hot*5.*body + hot*.5; s *= 1. + hot*.6*body;                      // while only some are lit, those stand out of the body like lamps
   if (aLit > 1.5) { col = mix(col, vec3(1.), .5)*2.4 + .04; s = max(s, 1.4)*1.8; }
   col = mix(col, vec3(1.), grow*.7)*(1. + grow*2.); s *= 1. + grow*1.5;
@@ -4043,7 +4044,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
     gl.uniform1f(u.uOpenE, U.openE == null ? -1 : U.openE); gl.uniform1f(u.uOpen, U.open || 0);
-    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); if (u.uPS && U.stc) gl.uniform3fv(u.uPS, U.stc); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
+    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uCalm, U.calm || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); if (u.uPS && U.stc) gl.uniform3fv(u.uPS, U.stc); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
   /* the lights, spread and brought to the screen */
@@ -4158,7 +4159,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     }
     const light = LIGHT && U.light > 0.5;
     sizePost(light); gl.bindFramebuffer(gl.FRAMEBUFFER, post.scene.fb); gl.viewport(0, 0, W, Hh);
-    const keep = first ? 0 : light ? U.trail * 0.8 : U.trail, gainT = (light && keep > 0.01 ? 1 - keep : 1) * (1 - 0.4 * (U.webK || 0));      // lights add up, so while a trail is kept each frame adds only its share
+    const keep = first ? 0 : light ? U.trail * 0.8 : U.trail, gainT = (light && keep > 0.01 ? 1 - keep : 1) * (1 - 0.25 * (U.webK || 0));      // lights add up, so while a trail is kept each frame adds only its share
     if (keep > 0.01) { gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); quad(FADE); gl.uniform4f(FADE.u.uCol, 0, 0, 0, keep); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }      // what was there thins toward nothing
     else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     first = false;
@@ -4568,6 +4569,7 @@ document.body.classList.toggle('glass', st.glass !== false);
 const TRANS = [['flow', 'Flow'], ['readout', 'Read-out'], ['plain', 'Plain']], setTrans = v => { st.trans = v; try { localStorage.setItem('wit.trans', v); } catch (e) { /* kept for this visit only */ } };
 /* Light or points. Light is every point as a small light, with the figure as a body of glass around them; it needs a
    dark sheet to shine on and a graphics card that can add lights up, and where either is missing the points are drawn */
+function calmOn() { return !!cur.inner && cur.form === 'brain' && lightOn(); }      // the whirl, in the light look: the sheet is as it is round a selection
 function lightOn() { return st.draw === 'light' && !!R.light && !theme().ink; }
 function setDraw(v) { st.draw = v === 'points' ? 'points' : 'light'; try { localStorage.setItem('wit.draw', st.draw); } catch (e) { /* kept for this visit only */ } if (S.rec) { layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); } propSig = ''; syncChrome(); }
 const setGlass = v => { st.glass = !!v; document.body.classList.toggle('glass', st.glass); try { localStorage.setItem('wit.glass', st.glass ? '1' : '0'); } catch (e) { /* kept for this visit only */ } };
@@ -4892,13 +4894,22 @@ function buildLinks() {
     const p = es[i] * 3, q = es[j] * 3, dx = to[q] - to[p], dy = to[q + 1] - to[p + 1], dz = to[q + 2] - to[p + 2], hu = (Math.atan2(dy, dx) / TAU + 1.25 + dz * 0.05) % 1, c = ink ? [0.1 + 0.5 * Math.abs(hu * 2 - 1), 0.08, 0.12 + 0.1 * Math.abs(hu * 2 - 1)] : hsl(hu * 360, 0.95, 0.62);
     pos.push(to[p], to[p + 1], to[p + 2], to[q], to[q + 1], to[q + 2]); col.push(c[0], c[1], c[2], a * 0.3, c[0], c[1], c[2], a);
   };
+  const WEBA = 3.2;
+  const arc = (i, j, a) => {
+    const p = es[i] * 3, q = es[j] * 3, C = lay.whirl.c, x0 = to[p] - C[0], z0 = to[p + 2] - C[2], x1 = to[q] - C[0], z1 = to[q + 2] - C[2], r0 = Math.hypot(x0, z0), r1 = Math.hypot(x1, z1), t0 = Math.atan2(z0, x0);
+    let dt = Math.atan2(z1, x1) - t0; dt -= TAU * Math.round(dt / TAU);
+    const n = Math.max(1, Math.min(28, Math.ceil(Math.abs(dt) / 0.1))), dx = to[q] - to[p], dy = to[q + 1] - to[p + 1], dz = to[q + 2] - to[p + 2], hu = (Math.atan2(dy, dx) / TAU + 1.25 + dz * 0.05) % 1, c = hsl(hu * 360, 0.95, 0.62);
+    let px = to[p], py = to[p + 1], pz = to[p + 2];
+    for (let k = 1; k <= n; k++) { const t = k / n, r = r0 + (r1 - r0) * t, th = t0 + dt * t, x = C[0] + r * Math.cos(th), z = C[2] + r * Math.sin(th), y = to[p + 1] + dy * t;
+      pos.push(px, py, pz, x, y, z); col.push(c[0], c[1], c[2], a * (0.3 + 0.7 * (k - 1) / n), c[0], c[1], c[2], a * (0.3 + 0.7 * t)); px = x; py = y; pz = z; }
+  };
   if (st.web && sel < 0) {                                  // every connection, fine, each end in its own colour; the more an entry is linked the fainter each of its links, so a hub is not a blot
     const fdW = Store.field(cur.colorBy), gcW = Store.fieldColours(cur.colorBy, theme(), cur.palette), G0 = [0.8, 0.8, 0.8], RW = lay.whirl ? lay.whirl.R : Math.max(0.2, (lay.bounds && lay.bounds.r) || 1), a0 = (ink ? 0.3 : 0.09) * Math.min(1, Math.sqrt(4000 / Math.max(1, L.length)));
     for (let k = 0; k < L.length; k++) { const i = L[k][0], j = L[k][1]; if (!vis[i] || !vis[j]) continue;
       const p = es[i] * 3, q = es[j] * 3, ll = Math.hypot(to[q] - to[p], to[q + 1] - to[p + 1], to[q + 2] - to[p + 2]) / RW;      // (a link that reaches right across is fainter than one between neighbours: near things are what a web is made of)
-      const a = a0 * Math.min(1, 4.5 / Math.sqrt(Math.max(S.adj[i].length, S.adj[j].length))) / (1 + 6 * ll * ll), ci = gcW[fdW.of[i]] || G0, cj = gcW[fdW.of[j]] || G0;
-      pos.push(to[p], to[p + 1], to[p + 2], to[q], to[q + 1], to[q + 2]); col.push(ci[0], ci[1], ci[2], a, cj[0], cj[1], cj[2], a); }
-  } else if (all) for (let k = 0; k < L.length; k++) { const i = L[k][0], j = L[k][1], deg = S.adj[i].length; if (!vis[i] || !vis[j] || deg < S.hubMin || i === sel || j === sel) continue; const lit = litE[i] && litE[j]; add(i, j, (lit ? (ink ? 0.3 : 0.12) : 0.008) * Math.min(1, 9 / Math.sqrt(deg))); }
+      const a = a0 * Math.min(1, 4.5 / Math.sqrt(Math.max(S.adj[i].length, S.adj[j].length))) / (1 + (st.webArc ? Math.pow(ll / 0.3, 2) : Math.pow(ll / 0.09, 3))), ci = gcW[fdW.of[i]] || G0, cj = gcW[fdW.of[j]] || G0;
+      (st.webArc && lay.whirl ? arc : add)(i, j, a * WEBA * (st.webArc || 1)); }
+  } else if (all) for (let k = 0; k < L.length; k++) { const i = L[k][0], j = L[k][1], deg = S.adj[i].length; if (!vis[i] || !vis[j] || deg < S.hubMin || i === sel || j === sel) continue; const lit = (U.hot || !calmOn()) && litE[i] && litE[j]; add(i, j, (lit ? (ink ? 0.3 : 0.12) : 0.008) * Math.min(1, 9 / Math.sqrt(deg))); }
   if (sel >= 0 && vis[sel]) { const a = Math.min(0.9, 5 / Math.sqrt(Math.max(1, S.adj[sel].length))); for (const j of S.adj[sel]) if (vis[j]) add(sel, j, a); }
   R.setLines('link', pos.length ? new Float32Array(pos) : null, pos.length ? new Float32Array(col) : null);
 }
@@ -4978,7 +4989,7 @@ function frame(ms) {
         U.camR[0] = view[0] * ax; U.camR[1] = view[4] * ax; U.camR[2] = view[8] * ax; U.camU[0] = view[1] * tf; U.camU[1] = view[5] * tf; U.camU[2] = view[9] * tf; U.camF[0] = -view[2]; U.camF[1] = -view[6]; U.camF[2] = -view[10]; U.camS[0] = shift[0]; U.camS[1] = shift[1]; }
       U.bodyH += ((human ? on : 0) - U.bodyH) * ku; U.bodyS += ((human ? 0 : on) - U.bodyS) * ku; if (on > 0) bodyFor(human);
       const lo = human ? Anatomy.feet : Anatomy.tail, sc = (t / 8.5) % 1; U.scanY = REDUCED || !lay.scaf ? -1e3 : lo - 1 + (Anatomy.crown - lo + 2.5) * Math.min(1, sc * 1.35);
-      U.linkK = (st.sel >= 0 || st.web ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? smooth(0.75, 1, Dive.innerK) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
+      U.linkK = (st.sel >= 0 || st.web || calmOn() ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? smooth(0.75, 1, Dive.innerK) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku; U.calm = (U.calm || 0) + ((calmOn() ? 1 : 0) - (U.calm || 0)) * ku;
       if (slow > 50 && scale <= 0.72 && !(U.lod > 1)) { U.lod = 2; slow = 0; }
       /* a card that still cannot keep up is given the points instead, for this visit */
       if (slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
@@ -4987,7 +4998,7 @@ function frame(ms) {
     U.scaffold += (st.scaffold * (lay.scaf || 0) * 0.42 - U.scaffold) * ku;
     /* lines crowd together when the shape is small on screen, so they are drawn fainter from far off and stronger close up */
     U.webK = (U.webK || 0) + ((st.web && st.sel < 0 ? 1 : 0) - (U.webK || 0)) * ku;
-    U.links += ((st.sel >= 0 || st.web ? 1 : st.links * (cur.form === 'brain' ? 0.5 : lay.flat ? 0.4 : 0.3)) * clamp(Math.pow(fitDist / cam.d, 1.3), 0.5, 5) - U.links) * ku; U.guides = 1;
+    U.links += ((st.sel >= 0 || st.web || calmOn() ? 1 : st.links * (cur.form === 'brain' ? 0.5 : lay.flat ? 0.4 : 0.3)) * clamp(Math.pow(fitDist / cam.d, 1.3), 0.5, 5) - U.links) * ku; U.guides = 1;
     U.trail = R.mix < 1 && !REDUCED && U.scrub == null ? (U.trailK || 0.76) : 0; U.glare += (st.glare - U.glare) * ku; U.chars = st.trans === 'readout' ? 1 : 0; U.hov = st.hov; U.dim = theme().ink ? 0.16 : 0.11;
     if (st.playing) { playT += dt / playDur; U.range[0] = -1; U.range[1] = playT; if (playT >= 1.03) stopPlay(true); else if ((ms | 0) % 3 === 0) { drawTimeline(); playTick(); } }
     else U.grow += (0 - U.grow) * ku;
