@@ -8512,8 +8512,9 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       alloc(tex, W, H, true); for (const t of gA) alloc(t, W4, H4, true); for (const t of gB) alloc(t, W8, H8, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return true; }
 
     // ---- the view: about a point (piv), from a direction (yaw, pit), at a distance (d). What is asked for (g*) is come to smoothly
-    const DMAX = 4.6, DMIN = 0.1, FOV = 0.66;
-    const v = { yaw: 0.4, pit: 0.23, d: 3.2, piv: [0, -0.05, 0] }, gv = { yaw: 0.4, pit: 0.23, d: 3.2, piv: [0, -0.05, 0] };
+    const DMIN = 0.1, FOV = 0.66;
+    const fit = () => 1.6 / Math.sin(Math.min(FOV, 2 * Math.atan(Math.tan(FOV / 2) * (W / Math.max(1, H)))) / 2) * 1.04, dmax = () => fit() * 1.35;      // fit: the distance from which the whole cube is in the window, whichever way it is turned
+    const v = { yaw: 0.4, pit: 0.23, d: 3.2, piv: [0, 0, 0] }, gv = { yaw: 0.4, pit: 0.23, d: 3.2, piv: [0, 0, 0] };
     const VP = new Float32Array(16); let eye = [0, 0, 1], px = 1;
     function camera() {
       const cp = Math.cos(v.pit), f = [-cp * Math.sin(v.yaw), -Math.sin(v.pit), -cp * Math.cos(v.yaw)]; eye = [v.piv[0] - f[0] * v.d, v.piv[1] - f[1] * v.d, v.piv[2] - f[2] * v.d];
@@ -8586,11 +8587,11 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     function onLeave() { if (!drag && hot >= 0) { hot = -1; wake(); } }
     function onDbl(ev) { const [x, y] = local(ev), h = pick(x, y); if (h < 0) return; gv.piv = [P[h * 3], P[h * 3 + 1], P[h * 3 + 2]]; gv.d = Math.min(gv.d, 0.55); idle = 0; wake(); }
     function onWheel(ev) { ev.preventDefault(); ev.stopPropagation(); const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * (ev.ctrlKey ? 8 : 1); if (!dy) return; idle = 0;
-      if (dy > 0 && gv.d >= DMAX - 1e-4) { if (api.coast) return; outAcc += dy; if (outAcc > 320 && api.back) { outAcc = 0; api.back(); } return; } outAcc = 0;
-      const d2 = clamp(gv.d * Math.exp(clamp(dy, -240, 240) * 0.0013), DMIN, DMAX), k = 1 - d2 / gv.d;
+      if (dy > 0 && gv.d >= dmax() - 1e-4) { if (api.coast) return; outAcc += dy; if (outAcc > 320 && api.back) { outAcc = 0; api.back(); } return; } outAcc = 0;
+      const d2 = clamp(gv.d * Math.exp(clamp(dy, -240, 240) * 0.0013), DMIN, dmax()), k = 1 - d2 / gv.d;
       if (k > 0) { const [x, y] = local(ev), c = camera(), nx = (x / cw * 2 - 1) * Math.tan(FOV / 2) * (cw / chh), ny = (1 - y / chh * 2) * Math.tan(FOV / 2);      // going in: toward what is under the pointer
         for (let i = 0; i < 3; i++) gv.piv[i] = clamp(gv.piv[i] + (c.r[i] * nx + c.u[i] * ny) * gv.d * k * 0.9, -1.2, 1.2); }
-      else { const back = sstep(0.8, DMAX, d2) * 0.5 * -k * 4; for (let i = 0; i < 3; i++) gv.piv[i] += ((i === 1 ? -0.04 : 0) - gv.piv[i]) * clamp(back, 0, 1); }      // drawing back: it comes to the middle again
+      else { const back = sstep(0.8, fit(), d2) * 0.5 * -k * 4; for (let i = 0; i < 3; i++) gv.piv[i] += ((i === 1 ? -0.04 : 0) - gv.piv[i]) * clamp(back, 0, 1); }      // drawing back: it comes to the middle again
       gv.d = d2; wake(); }
     wrap.addEventListener('pointerdown', onDown); wrap.addEventListener('pointermove', onMove); wrap.addEventListener('pointerup', onUp); wrap.addEventListener('pointercancel', onUp); wrap.addEventListener('pointerleave', onLeave); wrap.addEventListener('dblclick', onDbl); wrap.addEventListener('wheel', onWheel, { passive: false }); wrap.addEventListener('contextmenu', ev => ev.preventDefault());
 
@@ -8602,13 +8603,13 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       render(); if (!document.hidden) raf = requestAnimationFrame(frame); }
     function wake() { if (!raf && alive) { if (reduced) { v.yaw = gv.yaw; v.pit = gv.pit; v.d = gv.d; v.piv = gv.piv.slice(); raf = requestAnimationFrame(() => { raf = 0; render(); }); } else raf = requestAnimationFrame(frame); } }
     const onVis = () => { last = 0; wake(); }; document.addEventListener('visibilitychange', onVis);
-    measure(); render(); wake();
+    measure(); v.d = gv.d = fit(); render(); wake();
     return {
       stop() { alive = false; if (raf) cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis);
         try { for (const b of [ptBuf, ndBuf, lnBuf]) gl.deleteBuffer(b); for (const a of [ptVao, ndVao, lnVao, triVao]) gl.deleteVertexArray(a); for (const tx of [tex, ...gA, ...gB]) gl.deleteTexture(tx); gl.deleteFramebuffer(fbo); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) { /* gone already */ } wrap.remove(); },
-      resize() { if (alive && measure()) render(); },
+      resize() { if (alive && measure()) { if (gv.d > dmax()) gv.d = v.d = dmax(); render(); } },
       web(on) { webOn = !!on; wake(); },
-      focus() { gv.yaw = 0.4; gv.pit = 0.23; gv.d = 3.2; gv.piv = [0, -0.05, 0]; wake(); },
+      focus() { gv.yaw = 0.4; gv.pit = 0.23; gv.d = fit(); gv.piv = [0, 0, 0]; wake(); },
       _set(o) { if (o.lod) { lod = o.lod; slow = -1e9; } for (const k of ['yaw', 'pit', 'd']) if (o[k] != null) v[k] = gv[k] = o[k]; if (o.piv) { v.piv = o.piv.slice(); gv.piv = o.piv.slice(); } if (o.hot != null) hot = o.hot; if (o.web != null) { webOn = !!o.web; flow = webOn ? 1 : 0; } if (o.t != null) t = o.t; idle = -1e9; render(); },
       _state() { return { lod, grains: nG, notes: n, links: nL, knots: K, threads: nE, folders: nF, hdr, d: +v.d.toFixed(3), yaw: +v.yaw.toFixed(3), pit: +v.pit.toFixed(3), hot, web: webOn }; }, _pos: e => [P[e * 3], P[e * 3 + 1], P[e * 3 + 2]], _proj: proj
     };
