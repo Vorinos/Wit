@@ -2411,7 +2411,6 @@ const THEMES = [
   { id: 'cobalt', name: 'Cobalt', bg: '#131c78', fg: '#eef1ff', ink: 0, areas: ['#ffffff', '#9fb4ff', '#ffd9f0', '#7fe3ff', '#ffe6a8', '#c7b6ff', '#d8e2ff', '#ff9fc0', '#9ff0d6', '#b3c4ff', '#e9d2ff', '#a8f0ff'] }
 ];
 const SPECTRUM = ['#ff4b5c', '#ff9838', '#ffd640', '#62e06a', '#35d3c3', '#4a98ff', '#8c79ff', '#e274ff', '#ff78b6', '#b5ee4a', '#57c6ff', '#ffb18a'];
-const PALETTES = [['opal', 'Opal'], ['tract', 'Tract'], ['aurora', 'Aurora'], ['spectrum', 'Spectrum'], ['areas', 'Areas'], ['quiet', 'Quiet']];
 /* the band of colour the light in the Ask box is made of (boxfx.js), as a palette: a group takes a place on the band,
    and its points run a little way along it and pale toward its edge, so a group is a soft gradient and not one flat colour */
 const AUR = [[0.10, 0.70, 0.60], [0.50, 0.63, 0.82], [0.62, 0.53, 0.82], [0.78, 0.44, 0.74], [0.82, 0.38, 0.40], [0.88, 0.58, 0.30], [0.38, 0.68, 0.40]];
@@ -2424,6 +2423,75 @@ const OPL = [[0.36, 0.90, 1.0], [0.34, 0.60, 1.0], [0.56, 0.48, 1.0], [0.84, 0.4
 const OPLV = [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]];
 function tract(s, veil, opal) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = opal ? (veil ? OPLV : OPL) : veil ? TRAV : TRA, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 function aurora(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), L = veil ? AURV : AUR, a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
+
+/* The sets of colour (Appearance, Colours). Each is a whole grade, not a list of swatches:
+     band  seven colours for the groups, of one lightness, walked so that the largest groups stand furthest apart. A star's gas, a link and an arm of the plate take them
+     gr    the whirl's own: the eye's heart, its rim, the light thinning away from it, the breath of a third colour, light through thin dust, thick dust,
+           the old stars' light, the young stars' light, beads of glowing gas, clusters, the signal. (Light, so these are low and pure)
+     st    what its stars are built on: the two colours their gas leans to, their arcs, their sparks; and how far a star's own colour is stripped of its white,
+           how far deepened, and the share of the stars that have their gas in the arcs' colour; and how far a star's tone may stand from its space's
+     age   the plate's light by age, new to old; gold: its bulge and bar */
+const PAL = {
+  andromeda: { name: 'Andromeda',
+    band: [[1, 0.86, 0.7], [1, 0.68, 0.45], [0.98, 0.5, 0.42], [0.86, 0.42, 0.24], [0.7, 0.52, 0.86], [0.45, 0.6, 0.98], [0.62, 0.84, 1]],
+    gr: [[1, 0.96, 0.9], [1, 0.84, 0.7], [1, 0.55, 0.36], [0.5, 0.34, 0.62], [0.95, 0.44, 0.13], [0.2, 0.09, 0.05], [1, 0.62, 0.42], [0.3, 0.44, 0.86], [0.95, 0.05, 0.16], [0.5, 0.66, 1], [1, 0.8, 0.46]],
+    st: [[0.06, 0.2, 0.95], [1, 0.36, 0.1], [1, 0.12, 0.34], [1, 0.55, 0.2], [0.92, 1.5, 0.16], [0.45, 0, 0]],
+    age: [[0, [0.7, 0.83, 1]], [0.2, [0.9, 0.94, 1]], [0.5, [1, 0.95, 0.88]], [1, [1, 0.79, 0.58]]],
+    gold: [1, 0.722, 0.467] },
+  opal: { name: 'Opal',
+    band: [[0.36, 0.9, 1.0], [0.34, 0.6, 1.0], [0.56, 0.48, 1.0], [0.84, 0.46, 1.0], [1.0, 0.48, 0.72], [1.0, 0.64, 0.4], [1.0, 0.87, 0.54]],
+    bandV: [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]],
+    gr: [[1, 0.97, 0.94], [1, 0.86, 0.78], [0.95, 0.5, 0.64], [0.5, 0.36, 0.9], [0.9, 0.36, 0.62], [0.1, 0.05, 0.16], [1, 0.62, 0.52], [0.25, 0.5, 0.95], [0.2, 0.85, 0.95], [0.62, 0.52, 1], [1, 0.87, 0.62]],
+    st: [[0.05, 0.22, 1], [0.5, 0.06, 0.95], [0.95, 0.06, 0.6], [1, 0.36, 0.08], [0.92, 1.8, 0.18], [0.55, 0, 0]],
+    age: [[0, [0.62, 0.88, 1]], [0.25, [0.78, 0.72, 1]], [0.6, [1, 0.74, 0.86]], [1, [1, 0.84, 0.6]]],
+    gold: [1, 0.8, 0.6] },
+  spectrum: { name: 'Spectrum',
+    band: [[1, 0.3, 0.36], [1, 0.6, 0.22], [1, 0.84, 0.25], [0.38, 0.88, 0.42], [0.2, 0.83, 0.76], [0.29, 0.6, 1], [0.55, 0.47, 1]],
+    gr: [[1, 0.98, 0.94], [1, 0.9, 0.6], [1, 0.3, 0.36], [0.15, 0.85, 0.45], [1, 0.4, 0.12], [0.12, 0.03, 0.1], [1, 0.6, 0.15], [0.34, 0.3, 1], [1, 0.1, 0.5], [0.3, 0.85, 1], [1, 0.92, 0.4]],
+    st: [[0.05, 0.3, 1], [1, 0.2, 0.1], [1, 0.1, 0.55], [1, 0.8, 0.15], [0.92, 1.5, 0.1], [0.3, 0, 0]],
+    age: [[0, [0.6, 0.75, 1]], [0.3, [0.7, 1, 0.8]], [0.6, [1, 0.9, 0.5]], [1, [1, 0.55, 0.4]]],
+    gold: [1, 0.8, 0.4] },
+  hubble: { name: 'Hubble',
+    band: [[0.98, 0.8, 0.42], [0.92, 0.6, 0.24], [0.8, 0.4, 0.22], [0.4, 0.66, 0.58], [0.26, 0.7, 0.72], [0.3, 0.52, 0.86], [0.6, 0.8, 0.92]],
+    gr: [[1, 0.97, 0.88], [1, 0.86, 0.55], [0.95, 0.55, 0.18], [0.2, 0.55, 0.5], [0.85, 0.4, 0.1], [0.14, 0.07, 0.03], [1, 0.66, 0.3], [0.08, 0.5, 0.6], [0.2, 0.8, 0.85], [0.55, 0.8, 1], [1, 0.85, 0.5]],
+    st: [[0.0, 0.42, 0.6], [1, 0.5, 0.06], [0.05, 0.2, 0.9], [1, 0.75, 0.35], [0.92, 1.5, 0.16], [0.4, 0, 0]],
+    age: [[0, [0.55, 0.85, 0.9]], [0.3, [0.8, 0.9, 0.8]], [0.6, [1, 0.85, 0.55]], [1, [0.9, 0.55, 0.3]]],
+    gold: [1, 0.78, 0.4] },
+  garnet: { name: 'Garnet',
+    band: [[1, 0.8, 0.66], [1, 0.6, 0.36], [0.98, 0.36, 0.3], [0.86, 0.22, 0.36], [0.66, 0.24, 0.52], [0.46, 0.36, 0.7], [0.5, 0.62, 0.86]],
+    gr: [[1, 0.92, 0.82], [1, 0.68, 0.46], [1, 0.26, 0.12], [0.55, 0.14, 0.4], [0.9, 0.16, 0.08], [0.16, 0.03, 0.03], [1, 0.36, 0.22], [0.42, 0.28, 0.72], [1, 0.08, 0.2], [0.62, 0.62, 1], [1, 0.66, 0.36]],
+    st: [[0.85, 0.03, 0.1], [0.2, 0.12, 0.8], [1, 0.45, 0.08], [1, 0.8, 0.55], [0.92, 1.8, 0.16], [0.45, 0, 0]],
+    age: [[0, [0.7, 0.72, 1]], [0.25, [1, 0.8, 0.8]], [0.6, [1, 0.6, 0.45]], [1, [0.9, 0.3, 0.3]]],
+    gold: [1, 0.6, 0.4] },
+  glacier: { name: 'Glacier',
+    band: [[0.86, 0.94, 1], [0.62, 0.84, 1], [0.42, 0.68, 1], [0.3, 0.5, 0.96], [0.42, 0.42, 0.9], [0.6, 0.56, 0.86], [0.78, 0.82, 0.9]],
+    gr: [[0.94, 0.98, 1], [0.75, 0.88, 1], [0.3, 0.55, 1], [0.4, 0.38, 0.85], [0.2, 0.4, 0.75], [0.03, 0.05, 0.12], [0.7, 0.8, 1], [0.15, 0.35, 0.95], [0.7, 0.9, 1], [0.8, 0.9, 1], [0.8, 0.92, 1]],
+    st: [[0.03, 0.16, 1], [0.1, 0.6, 1], [0.4, 0.25, 1], [0.8, 0.95, 1], [0.9, 1.4, 0.16], [0.5, 0, 0]],
+    age: [[0, [0.9, 0.96, 1]], [0.3, [0.65, 0.82, 1]], [0.7, [0.42, 0.6, 1]], [1, [0.5, 0.5, 0.9]]],
+    gold: [0.8, 0.9, 1] },
+  aurora: { name: 'Aurora',
+    band: [[0.56, 1, 0.62], [0.3, 0.92, 0.74], [0.24, 0.74, 0.86], [0.36, 0.52, 0.96], [0.6, 0.42, 0.96], [0.88, 0.4, 0.8], [1, 0.5, 0.56]],
+    gr: [[0.95, 1, 0.93], [0.66, 1, 0.7], [0.12, 0.85, 0.42], [0.5, 0.25, 0.9], [0.1, 0.62, 0.5], [0.02, 0.07, 0.1], [0.25, 0.9, 0.5], [0.45, 0.28, 0.95], [1, 0.2, 0.5], [0.5, 0.9, 1], [0.7, 1, 0.8]],
+    st: [[0.02, 0.8, 0.3], [0.4, 0.1, 0.95], [1, 0.12, 0.5], [0.7, 1, 0.8], [0.92, 1.8, 0.14], [0.5, 0, 0]],
+    age: [[0, [0.6, 1, 0.7]], [0.3, [0.4, 0.9, 0.85]], [0.65, [0.55, 0.5, 1]], [1, [0.95, 0.45, 0.7]]],
+    gold: [0.7, 1, 0.75] },
+  nocturne: { name: 'Nocturne',
+    band: [[0.9, 0.84, 1], [0.74, 0.62, 1], [0.58, 0.46, 0.98], [0.4, 0.4, 0.96], [0.32, 0.56, 0.96], [0.8, 0.5, 0.9], [1, 0.8, 0.56]],
+    gr: [[0.95, 0.93, 1], [0.82, 0.76, 1], [0.55, 0.35, 0.95], [0.2, 0.25, 0.8], [0.5, 0.25, 0.8], [0.05, 0.03, 0.14], [0.75, 0.55, 1], [0.2, 0.25, 0.9], [1, 0.72, 0.35], [0.7, 0.7, 1], [1, 0.8, 0.55]],
+    st: [[0.3, 0.06, 0.95], [0.04, 0.12, 0.9], [1, 0.6, 0.15], [1, 0.85, 0.6], [0.92, 1.5, 0.16], [0.5, 0, 0]],
+    age: [[0, [0.6, 0.7, 1]], [0.3, [0.75, 0.6, 1]], [0.65, [0.9, 0.7, 1]], [1, [1, 0.8, 0.6]]],
+    gold: [0.86, 0.78, 1] },
+  silver: { name: 'Silver',
+    span: 6.6,
+    band: [[0.96, 0.95, 0.92], [0.84, 0.84, 0.84], [0.7, 0.71, 0.73], [0.58, 0.6, 0.64], [0.47, 0.49, 0.54], [0.8, 0.76, 0.7], [1, 0.8, 0.46]],
+    gr: [[1, 1, 0.98], [0.95, 0.94, 0.9], [0.7, 0.7, 0.72], [0.45, 0.46, 0.5], [0.45, 0.44, 0.42], [0.06, 0.06, 0.06], [0.85, 0.83, 0.78], [0.6, 0.64, 0.72], [1, 0.55, 0.3], [0.9, 0.92, 1], [1, 0.9, 0.75]],
+    st: [[0.6, 0.66, 0.8], [0.34, 0.38, 0.5], [0.3, 0.46, 0.9], [1, 0.6, 0.3], [0.45, 1.2, 0.0], [0.6, 0, 0]],
+    age: [[0, [0.95, 0.97, 1]], [0.4, [0.85, 0.85, 0.85]], [0.8, [0.7, 0.68, 0.64]], [1, [0.6, 0.56, 0.5]]],
+    gold: [1, 0.8, 0.6] }
+};
+Object.keys(PAL).forEach(k => { const P = PAL[k]; if (!P.bandV) P.bandV = P.band.map(c => c.map(x => Math.pow(x, 1.9) * 0.68)); P.grF = new Float32Array(P.gr.flat()); P.stF = new Float32Array(P.st.flat()); });
+const PALETTES = Object.keys(PAL).map(k => [k, PAL[k].name]);
+function palBand(pal, s, veil) { const P = PAL[pal] || PAL.opal, L = veil ? P.bandV : P.band; s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f = s - Math.floor(s), a = L[i], b = L[(i + 1) % 7]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; }
 
 const YEAR_RAMP = ['#4a38ff', '#8f3bff', '#e3249c', '#ff2a3c', '#ff7a18', '#ffc21c', '#fff2a8'].map(hex);
 
@@ -2537,9 +2605,9 @@ const Store = (function () {
     const key = id + '|' + theme.id + '|' + pal; if (cacheC.has(key)) return cacheC.get(key);
     const fd = field(id), F = fd.F, fg = hex(theme.fg), out = new Array(fd.vals.length);
     const list = pal === 'spectrum' ? SPECTRUM : theme.areas, rank = fd.vals.map((v, i) => i).sort((a, b) => fd.vals[b].pts - fd.vals[a].pts);
-    if (pal === 'aurora' || pal === 'tract' || pal === 'opal') {
-      const band = new Float32Array(fd.vals.length).fill(-1), dk = theme.ink, tr = pal === 'tract' || pal === 'opal', span = tr ? 5.6 : 4.3;
-      const at = (vi, s, r) => { band[vi] = s; const c = tr ? tract(s, dk, pal === 'opal') : aurora(s, dk), k = dk && !tr ? 0.7 : 1, l = dk || tr ? 0 : (r % 2 ? 0.2 : 0.06); out[vi] = [lerp(c[0], 1, l) * k, lerp(c[1], 1, l) * k, lerp(c[2], 1, l) * k]; };
+    if (pal !== 'spectrum') {
+      const band = new Float32Array(fd.vals.length).fill(-1), dk = theme.ink, tr = true, span = (PAL[pal] && PAL[pal].span) || 5.6;
+      const at = (vi, s, r) => { band[vi] = s; const c = palBand(pal, s, dk), k = dk && !tr ? 0.7 : 1, l = dk || tr ? 0 : (r % 2 ? 0.2 : 0.06); out[vi] = [lerp(c[0], 1, l) * k, lerp(c[1], 1, l) * k, lerp(c[2], 1, l) * k]; };
       if (id === 'none') at(0, 1.3, 0);
       else if (F.cyc) fd.vals.forEach((v, i) => at(i, 7 * v.ord / F.cyc, 0));                                       // round a clock, round the band
       else if (F.time) { const a = fd.vals[0].ord, b = fd.vals[fd.vals.length - 1].ord; fd.vals.forEach((v, i) => at(i, b === a ? 2 : tr ? 5.5 * (1 - (v.ord - a) / (b - a)) : 5.2 * (v.ord - a) / (b - a), 0)); }   // through time: cool to warm, never round into green
@@ -2557,9 +2625,9 @@ const Store = (function () {
   function colours(v, theme) {
     const M = S.model, fd = field(v.colorBy), gc = fieldColours(v.colorBy, theme, v.palette), col = new Float32Array(M.N * 3), R = mulberry(31), fg = hex(theme.fg), bg = hex(theme.bg);
     const under = v.form === 'brain' && S.notes && S.records;    // on the figure the record hangs dimmer beneath the notes
-    const tr = v.palette === 'tract' || v.palette === 'opal', fibre = typeof lightOn === 'function' && lightOn();
-    const aur = (v.palette === 'aurora' || tr) && gc.band ? gc.band : null, reach = tr ? 0.55 : v.form === 'brain' ? 0.4 : 0.75, dk = theme.ink;
-    const aurAt = (s, p, flat) => { if (s < 0) return flat; const sj = s + (M.r1[p] - 0.5) * reach + (M.r2[p] - 0.5) * 0.3, q = tr ? tract(Math.max(0, sj), dk, v.palette === 'opal') : aurora(sj, dk), pale = dk || tr ? 0 : (fibre ? 0.12 : 0.03 + 0.3) * M.r3[p] * M.r3[p], k = dk && !tr ? 0.7 : 1; return [lerp(q[0], 1, pale) * k, lerp(q[1], 1, pale) * k, lerp(q[2], 1, pale) * k]; };
+    const tr = v.palette !== 'spectrum', fibre = typeof lightOn === 'function' && lightOn();
+    const aur = tr && gc.band ? gc.band : null, reach = tr ? 0.55 : v.form === 'brain' ? 0.4 : 0.75, dk = theme.ink;
+    const aurAt = (s, p, flat) => { if (s < 0) return flat; const sj = s + (M.r1[p] - 0.5) * reach + (M.r2[p] - 0.5) * 0.3, q = palBand(v.palette, Math.max(0, sj), dk), pale = dk || tr ? 0 : (fibre ? 0.12 : 0.03 + 0.3) * M.r3[p] * M.r3[p], k = dk && !tr ? 0.7 : 1; return [lerp(q[0], 1, pale) * k, lerp(q[1], 1, pale) * k, lerp(q[2], 1, pale) * k]; };
     for (let p = 0; p < M.P; p++) {
       const e = M.pEntry[p], c = aur ? aurAt(aur[fd.of[e]], p, gc[fd.of[e]]) : gc[fd.of[e]], anchor = M.meta[p * 4 + 3] > 0.5, q = R(), dimmed = under && S.layer[e];
       let w = q < (dimmed ? 0.1 : 0.2) ? 0.55 + 0.4 * R() : anchor ? 0.28 : 0.05 * R(), b = anchor ? 1 : 0.62 + 0.38 * R();
@@ -3349,7 +3417,7 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   float wx = pow(clamp((length(pf.xz - uWd.xz)/uWd.w - .1)/.9, 0., 1.), .8);
   vec3 dc = mix(aColFrom, aColTo, t); dc = mix(dc, ramp(wx), uTint*dk); dc = mix(dc, dc*dc, .75);
   if (dk > 0.) { float dm = max(dc.r, max(dc.g, dc.b)), tv = clamp(.5 - 1.1*(dc.r - dc.b)/max(dm, 1e-3) + .5*(fract(seed*23.71) - .5), 0., 1.);      /* in the whirl a star has the colour of its heat: what was a warm colour is a cool star (orange, yellow), what was a cool colour a hot one (white, blue-white) */
-    dc = mix(dc, (tv < .5 ? mix(vec3(1., .5, .22), vec3(1., .86, .68), tv/.5) : mix(vec3(1., .95, .9), vec3(.6, .74, 1.), (tv - .5)/.5))*dm, .9*dk); }                 // the colours are kept as they look; light is added up as it is
+    dc = mix(dc, (tv < .5 ? mix(vec3(1., .5, .22), vec3(1., .86, .68), tv/.5) : mix(vec3(1., .95, .9), vec3(.6, .74, 1.), (tv - .5)/.5))*dm, .9*dk*.5*(1. - step(.5, aMeta.w)*step(aMeta.w, 1.5))); }      // (a star keeps its own colour: its gas is drawn in it)                 // the colours are kept as they look; light is added up as it is
   bool hide = aLit < -.5 || kind > 1.5 || aDate < uRange.x || aDate > uRange.y;
   float k = max(clamp(aLit, 0., 1.), lv), grow = smoothstep(uRange.y - .03, uRange.y, aDate)*uGrow;
   dc = mix(mix(dc, vec3(dot(dc, vec3(.333))), .6), dc, k);
@@ -3415,7 +3483,7 @@ varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
   gCoc = 1. - uIn;
   place(clip, min(size*uNest.w*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), mix(1e3, 1.8, uIn)), col*uA*min(pow(zd, .45), 5.), 0., 96.);
 }`;
-  const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT, vLk; uniform float uDq, uGlyph, uPlate;
+  const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT, vLk; uniform float uDq, uGlyph, uPlate; uniform vec3 uPS[6];
 float hs(float n){ return fract(sin(n*12.9898)*43758.5453); }
 /* A star, come close to: what is left round a star that has thrown off its shell. Hot gas filling the shell (blue), the shell itself broken
    into knots drawn out away from the star (orange), an arc where the shell runs into what lies round it (pink), and the star at its heart.
@@ -3434,25 +3502,33 @@ vec3 nvO(vec3 P, vec4 t){ float y = P.y*t.z + P.z*t.w, z = -P.y*t.w + P.z*t.z; r
 vec3 nvV(vec3 O, vec4 t){ float x = O.x*t.x + O.z*t.y, z = -O.x*t.y + O.z*t.x; return vec3(x, O.y*t.z - z*t.w, O.y*t.w + z*t.z); }      // and back
 float nvr(float n, float k){ return pow(clamp(1. - abs(2.*n - 1.), 0., 1.), k); }
 vec3 pal4(float x, vec3 a, vec3 b, vec3 c, vec3 d){ x = fract(x)*4.; float i = floor(x), f = x - i; f = f*f*(3. - 2.*f); return i < .5 ? mix(a, b, f) : i < 1.5 ? mix(b, c, f) : i < 2.5 ? mix(c, d, f) : mix(d, a, f); }
-vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 look, vec3 hcol){      // (hcol: the colour of the star at its heart)
+vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 look, vec3 hcol, vec3 base, vec3 pA, vec3 pB, vec3 pArc, vec3 pSpark, vec3 pK, vec3 pQ){      // (hcol: the colour of the star at its heart; base: its own colour; pA, pB, pArc, pSpark: the colours of the set chosen; pK: how far its own colour is stripped of white, how far deepened, the share of the other kind; pQ.x: how far a star's tone may stand from its space's, in turns of hue)
   const float RS = .46;                                           // the shell's radius in the mark: room left round it for the longer shapes and for what is thrown out
   float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
   float hA = nvh(vec2(sd, 3.)), hB = nvh(vec2(sd, 7.)), hC = nvh(vec2(sd, 13.)), hD = nvh(vec2(sd, 21.)), hE = nvh(vec2(sd, 31.)), hF = nvh(vec2(sd, 47.)), fam = nvh(vec2(sd, 61.)), shp = nvh(vec2(sd, 71.)), hG = nvh(vec2(sd, 83.));
   vec2 p0 = vec2(cr*ps.x + sr*ps.y, cr*ps.y - sr*ps.x)/RS;        // in shell radii, each turned its own way
   float r0 = length(p0), edge = smoothstep(1., .86, length(ps)), fine = smoothstep(.3, .1, px);      // (fine: how much of its fine parts the view can show: none under some 3 px of shell, all over 10)
 
-  /* ---- its colours: the colours such things are photographed in. About half are of the blue-violet kind, each its own tone of it; the rest the teal of oxygen,
-     the red of hydrogen, a deep orange, a sea green, a cobalt. Each is two colours, one toward its middle and one toward its edge */
-  float tn = clamp(.5 + ((hA + hB + hC)/3. - .5)*1.7, 0., 1.);
-  vec3 cG = tn < .5 ? mix(vec3(.01, .15, .95), vec3(.1, .04, .95), tn/.5) : mix(vec3(.1, .04, .95), vec3(.42, .04, .9), (tn - .5)/.5);
-  vec3 cG2 = tn < .5 ? vec3(.34, .04, .92) : vec3(.02, .2, .95), cH = mix(vec3(.3, .58, 1.), vec3(.56, .46, 1.), tn), cA = mix(vec3(.95, .06, .66), vec3(.66, .12, 1.), hE), cK = mix(vec3(1., .32, .05), vec3(1., .24, .2), hF);
-  if (fam > .5) {
-    if (fam < .63)      { cG = mix(vec3(0., .36, .8), vec3(.01, .5, .62), hA);   cG2 = vec3(.03, .14, .9);  cH = vec3(.4, .85, 1.);  cA = vec3(1., .5, .1);    cK = vec3(1., .13, .1); }      // teal, with red knots and a gold arc
-    else if (fam < .75) { cG = mix(vec3(.78, .02, .1), vec3(.86, .04, .26), hA); cG2 = vec3(.3, .03, .6);   cH = vec3(1., .6, .6);   cA = vec3(.2, .55, 1.);   cK = vec3(1., .78, .45); }     // the red of hydrogen, violet toward its edge, pale gold knots, a blue arc
-    else if (fam < .84) { cG = mix(vec3(.9, .2, .02), vec3(.95, .3, .02), hA);   cG2 = vec3(.7, .03, .05);  cH = vec3(1., .8, .6);   cA = vec3(.7, .1, .9);    cK = vec3(.55, .75, 1.); }     // deep orange, red toward its edge, blue-white knots
-    else if (fam < .92) { cG = mix(vec3(.01, .46, .34), vec3(.02, .52, .5), hA); cG2 = vec3(0., .25, .75);  cH = vec3(.6, 1., .9);   cA = vec3(1., .26, .5);   cK = vec3(1., .55, .12); }     // sea green, blue toward its edge, gold knots, a rose arc
-    else                { cG = mix(vec3(.03, .22, .95), vec3(.08, .34, 1.), hA); cG2 = vec3(.0, .45, .8);   cH = vec3(.6, .8, 1.);   cA = vec3(1., .2, .2);    cK = vec3(1., .6, .3); }       // cobalt, with a red arc
-  }
+  /* ---- its colours. Its own colour (that of its space, under the colours chosen) is the colour of its gas: stripped of its white and deepened, since it is
+     the colour of a light and not of a paint, and each star a tone of its own of it, leaning to the nearer of the two colours the chosen set is built on.
+     Toward its edge the gas goes over to a neighbour of that colour: the other of the two where that is one, else the nearer, else a deeper tone of its own.
+     (Colours far apart are never mixed in the gas: light of opposite colours adds up to a pale nothing.) The far colours are for what is thin and sharp:
+     its arcs and its sparks are the set's, in whichever of its colours stands off from the gas. A share of the stars are of the other kind, with gas in
+     the colour the rest have their arcs in */
+  bool oth = fam > 1. - pK.z;
+  vec3 bn = base/max(max(base.r, max(base.g, base.b)), 1e-3); float mn = min(bn.r, min(bn.g, bn.b));
+  bn = pow((bn - mn*pK.x)/(1. - mn*pK.x), vec3(pK.y));
+  { float an = (nvh(vec2(sd, 97.)) - .5)*2.*pQ.x, ca = cos(an), sn = sin(an); const vec3 gk = vec3(.57735);      // each star a tone of its own: its colour turned a little round the grey
+    bn = max(bn*ca + cross(gk, bn)*sn + gk*dot(gk, bn)*(1. - ca), 0.); bn /= max(max(bn.r, max(bn.g, bn.b)), 1e-3); }
+  if (oth) bn = pArc;
+  vec3 bnn = normalize(bn + 1e-3); float dA = distance(bnn, normalize(pA + 1e-3)), dB = distance(bnn, normalize(pB + 1e-3));
+  vec3 pFar = dA > dB ? pA : pB, pNear = dA > dB ? pB : pA;
+  float tn = clamp(.5 + ((hA + hB + hC)/3. - .5)*1.7, 0., 1.), kNe = smoothstep(1., .35, min(dA, dB)), kFa = smoothstep(1.1, .9, max(dA, dB));
+  vec3 cG = mix(bn, pNear, (.1 + .45*tn)*kNe); cG /= max(max(cG.r, max(cG.g, cG.b)), 1e-3);
+  mn = min(cG.r, min(cG.g, cG.b)); cG = (cG - mn*.5*pK.x)/(1. - mn*.5*pK.x);
+  vec3 cG2 = mix(mix(pow(cG, vec3(2.2)), pNear, .6*kNe), pFar, kFa), cH = mix(cG, vec3(1.), .4), cGn = normalize(cG + 1e-3);
+  vec3 cA = mix(pFar, oth ? pSpark : pArc, smoothstep(.35, .7, distance(cGn, normalize((oth ? pSpark : pArc) + 1e-3)))); cA = mix(cA, pFar, .3*hE*(1. - kFa));
+  vec3 cK = mix(mix(pFar, vec3(1.), .4), pSpark, smoothstep(.35, .7, distance(cGn, normalize(pSpark + 1e-3)))); cK = mix(cK, vec3(1.), .2*hF);
 
   /* It is the same thing at every size. Far off it is a point: the star, and the colour of its shell too close round it to be told apart */
   float hcore = 1.4*exp(-r0*r0/max(.0009, .6*px*px)) + .5*exp(-r0*r0/max(.0045, 2.*px*px));
@@ -3553,7 +3629,7 @@ void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) 
   float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
   if (vBk.z > 20.) {                             // a star of the whirl: what is left round a star that has thrown off its shell, at whatever size the view has it
     float S = vG.x, aW = min(.55 + .45*uDq, S/7.), mx = max(vCol.r, max(vCol.g, vCol.b)), lum = clamp(.0054*S*S/(aW*aW)/6., 0., 1.), Rc = S*.5/uDq;      // (a faint far one is as faint as it was)
-    vec3 rem = remnant(vec2(q.x, -q.y), Rc, vG.z, vG.w, vT.y, vT.x, vLk, mix(vec3(1., .97, .95), vCol/max(mx, 1e-4), mix(.55, .12, smoothstep(3., 14., Rc))))*lum*min(mx/.8, 1.4);
+    vec3 rem = remnant(vec2(q.x, -q.y), Rc, vG.z, vG.w, vT.y, vT.x, vLk, mix(vec3(1., .97, .95), vCol/max(mx, 1e-4), mix(.55, .12, smoothstep(3., 14., Rc))), vCol, uPS[0], uPS[1], uPS[2], uPS[3], uPS[4], uPS[5])*lum*min(mx/.8, 1.4);
     gl_FragColor = vec4(rem, vBk.y*min(.3*max(rem.r, max(rem.g, rem.b)), .4)); return; }      // (light: what is behind it is seen through it)
   if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
     float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
@@ -3660,7 +3736,7 @@ void main(){
   }
   vec3 pw = uNest.xyz + uNest.w*(p - uNestA); vD = length(uEye - pw)/uNest.w;
   gl_Position = uVP*vec4(pw, 1.); }`;
-  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift, uLid; uniform vec3 uWA, uWB; uniform float uArmA[17]; uniform sampler2D uFilm;
+  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift, uLid; uniform vec3 uWA, uWB, uGr[11]; uniform float uArmA[17]; uniform sampler2D uFilm;
 /* What comes up the nerves from the body does not stop at the skull: it goes on up the stem, out of the eye, and a
    way along the flow, a different part of it each time. u: how far along that way a place is (below 0 the stem and the
    throat; above 0 the log of how far out from the eye it lies). sw: which line of the flow. */
@@ -3693,12 +3769,12 @@ void main(){
     float t1 = fw(vec2(rh2*2.1 + wv2*1.5 + 11. - uT*.006, sw*12. + wv2*1.1), 12.), t2 = fw(vec2(rh2*6.4 + wv2*2.2 + 3. - uT*.03, sw*48. + wv2*1.8), 48.), fi2 = fw(vec2(rh2*4.5 + wv2*1.8, sw*24. + wv2*1.5), 24.);
     float kq = (1. - stem)*smoothstep(.14, .8, qq), tx = mix(1., (.5 + .2*(.5 + .5*smoothstep(.3, .75, t1)) + .34*t2 + .45*pow(1. - abs(2.*fi2 - 1.), 3.))/.95, kq);      // all of the flow's grain at the rim, none of it at the heart
     float dq2 = pow(1. - abs(2.*fw(vec2(rh2*3. + wv2*1.6 + 51., sw*24. + wv2*1.7), 24.) - 1.), 9.), dq3 = pow(1. - abs(2.*fw(vec2(rh2*6. + wv2*2.2 + 77., sw*48. + wv2*2.), 48.) - 1.), 9.), du2 = (smoothstep(.3, .9, dq2) + .5*smoothstep(.35, .9, dq3))*kq*smoothstep(.4, 1., qq);      // threads of it, fine, and finer
-    vec3 ec = mix(vec3(1., .96, .9), vec3(1., .84, .7), smoothstep(.08, .95, qq))*(.8 + .8*exp(-qq*qq/.14))*tx;      // a warm white at the heart, the rim's peach at the rim
-    ec *= mix(vec3(1.), vec3(.96, .55, .25), min(.7*du2, .85));                                                           // the rim's dust, thin, the light coming through it burnt orange
+    vec3 ec = mix(uGr[0], uGr[1], smoothstep(.08, .95, qq))*(.8 + .8*exp(-qq*qq/.14))*tx;      // a warm white at the heart, the rim's peach at the rim
+    ec *= mix(vec3(1.), uGr[4], min(.7*du2, .85));                                                           // the rim's dust, thin, the light coming through it burnt orange
     gl_FragColor = vec4(ec*uK*.9*grain*la, la); return; }      // the lid on the eye: drawn last, it puts out everything inside it
   if (vS.x > 0.) {                                                                                          // the stem: a warm thread, and the body's signals coming up it
     float sgt = signalAt(-.9 - vS.x, 0., uT), fb = fw(vec2(vS.x*7., vP.y/6.2831853*6.), 6.);
-    vec3 tc = mix(uWB, vec3(1., .78, .42), .55)*(.006 + .03*fb) + vec3(1., .76, .4)*sgt*(.22 + .5*fb);      // hardly there until a signal is on it: it is a way, not a string
+    vec3 tc = mix(uWB, uGr[10], .55)*(.006 + .03*fb) + uGr[10]*sgt*(.22 + .5*fb);      // hardly there until a signal is on it: it is a way, not a string
     gl_FragColor = vec4(tc*vS.y*uK*smoothstep(1., .82, vS.x)*smoothstep(.15, .5, uForm)*grain, 0.); return; }
   if (uLift != 0. && q < 1.7) discard;
   float prof = 0., ua = .5;                                                                                 // where the arms of stars lie: the cloud gathers a little under them (ua: how far across its arm, from the outer edge to the inner)
@@ -3713,8 +3789,8 @@ void main(){
   hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5. + .2*dr.x, sw*3. + wv + .16*dr.y), 3.));
   float hB = fl(vec2(rho*1.2 + 9. + .26*dr.y, sw*6. + wv*.6 - .2*dr.x), 6.), hC = fl(vec2(rho*1.7 + 14. - .24*dr.x, sw*4. + wv*.8 + .22*dr.y), 4.);
   /* its light is starlight and nothing else: the young stars' light, blue-white (no bluer than a star can be), and the old stars', warm */
-  vec3 cA = mix(vec3(.2, .32, .78), vec3(.4, .54, .95), smoothstep(.42, .62, hB));
-  vec3 cB = mix(vec3(1., .58, .4), vec3(1., .78, .62), smoothstep(.46, .64, hC)); hue = clamp(hue*.55 + .8*exp(-rr*rr/.3) - .3*prof, 0., 1.);      // warm toward the middle and between the arms, blue-white along them
+  vec3 cA = mix(uGr[7]*.72, uGr[7]*1.2, smoothstep(.42, .62, hB));
+  vec3 cB = mix(uGr[6]*.95, mix(uGr[6], vec3(1.), .45), smoothstep(.46, .64, hC)); hue = clamp(hue*.55 + .8*exp(-rr*rr/.3) - .3*prof, 0., 1.);      // warm toward the middle and between the arms, blue-white along them
   float dq = pow(1. - abs(2.*fw(vec2(rho*1.5 + wv*1.6 + 51., sw*12. + wv*1.7), 12.) - 1.), 4.), dust = smoothstep(.4, .92, dq)*smoothstep(1.08, 1.6, q)*(.3 + .7*smoothstep(.62, .36, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.)));      // dust: thin dark lanes drawn in along the flow
   float lum = max(.45, 1. + .5*dr.x*smoothstep(.35, .65, ck2) + .35*dr.y*smoothstep(.65, .35, ck));      // and brighter and dimmer, a part at a time
   /* here and there along the arms a knot of it burns far brighter than the rest, as the places where stars are being made do, each coming up and dying down in its own time */
@@ -3726,9 +3802,9 @@ void main(){
   float face = vP.z, thin = min(1./max(abs(face), .56), 1.5), top = face >= 0. ? 1. : .45*smoothstep(1.3, 2.6, q);       // a thin sheet is a little brighter the more nearly it is seen edge on; from underneath it is fainter, and the outside of the throat is not there
   float dt = .16 + .84*smoothstep(.1, .7, uForm);                                                       // the fine things at the eye (its ring, the film's sheen) are seen from near, not from across the room
   float deep = mix(.2, 1., smoothstep(r0*2.4, r0*11., vD));                                              // going down the throat the rim dims
-  vec3 wc = mix(cA, cB, hue); wc = mix(wc, vec3(1., .96, .92), clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.)); wc *= mix(vec3(1.), vec3(.5, .22, .08), dust);      // (dust takes the light behind it, the blue of it first)
+  vec3 wc = mix(cA, cB, hue); wc = mix(wc, uGr[0], clamp(rim*.85 + ridg*arms*.3*fall, 0., 1.)); wc *= mix(vec3(1.), uGr[4]*.52, dust);      // (dust takes the light behind it, the blue of it first)
   if (uLift != 0.) {                                                                                        // the sheets above and below: the cloud alone, and a warm heart to it
-    vec3 c2 = wc*(arms*(.07 + .06*ridg) + .004)*(.2 + .8*fall)*lum + vec3(1., .8, .52)*exp(-rr*rr/.14)*(.03 + .17*n) + vec3(1., .8, .46)*sg*arms*.35;
+    vec3 c2 = wc*(arms*(.07 + .06*ridg) + .004)*(.2 + .8*fall)*lum + uGr[1]*exp(-rr*rr/.14)*(.03 + .17*n) + uGr[10]*sg*arms*.35;
     gl_FragColor = vec4(c2*edge*form*uK*.9*grain, 0.); return; }
   vec3 col = wc*((arms*(.07 + .06*ridg) + .004)*(.2 + .8*fall)*lum*mix(1., 1.8, cl*smoothstep(.16, .34, rr)) + rim*.42*(.5 + .5*ridg)*deep*dt)*eye;      // among the stars, close to, it is lit a little more, so there is always cloud behind what is read
   col += wc*pow(smoothstep(.2, 1., q), 2.)*(1. - eye)*(.03 + .2*ridg)*deep*dt;                                 // the wall of the throat, faint, going down into the dark
@@ -3745,14 +3821,14 @@ void main(){
     float lane = smoothstep(.34, .6, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.));
     float gas = smoothstep(.38, .78, s1)*(.2 + 1.*smoothstep(.3, .8, s2))*(.05 + .95*lane)*(.45 + .75*ridg);
     float bul = exp(-max(q - 1., 0.)/2.6), hz = .5 + .5*smoothstep(.3, .75, s1), dq2 = pow(1. - abs(2.*s2 - 1.), 6.), du = clamp(dust + .45*smoothstep(.55, .92, dq2)*smoothstep(1.08, 1.6, q)*(1. - lane), 0., 1.);
-    vec3 old = vec3(1., .62, .42), yng = vec3(.3, .44, .86), mauve = vec3(.5, .34, .62);
-    vec3 nc = mix(mix(vec3(1., .84, .7), vec3(1., .55, .36), smoothstep(1.03, 1.9, q)), mauve, .45*smoothstep(1.9, 3.6, q))*(.8*exp(-max(q - 1., 0.)/.17) + .13*exp(-max(q - 1., 0.)/.8) + .008*exp(-max(q - 1., 0.)/3.))*(.5 + .2*hz + .34*s2 + .45*ridg);      // a peach-white heart, thinning to salmon, and where it is nearly gone a breath of mauve
+    vec3 old = uGr[6], yng = uGr[7], mauve = uGr[3];
+    vec3 nc = mix(mix(uGr[1], uGr[2], smoothstep(1.03, 1.9, q)), mauve, .45*smoothstep(1.9, 3.6, q))*(.8*exp(-max(q - 1., 0.)/.17) + .13*exp(-max(q - 1., 0.)/.8) + .008*exp(-max(q - 1., 0.)/3.))*(.5 + .2*hz + .34*s2 + .45*ridg);      // a peach-white heart, thinning to salmon, and where it is nearly gone a breath of mauve
     nc += mix(mix(old*.7, mauve, smoothstep(1.6, 3., q)), yng, smoothstep(2.6, 5.5, q))*gas*(.22 + gas)*.085;      // the arms: peach near the middle, mauve where the warm light meets the blue, steel blue further out
-    nc *= mix(vec3(1.), mix(vec3(.95, .44, .13), vec3(.2, .09, .05), smoothstep(.35, 1., du)), smoothstep(0., .5, du));      // dust: where it is thin the light comes through it burnt orange; where thick it is dark brown
-    nc += vec3(1., .88, .74)*exp(-max(q - 1.04, 0.)/.2)*(.08 + .3*smoothstep(.3, .8, s2))*(.4 + .6*lane);      // brightest right at the eye's edge
+    nc *= mix(vec3(1.), mix(uGr[4], uGr[5], smoothstep(.35, 1., du)), smoothstep(0., .5, du));      // dust: where it is thin the light comes through it burnt orange; where thick it is dark brown
+    nc += mix(uGr[1], uGr[0], .4)*exp(-max(q - 1.04, 0.)/.2)*(.08 + .3*smoothstep(.3, .8, s2))*(.4 + .6*lane);      // brightest right at the eye's edge
     nc *= (1. + .4*min(sg, 1.)*smoothstep(.2, .6, gas))*smoothstep(1., 1.1, q);                                // the body's signal, when one comes, brightens the streams in their own colour
     float bead = .65 + .6*fw(vec2(3.7 + uT*.01, sw*40.), 40.);
-    nc += vec3(exp(-sq((q - 1.036)/.017)), exp(-sq((q - 1.03)/.017)), exp(-sq((q - 1.026)/.017)))*vec3(1., .9, .74)*1.1*bead*deep*dt;      // the eye's edge: one fine bright line, a hair of gold outside it and of blue inside
+    nc += vec3(exp(-sq((q - 1.036)/.017)), exp(-sq((q - 1.03)/.017)), exp(-sq((q - 1.026)/.017)))*mix(uGr[1], uGr[0], .5)*1.1*bead*deep*dt;      // the eye's edge: one fine bright line, a hair of gold outside it and of blue inside
     col = mix(col, nc*mix(1., lum, .5), nk);
   }
   col += mix(vec3(1., .14, .2), vec3(1., .5, .48), kt)*knot*smoothstep(.7, .84, kf)*(.4 + .5*kt)*.22*dt*(1. - .3*nk)*0.;      // where stars are being made: the pink of glowing hydrogen, in small knots
@@ -3761,24 +3837,24 @@ void main(){
        a dark lane of dust along its inner edge, fine and broken, with feathers of it standing off outward at a steeper angle; just outside the lane a few
        small beads of glowing hydrogen; and along the arm's outer edge its young blue clusters */
     float th = vP.y, dsc = exp(-rr/.5)*smoothstep(1.6, 3.4, q), armL = (.16 + .84*prof)*(.4 + .6*smoothstep(.3, .7, n));
-    vec3 cM = mix(vec3(1., .74, .54), vec3(.5, .63, .98), smoothstep(.14, .5, rr)); cM = mix(cM, vec3(.62, .5, .82), .3*exp(-sq((rr - .3)/.09)));      // (a breath of mauve where the two lights meet)
-    vec3 ml = cM*dsc*armL*.09*mix(vec3(1.), vec3(.3, .13, .05), clamp(dust, 0., 1.));
+    vec3 cM = mix(mix(uGr[6], vec3(1.), .28), mix(uGr[7], vec3(1.), .28), smoothstep(.14, .5, rr)); cM = mix(cM, mix(uGr[3], vec3(1.), .25), .3*exp(-sq((rr - .3)/.09)));      // (a breath of mauve where the two lights meet)
+    vec3 ml = cM*dsc*armL*.09*mix(vec3(1.), uGr[4]*.32, clamp(dust, 0., 1.));
     float ul = .74 + .12*(wv - .5), cl2 = fw(vec2(rho*5. + 91., sw*24.), 24.), fr = pow(1. - abs(2.*fw(vec2(rho*2.2 + wv*1.5 + 33., sw*96. + wv*3.), 96.) - 1.), 5.);
     float lg2 = smoothstep(.36, .6, fw(vec2(rho*1.2 + 71., sw*13. + 3.), 13.)), lane2 = (exp(-sq((ua - ul)/.028))*(.4 + .9*smoothstep(.3, .62, cl2)) + .8*fr*exp(-sq((ua - ul)/.12)))*(.12 + .88*lg2);      // (not on every arm, and not all along one)
     float psi = (th - Wd*.35*lr)/6.2831853, sp = pow(1. - abs(2.*nw(vec2(lr*4. + 5., psi*128.), 128.) - 1.), 8.)*smoothstep(.45, .65, fw(vec2(lr*2. + 3., psi*16.), 16.))*smoothstep(ul - .4, ul - .06, ua)*step(ua, ul + .03);
     float dA = clamp(lane2 + .7*sp, 0., 1.)*smoothstep(2.2, 3.6, q)*smoothstep(1.5, 1.1, rr);
-    vec3 dC = mix(vec3(1.), mix(vec3(.92, .46, .16), vec3(.12, .055, .03), smoothstep(.3, 1., dA)), smoothstep(0., .45, dA));      // thin, the light comes through it burnt orange; thick, it is dark
+    vec3 dC = mix(vec3(1.), mix(uGr[4], uGr[5]*.6, smoothstep(.3, 1., dA)), smoothstep(0., .45, dA));      // thin, the light comes through it burnt orange; thick, it is dark
     ml *= dC; col *= mix(vec3(1.), dC, .75);
     vec2 gb = vec2(lr, th)*40.7437, ib = floor(gb);                                                           // (256 cells round, square on the sheet: these are round things)
     float h0 = hf(ib, 256.), h1 = hf(ib + vec2(31., 0.), 256.), h2b = hf(ib + vec2(67., 0.), 256.), h3 = hf(ib + vec2(113., 0.), 256.);
     vec2 db = fract(gb) - (.3 + .4*vec2(h1, h2b)); float sr = .13 + .17*h3, bl = exp(-dot(db, db)/(sr*sr))*smoothstep(r0*3., r0*8., vD); { vec2 fb = fract(gb);      /* (these are small things seen from far: come right up to, they are let go, not blown up into soft balls) */ bl *= smoothstep(0., .14, min(min(fb.x, 1. - fb.x), min(fb.y, 1. - fb.y))); }      // (it ends inside its own cell: come close to, it was cut off square)
     float bandB = exp(-sq((ua - .3)/.12))*smoothstep(.3, .6, n), bandH = exp(-sq((ua - (ul - .1))/.045));
-    col += vec3(.5, .66, 1.)*bl*step(1. - .36*bandB, h0)*(.1 + .3*h3)*dsc*2.4*(1. - .7*dA);
-    col += mix(vec3(.95, .05, .16), vec3(1., .5, .55), bl*bl)*bl*step(1. - .09*bandH, h0)*(.2 + .3*h3)*smoothstep(2.4, 4., q)*smoothstep(1.3, .9, rr);
+    col += uGr[9]*bl*step(1. - .36*bandB, h0)*(.1 + .3*h3)*dsc*2.4*(1. - .7*dA);
+    col += mix(uGr[8], mix(uGr[8], vec3(1.), .5), bl*bl)*bl*step(1. - .09*bandH, h0)*(.2 + .3*h3)*smoothstep(2.4, 4., q)*smoothstep(1.3, .9, rr);
     col += ml;
   }
   /* the signal: gold along the flow as it goes out from the eye, and up the wall of the throat on its way there */
-  col += vec3(1., .8, .46)*sg*((arms*(.2 + .95*ridg) + .03)*eye*(1. - nk) + (1. - eye)*(1. - nk)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye*(1. - nk);      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
+  col += uGr[10]*sg*((arms*(.2 + .95*ridg) + .03)*eye*(1. - nk) + (1. - eye)*(1. - nk)*mix(pow(smoothstep(.3, 1., q), 2.)*deep, pow(smoothstep(.1, 1., q), 1.5), vS.y)*(.25 + .7*ridg)) + vec3(1.)*sg*sg*arms*ridg*.3*eye*(1. - nk);      // looked down into, only the top of the throat is lit by it: its whole length would show through the cloud as a pale pipe
   col *= edge*form*top*thin*uK*.9*mix(.6 + .4*smoothstep(0., .26, abs(face)), 1., smoothstep(.12, .55, uForm));      // seen along its edge from far off it is a quiet line
   col *= mix(mix(.12, 1., smoothstep(1.6, 4., q)), 1., smoothstep(.06, .6, uForm));                              // and the bright middle of it, where the sheet turns down into the throat and faces every side, is kept low until the view is near: from across the room that part alone would be a white spot
   col *= grain;                                                                                             // grained like film
@@ -3923,7 +3999,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.useProgram(WH.p); gl.uniform1f(u.uLid, lid ? 1 : 0); film(u); unbind(1); gl.bindBuffer(gl.ARRAY_BUFFER, whBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
-    gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB);
+    gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB); if (u.uGr && U.grade) gl.uniform3fv(u.uGr, U.grade);
     gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, lid ? 99 : 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
     if (lid) { gl.uniform1f(u.uLid, 0); gl.uniform1f(u.uLift, 0); return; }
     /* seen from the side it has depth: the same sheet again above and below */
@@ -3967,7 +4043,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniform2fv(u.uRange, U.range); gl.uniform4fv(u.uFx, fx); gl.uniform2f(u.uFig, fig0, fig1);
     gl.uniform1f(u.uPx, U.px * U.dpr); gl.uniform1f(u.uDim, U.dim); gl.uniform1f(u.uSel, U.sel); gl.uniform1f(u.uHov, U.hov); gl.uniform1f(u.uGrow, U.grow); gl.uniform1f(u.uRef, U.ref); gl.uniform1f(u.uBurst, fxOn ? U.burst : U.burst * 0.4);
     gl.uniform1f(u.uOpenE, U.openE == null ? -1 : U.openE); gl.uniform1f(u.uOpen, U.open || 0);
-    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
+    gl.uniform1f(u.uHot, U.hotK || 0); gl.uniform1f(u.uMark, U.mark || 1); gl.uniform1f(u.uGlyph, U.glyph == null ? 1 : U.glyph); if (u.uPS && U.stc) gl.uniform3fv(u.uPS, U.stc); gl.uniform1f(u.uPlate, U.plate || 0); gl.uniform1f(u.uIn, U.inK || 0); gl.uniform1f(u.uRev, U.rev == null ? 1 : U.rev); gl.uniform1f(u.uDsv, U.dsv || 0); gl.uniform1f(u.uThin, U.thin == null ? 0.94 : U.thin); gl.uniform2f(u.uDisc, U.disc ? U.disc[0] : 0, U.disc ? U.disc[1] : 1); gl.uniform1f(u.uRefQ, U.refQ || (U.refP ? U.refP[0] : U.ref || 9)); { const w = U.wh; gl.uniform1f(u.uTint, U.tint == null ? 0.16 : U.tint); gl.uniform3fv(u.uRamp, w && w.ramp ? w.ramp : RAMP0); if (w) gl.uniform4f(u.uWd, w.c[0], w.c[1], w.c[2], Math.max(w.R, 1e-3)); else gl.uniform4f(u.uWd, 0, 0, 0, 1); gl.uniform1f(u.uWe, w && w.ez ? w.ez : 1); } gl.uniform1f(u.uLeave, U.leave == null ? 1 : U.leave); gl.uniform2f(u.uRefP, U.refP ? U.refP[0] : U.ref || 9, U.refP ? U.refP[1] : U.ref || 9); gl.uniform1f(u.uPass, U.refP ? 1 : 0); gl.uniform1f(u.uBirth, U.refP && U.birth ? U.birth : 0); gl.uniform1f(u.uSeed, U.refP ? U.seed || 0 : 0); gl.uniform1f(u.uDp, U.dpr || 1); gl.uniform1f(u.uDq, U.dpr || 1); gl.uniform1f(u.uCap, Math.min(ptMax || (ptMax = (gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) || [1, 64])[1]), 380 * (U.dpr || 1))); gl.uniform1f(u.uFoc, U.foc == null ? -9 : U.foc); gl.uniform1f(u.uGain, U.gain == null ? 0.8 : U.gain); gl.uniform1f(u.uFigGain, U.figGain || 1); gl.uniform1f(u.uOcc, U.occ == null ? 0.85 : U.occ);
     gl.drawArrays(gl.POINTS, 0, n); gl.disableVertexAttribArray(8);
   }
   /* the lights, spread and brought to the screen */
@@ -4888,7 +4964,7 @@ function frame(ms) {
     m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), U.far || 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
     const lt = lightOn(); U.light = lt ? 1 : 0; U.glyph = MARKN[st.mark];
-    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; U.inK = iv.k; { const W_ = lay && lay.whirl; U.deep = W_ && iv.k > 0 ? 0.86 * iv.k * clamp((0.8 - cam.d / W_.R) / 0.45, 0, 1) * clamp((Math.hypot(cam.t[0] - W_.c[0], cam.t[2] - W_.c[2]) / W_.R - 0.1) / 0.2, 0, 1) : 0; } U.rev = iv.rev; U.dsv = iv.dsv; U.whX = lt ? iv.xr : 0; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
+    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; { const P_ = PAL[cur.palette] || PAL.opal; U.grade = P_.grF; U.stc = P_.stF; if (U.palId !== cur.palette) { if (U.palId != null && typeof Far === 'object' && Far.again) Far.again(); U.palId = cur.palette; } } U.inK = iv.k; { const W_ = lay && lay.whirl; U.deep = W_ && iv.k > 0 ? 0.86 * iv.k * clamp((0.8 - cam.d / W_.R) / 0.45, 0, 1) * clamp((Math.hypot(cam.t[0] - W_.c[0], cam.t[2] - W_.c[2]) / W_.R - 0.1) / 0.2, 0, 1) : 0; } U.rev = iv.rev; U.dsv = iv.dsv; U.whX = lt ? iv.xr : 0; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
     if (lt) {
       const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0) * (1 - (U.inK || 0)), dR0 = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5), dR = Math.max(dR0, lay.depth || 0);      // a shape that is deep front to back is kept in focus through its depth
       const a0 = lay.flat ? 0.006 : 0.0043 * 2 * Math.tan(FOV / 2) * (fitDist + dR) / dR;
@@ -5838,7 +5914,7 @@ function openLook() {
     for (let i = 0; i < 520; i++) { const a = Rn() * TAU, r = Math.sqrt(Rn()) * 44, q = Rn(); x.fillStyle = q < 0.25 ? t.fg : t.areas[(i % 3)]; x.globalAlpha = 0.5 + 0.5 * Rn(); const s = q > 0.96 ? 3 : 1.6; x.fillRect(110 + Math.cos(a) * r * 1.5, 54 + Math.sin(a) * r, s, s); }
     tl.append(b);
   });
-  PALETTES.forEach(([id, name]) => { const list = id === 'opal' ? Array.from({ length: 12 }, (_, i) => cssCol(tract(i * 5.6 / 11, theme().ink, true))) : id === 'aurora' ? Array.from({ length: 12 }, (_, i) => cssCol(aurora(i * 4.3 / 11, theme().ink))) : id === 'spectrum' ? SPECTRUM : id === 'areas' ? theme().areas : ['#ffffff', '#d0d0d0', '#a0a0a0', '#787878', '#bcbcbc', '#e4e4e4'].map(c => theme().ink ? '#' + c.slice(1).replace(/../g, hx => (255 - parseInt(hx, 16)).toString(16).padStart(2, '0')) : c), sw = h('i');
+  PALETTES.forEach(([id, name]) => { const list = id === 'spectrum' ? SPECTRUM : Array.from({ length: 12 }, (_, i) => cssCol(palBand(id, i * ((PAL[id] && PAL[id].span) || 5.6) / 11, theme().ink))), sw = h('i');
     sw.style.background = 'linear-gradient(90deg,' + list.map((c, i) => c + ' ' + (i / list.length * 100).toFixed(1) + '% ' + ((i + 1) / list.length * 100).toFixed(1) + '%').join(',') + ')';
     pl.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(id === cur.palette), onclick: () => { show({ palette: id }); drawStars(); openLook(); } }, name, sw)); });
 }
@@ -6019,6 +6095,7 @@ function farRec() {
   }
   const byDate = Uint32Array.from(S.byDate);
   return {
+    grade: (P_ => ({ age: P_.age, gold: P_.gold }))(PAL[cur.palette] || PAL.opal),
     n, m, t0: t[byDate[0]], t1: t[byDate[n - 1]], spaces, folders, space, folder, t, chat, deg, words, links, byDate,
     title: e => (E[e] && E[e].t) || '',
     text: (e, max) => { const b = (E[e] && E[e].b) || ''; return max && b.length > max ? b.slice(0, max).replace(/\s+\S*$/, '') + '…' : b; },
@@ -6252,7 +6329,9 @@ var Far = (function () {
     }
     elx.append(list);
   }
-  return { open, close, go, through, panel, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
+  /* the colours chosen on the sheet have changed: the plate in view is drawn again in them, over itself */
+  function again() { if (state === 'open' && now && now.id) mount(now.id, null, true); }
+  return { open, close, go, through, panel, again, covering: () => state === 'open' || (state === 'revealing' && (fly ? gone && k > KCAM + 0.03 : k > 0.8)), on: () => state !== 'closed', lit: () => state === 'revealing' && !!fly && k > 0.02 && k < 0.44, state: () => state, k: () => k, places: PLACES, _inst: () => now && now.inst };
 })();
 if (typeof window === 'object') window.__far = Far;
 /* Wit · the far side · PLATE I · THE GALAXY
@@ -6323,7 +6402,7 @@ if (typeof window === 'object') window.__far = Far;
     return c.replace(/[\s,.;:–—-]+$/, '').toUpperCase() + '…';
   }
   // colour by age (fraction of the record's span): blue-white when new, white, then warmer
-  const AGE = [[0, [0.70, 0.83, 1.0]], [0.2, [0.90, 0.94, 1.0]], [0.5, [1.0, 0.95, 0.88]], [1, [1.0, 0.79, 0.58]]];
+  const AGE0 = [[0, [0.70, 0.83, 1.0]], [0.2, [0.90, 0.94, 1.0]], [0.5, [1.0, 0.95, 0.88]], [1, [1.0, 0.79, 0.58]]]; let AGE = AGE0;      // (the set of colours chosen on the sheet gives its own: see mount)
   function ageCol(q) { for (let i = 1; i < AGE.length; i++) if (q <= AGE[i][0]) return mix3(AGE[i - 1][1], AGE[i][1], (q - AGE[i - 1][0]) / (AGE[i][0] - AGE[i - 1][0])); return AGE[AGE.length - 1][1]; }
 
   // letter-spaced text, a glyph at a time; labels get a black halo the shape of their glyphs so they read over the stars
@@ -6712,7 +6791,8 @@ void main() {
     api = api || {}; arg = arg || {};
     const MONO = (api.mono && String(api.mono).trim()) || 'ui-monospace, Menlo, Consolas, monospace';
     const RINGC = Array.isArray(api.ring) && api.ring.length >= 4 ? api.ring : ['#ffb877', '#fff3e4', '#8cc4ff', '#c9a2ff'];
-    const GOLD = hexRgb(RINGC[0]) || [1, 0.722, 0.467];
+    AGE = rec.grade && Array.isArray(rec.grade.age) && rec.grade.age.length >= 2 ? rec.grade.age : AGE0;      // the light by age, and the gold of the bulge, are the chosen set's
+    const GOLD = (rec.grade && rec.grade.gold) || hexRgb(RINGC[0]) || [1, 0.722, 0.467];
     const reduced = !!api.reduced;
     let alive = true;
     /* How much of the plate is there. At rest, all of it. On the way in through the eye (arrive) and when it is opened
@@ -6943,7 +7023,7 @@ void main() {
       const q = clamp((t1 - T[e]) / span, 0, 1), s = spOf(e), sc = s >= 0 ? scol[s] : WARM, df = densF(e);
       if (!CH[e]) {
         const b = Math.log1p(DG[e]) / lmax, rad = 0.4 + 1.1 * Math.pow(b, 1.6);
-        eRad[e] = rad; eTau[e] = 0.02 + 0.5 * Math.pow(1 - b, 1.3) + 0.06 * h01(e * 19 + 7); put(0, s, ex[e], ey[e], rad, (0.5 + 0.5 * b) * gainN, eTau[e], 2 * h01(e * 23 + 11) - 1, mix3(mix3(ageCol(q), sc, 0.42), goldOf(e), goldK(e) * 0.85));
+        eRad[e] = rad; eTau[e] = 0.02 + 0.5 * Math.pow(1 - b, 1.3) + 0.06 * h01(e * 19 + 7); put(0, s, ex[e], ey[e], rad, (0.5 + 0.5 * b) * gainN, eTau[e], 2 * h01(e * 23 + 11) - 1, mix3(mix3(ageCol(q), sc, 0.55), goldOf(e), goldK(e) * 0.85));
       } else {
         const rad = 0.3 + 0.13 * h01(e * 5 + 1); eRad[e] = rad; eTau[e] = 0.26 + 0.48 * h01(e * 19 + 7);
         put(1, s, ex[e], ey[e], rad, (0.3 + 0.22 * h01(e * 3 + 1)) * (0.72 + 0.28 * df) * gainD, eTau[e], 2 * h01(e * 23 + 11) - 1, mix3(mix3(mix3(ageCol(q), WARM, 0.3), sc, 0.3), goldOf(e), goldK(e) * 0.9));
@@ -14508,7 +14588,7 @@ async function boot() {
 }
 boot();
 if (/[?&]debug/.test(location.search)) window.__nx = { Nx, Wave, toast, openLook, openAdd, toggleRecordMenu, sideSet, applyLook };
-if (/[?&]debug/.test(location.search)) window.__mf = { setDraw, lightOn, Dive, zoomAt, aim: (p, d) => { goal.t = [p[0], p[1], p[2]]; goal.d = d; lastTouch = perf() + 4; }, fit: () => fitDist, whole: () => { refit(true); lastTouch = perf() + 6; }, ANSWER, FORMS, Hud, Stars, Anatomy, Store, Layouts, st, S, U, R, show, play, stopPlay, select, refilter, setRange, toggleHi, clearFilters, enterApp, leaveApp, openBrain, closeBrain, setPage, setTheme, setRecord, pick, anchorPos, project, cam, goal, Agents, randomView, get cur() { return cur; }, get lay() { return lay; }, get litE() { return litE; } };
+if (/[?&]debug/.test(location.search)) window.__mf = { setPal: p => show({ palette: p }), setDraw, lightOn, Dive, zoomAt, aim: (p, d) => { goal.t = [p[0], p[1], p[2]]; goal.d = d; lastTouch = perf() + 4; }, fit: () => fitDist, whole: () => { refit(true); lastTouch = perf() + 6; }, ANSWER, FORMS, Hud, Stars, Anatomy, Store, Layouts, st, S, U, R, show, play, stopPlay, select, refilter, setRange, toggleHi, clearFilters, enterApp, leaveApp, openBrain, closeBrain, setPage, setTheme, setRecord, pick, anchorPos, project, cam, goal, Agents, randomView, get cur() { return cur; }, get lay() { return lay; }, get litE() { return litE; } };
 
 }); });
 </script>
