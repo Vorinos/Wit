@@ -2435,7 +2435,7 @@ function aurora(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f
 const PAL = {
   andromeda: { name: 'Andromeda',
     band: [[1, 0.86, 0.7], [1, 0.68, 0.45], [0.98, 0.5, 0.42], [0.86, 0.42, 0.24], [0.7, 0.52, 0.86], [0.45, 0.6, 0.98], [0.62, 0.84, 1]],
-    webOwn: [0.36, 0.72, 1],
+    webOwn: [0.44, 0.68, 0.9],
     gr: [[1, 0.96, 0.9], [1, 0.84, 0.7], [1, 0.55, 0.36], [0.5, 0.34, 0.62], [0.95, 0.44, 0.13], [0.2, 0.09, 0.05], [1, 0.62, 0.42], [0.3, 0.44, 0.86], [0.95, 0.05, 0.16], [0.5, 0.66, 1], [1, 0.8, 0.46], [0.0, 0, 0]],
     st: [[0.06, 0.2, 0.95], [1, 0.36, 0.1], [1, 0.12, 0.34], [1, 0.55, 0.2], [0.92, 1.5, 0.16], [0.45, 0, 0]],
     age: [[0, [0.7, 0.83, 1]], [0.2, [0.9, 0.94, 1]], [0.5, [1, 0.95, 0.88]], [1, [1, 0.79, 0.58]]],
@@ -2444,7 +2444,7 @@ const PAL = {
     band: [[0.36, 0.9, 1.0], [0.34, 0.6, 1.0], [0.56, 0.48, 1.0], [0.84, 0.46, 1.0], [1.0, 0.48, 0.72], [1.0, 0.64, 0.4], [1.0, 0.87, 0.54]],
     bandV: [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]],
     coreOwn: [0.92, 0.04, 0.3],
-    webOwn: [0.3, 0.74, 1],
+    webOwn: [0.4, 0.7, 0.88],
     gr: [[1, 0.97, 0.94], [1, 0.86, 0.78], [0.95, 0.5, 0.64], [0.5, 0.36, 0.9], [0.9, 0.36, 0.62], [0.1, 0.05, 0.16], [1, 0.62, 0.52], [0.25, 0.5, 0.95], [0.2, 0.85, 0.95], [0.62, 0.52, 1], [1, 0.87, 0.62], [0.85, 0, 0]],
     st: [[0.05, 0.22, 1], [0.5, 0.06, 0.95], [0.95, 0.06, 0.6], [1, 0.36, 0.08], [0.92, 1.8, 0.18], [0.55, 0, 0]],
     age: [[0, [0.62, 0.88, 1]], [0.25, [0.78, 0.72, 1]], [0.6, [1, 0.74, 0.86]], [1, [1, 0.84, 0.6]]],
@@ -8346,7 +8346,7 @@ void main() {
 layout(location = 0) in vec4 a_p; layout(location = 1) in vec4 a_q;
 uniform mat4 u_vp; uniform float u_px, u_dpr, u_t, u_flow, u_hot, u_gain, u_dn, u_df; out float v_b; ${SWAY}
 void main(){ vec4 c = u_vp*vec4(sway(a_p.xyz, u_t), 1.); gl_Position = c; float dist = max(c.w, .02), thr = step(0., a_p.w);      // (a_p.w < 0: a grain of the fog, not of a thread)
-  float st = u_px*(thr > .5 ? .0052 : .013)*(.75 + .5*fract(a_q.x*91.7))/dist, sz = clamp(st, 1.3, thr > .5 ? 3.4 : 11.);   // as large as it is; never less than a point, never a blob
+  float st = u_px*(thr > .5 ? .0052 : .013)*(.75 + .5*fract(a_q.x*91.7))/dist, sz = clamp(st, 1.3, thr > .5 ? 3. : 6.5);   // as large as it is; never less than a point, never a blob
   float b = u_gain*min((st*st)/(sz*sz), 1.)*a_q.x*6.;
   b *= mix(1., .42, smoothstep(u_dn, u_df, dist));                                      // what is further off is fainter: that is how its depth is read
   float x = fract(a_p.w + u_t*.05 + a_q.y) - .5, bead = exp(-x*x/.0016)*thr;           // the light that runs along a thread, toward the newer note
@@ -8361,13 +8361,13 @@ void main(){ vec2 d = gl_PointCoord - .5; float r2 = dot(d, d)*4.; if (r2 > 1.) 
 layout(location = 0) in vec4 a_p; layout(location = 1) in vec4 a_c;
 uniform mat4 u_vp; uniform float u_px, u_dpr, u_hot, u_dn, u_df, u_gain, u_t; out vec4 v_c; out float v_sz; ${SWAY}
 void main(){ vec4 c = u_vp*vec4(sway(a_p.xyz, u_t), 1.); gl_Position = c; float dist = max(c.w, .02), hot = step(abs(float(gl_VertexID) - u_hot), .5);
-  float st = u_px*(.0075 + .05*a_p.w*a_p.w)/dist, sz = clamp(st, 1.7, 22.) + 7.*hot;
+  float st = u_px*(.0058 + .03*a_p.w*a_p.w)/dist, sz = clamp(st, 1.5, 11.) + 7.*hot;
   v_c = vec4(a_c.rgb, a_c.a*u_gain*min(st/sz + .25, 1.)*mix(1., .35, smoothstep(u_dn, u_df, dist))*(1. + 4.*hot)); v_sz = sz; gl_PointSize = sz*u_dpr; }`;
   const ND_FS = `#version 300 es
 precision highp float; in vec4 v_c; in float v_sz; out vec4 o;
 void main(){ vec2 d = (gl_PointCoord - .5)*v_sz; float r2 = dot(d, d), w = max(v_sz*.21, .75);
   float core = exp(-r2/(w*w));      // a soft round light (the finish gives it its glow)
-  o = vec4(mix(v_c.rgb, vec3(1.), .62)*core*2.4*v_c.a, 1.); }`;
+  o = vec4(mix(v_c.rgb, vec3(1.), .62)*core*1.9*v_c.a, 1.); }`;
   /* the cube's edges and its floor */
   const LN_VS = `#version 300 es
 layout(location = 0) in vec4 a_p; uniform mat4 u_vp; out float v_a; void main(){ gl_Position = u_vp*vec4(a_p.xyz, 1.); v_a = a_p.w; }`;
@@ -8387,9 +8387,9 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec4 c = texture(u_tex, uv)*.2; fo
   const FIN_FS = `#version 300 es
 precision highp float; uniform sampler2D u_tex, u_a, u_b; uniform vec2 u_res; uniform float u_glow; out vec4 o;
 void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(gl_FragCoord.xy), 0).rgb;
-  if (u_glow > 0.) c += u_glow*(.42*texture(u_a, uv).rgb + .55*texture(u_b, uv).rgb);
-  float l = dot(c, vec3(.3333)); vec3 v = 1. - exp(-c*1.45); v = mix(v, vec3(1.), .8*smoothstep(1.3, 9., l));
-  float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233)))*43758.5453); v *= .86 + .28*n; v = mix(v, vec3(dot(v, vec3(.3, .5, .2))), .1);
+  if (u_glow > 0.) c += u_glow*(.12*texture(u_a, uv).rgb + .2*texture(u_b, uv).rgb);
+  float l = dot(c, vec3(.3333)); vec3 v = 1. - exp(-c*1.25); v = mix(v, vec3(1.), .55*smoothstep(2.6, 16., l));
+  float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233)))*43758.5453); v *= .86 + .28*n; v = mix(v, vec3(dot(v, vec3(.3, .5, .2))), .26);
   o = vec4(pow(v, vec3(.94)), 1.); }`;
 
   function mount(host, rec, api) {
@@ -8406,7 +8406,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     catch (err) { if (window.console) console.warn('cube: cannot be drawn here', err); return { stop() { wrap.remove(); }, resize() {} }; }
 
     // ---- its colour: the chosen set's (one colour, as such maps are; the notes keep a little of their spaces')
-    const COL = (() => { const g = api.grade, o = g && (g.webOwn || (g.st && g.st[0])); if (!o) return [0.3, 0.74, 1]; const mx = Math.max(o[0], o[1], o[2], 1e-3); return o.map(v => v / mx * 0.84 + 0.16 * (g.webOwn ? 0 : 1) + (g.webOwn ? v / mx * 0.16 : 0)); })();
+    const COL = (() => { const g = api.grade, o = g && (g.webOwn || (g.st && g.st[0])); if (!o) return [0.4, 0.7, 0.88]; const mx = Math.max(o[0], o[1], o[2], 1e-3); return o.map(v => v / mx * 0.84 + 0.16 * (g.webOwn ? 0 : 1) + (g.webOwn ? v / mx * 0.16 : 0)); })();
 
     // ---- where everything is. A web is a net of knots and of threads between them, with the dark in the meshes.
     //      Its knots: a great one for each space, set well apart through the whole cube; about it one for each of its folders; and about a folder one for
@@ -8416,7 +8416,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     //      the net, so links that go the same way lie in the same thread, and a thread is as bright as what it carries.
     const n = rec.n | 0, SP = rec.space, FO = rec.folder || new Uint16Array(n), DG = rec.deg || new Uint16Array(n), CH = rec.chat || new Uint8Array(n), T = rec.t, L = rec.links || [], nS = rec.spaces ? rec.spaces.length : 1, nL = L.length >> 1;
     const R = rng(20261203 + n), gauss = () => { let u = 0; for (let k = 0; k < 4; k++) u += R(); return (u - 2) * 1.1; }, rdir = () => { const d = [gauss(), gauss(), gauss()], l = Math.hypot(d[0], d[1], d[2]) || 1; return [d[0] / l, d[1] / l, d[2] / l]; };
-    const warp = q => [clamp(q[0] + 0.06 * (Math.sin(2.1 * q[1] + 1.3) + Math.sin(2.9 * q[2] + 4.1)) + 0.02 * (Math.sin(7.3 * q[1] + 0.6) + Math.sin(9.1 * q[2] + 2.9)), -0.985, 0.985), clamp(q[1] + 0.05 * (Math.sin(2.3 * q[2] + 0.4) + Math.sin(3.1 * q[0] + 2.2)) + 0.02 * (Math.sin(8.2 * q[2] + 1.9) + Math.sin(6.7 * q[0] + 4.4)), -0.985, 0.985), clamp(q[2] + 0.06 * (Math.sin(1.9 * q[0] + 5.0) + Math.sin(2.7 * q[1] + 0.9)) + 0.02 * (Math.sin(7.9 * q[0] + 3.3) + Math.sin(8.8 * q[1] + 5.2)), -0.985, 0.985)];
+    const warp = q => [clamp(q[0] + 0.06 * (Math.sin(2.1 * q[1] + 1.3) + Math.sin(2.9 * q[2] + 4.1)) + 0.011 * (Math.sin(7.3 * q[1] + 0.6) + Math.sin(9.1 * q[2] + 2.9)), -0.985, 0.985), clamp(q[1] + 0.05 * (Math.sin(2.3 * q[2] + 0.4) + Math.sin(3.1 * q[0] + 2.2)) + 0.011 * (Math.sin(8.2 * q[2] + 1.9) + Math.sin(6.7 * q[0] + 4.4)), -0.985, 0.985), clamp(q[2] + 0.06 * (Math.sin(1.9 * q[0] + 5.0) + Math.sin(2.7 * q[1] + 0.9)) + 0.011 * (Math.sin(7.9 * q[0] + 3.3) + Math.sin(8.8 * q[1] + 5.2)), -0.985, 0.985)];
     const cnt = new Float64Array(nS); for (let e = 0; e < n; e++) cnt[SP[e]]++;
     const KP = [], KPar = [], dK = (i, j) => Math.hypot(KP[i][0] - KP[j][0], KP[i][1] - KP[j][1], KP[i][2] - KP[j][2]);
     { const ordS = Array.from({ length: nS }, (_, i) => i).sort((a, b) => cnt[b] - cnt[a]); for (let s = 0; s < nS; s++) { KP.push([0, 0, 0]); KPar.push(-1); }
@@ -8433,10 +8433,10 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     const K = KP.length;
     for (let it = 0; it < 44; it++) for (let i = 0; i < K; i++) for (let j = i + 1; j < K; j++) { const dm = i < nS || j < nS ? 0.2 : 0.14, dx = KP[j][0] - KP[i][0], dy = KP[j][1] - KP[i][1], dz = KP[j][2] - KP[i][2], d = Math.hypot(dx, dy, dz); if (d >= dm || d < 1e-6) continue; const p = (dm - d) * 0.5 / d, wi = i < nS ? 0.15 : 0.5, wj = j < nS ? 0.15 : 0.5;
       KP[i][0] = clamp(KP[i][0] - dx * p * wi, -0.9, 0.9); KP[i][1] = clamp(KP[i][1] - dy * p * wi, -0.84, 0.84); KP[i][2] = clamp(KP[i][2] - dz * p * wi, -0.9, 0.9); KP[j][0] = clamp(KP[j][0] + dx * p * wj, -0.9, 0.9); KP[j][1] = clamp(KP[j][1] + dy * p * wj, -0.84, 0.84); KP[j][2] = clamp(KP[j][2] + dz * p * wj, -0.9, 0.9); }
-    for (let c = 0; c < 3; c++) { const o = Array.from({ length: K }, (_, i) => i).sort((a, b) => KP[a][c] - KP[b][c]), lim = c === 1 ? 0.84 : 0.9; o.forEach((k, r) => { KP[k][c] += ((-lim + 2 * lim * (r + 0.5) / K) - KP[k][c]) * 0.72; }); }      // (so that the web fills its cube, as such maps do, and does not hang in a part of it)
+    for (let c = 0; c < 3; c++) { const o = Array.from({ length: K }, (_, i) => i).sort((a, b) => KP[a][c] - KP[b][c]), lim = c === 1 ? 0.84 : 0.9; o.forEach((k, r) => { KP[k][c] += ((-lim + 2 * lim * (r + 0.5) / K) - KP[k][c]) * 0.86; }); }      // (so that the web fills its cube, as such maps do, and does not hang in a part of it)
     // the threads of the net
     const E0 = [], E1 = [], EM = [], EL = [], eMap = new Map(), inc = Array.from({ length: K }, () => []);
-    const join = (i, j) => { if (i === j) return; const a = Math.min(i, j), b = Math.max(i, j), key = a * K + b; if (eMap.has(key)) return; const len = dK(a, b), bw = 0.2 * len; eMap.set(key, E0.length); inc[a].push(E0.length); inc[b].push(E0.length);
+    const join = (i, j) => { if (i === j) return; const a = Math.min(i, j), b = Math.max(i, j), key = a * K + b; if (eMap.has(key)) return; const len = dK(a, b), bw = 0.12 * len; eMap.set(key, E0.length); inc[a].push(E0.length); inc[b].push(E0.length);
       E0.push(a); E1.push(b); EL.push(len); EM.push([(KP[a][0] + KP[b][0]) / 2 + gauss() * bw, (KP[a][1] + KP[b][1]) / 2 + gauss() * bw, (KP[a][2] + KP[b][2]) / 2 + gauss() * bw]); };
     for (let k = 0; k < K; k++) if (KPar[k] >= 0) join(k, KPar[k]);
     { const inT = new Uint8Array(nS); inT[0] = 1; for (let c = 1; c < nS; c++) { let bi = -1, bj = -1, bd = 1e9; for (let i = 0; i < nS; i++) if (inT[i]) for (let j = 0; j < nS; j++) if (!inT[j]) { const d = dK(i, j); if (d < bd) { bd = d; bi = i; bj = j; } } if (bj < 0) break; inT[bj] = 1; join(bi, bj); }
@@ -8479,9 +8479,9 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       // and the fog: thin matter all about the threads, thinning away from them, so that the meshes between are the dark
       const cum = new Float64Array(nE); let acc = 0; for (let e = 0; e < nE; e++) { acc += EL[e] * (0.7 + 0.3 * Math.log(1 + traffic[e])); cum[e] = acc; }
       const drift = q => 0.5 + 0.5 * Math.sin(2.6 * q[0] + 1.1 + 1.9 * Math.sin(2.1 * q[1] + 0.7)) * Math.sin(2.3 * q[2] + 2.9 + 1.7 * Math.sin(1.8 * q[0] + 4.2));
-      for (let g = 0; g < 190000; g++) { const q = [(R() * 2 - 1) * 0.98, (R() * 2 - 1) * 0.98, (R() * 2 - 1) * 0.98], dd = drift(q); if (R() > dd) continue; put(q, -1, 0.03 * (0.4 + dd) * (0.5 + R()), 0, -9, -9); }
+      for (let g = 0; g < 190000; g++) { const q = [(R() * 2 - 1) * 0.98, (R() * 2 - 1) * 0.98, (R() * 2 - 1) * 0.98], dd = drift(q); if (R() > dd) continue; put(q, -1, 0.05 * (0.4 + dd) * (0.5 + R()), 0, -9, -9); }
       for (let g = 0; g < FOG; g++) { const x = R() * acc; let lo = 0, hi = nE - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < x) lo = m + 1; else hi = m; }
-        const u = R(), c = curve(lo, u), r = R(), jit = r < 0.4 ? 0.03 : r < 0.8 ? 0.065 : 0.12; put(warp([c[0] + gauss() * jit, c[1] + gauss() * jit, c[2] + gauss() * jit]), -1, (r < 0.4 ? 0.03 : r < 0.8 ? 0.022 : 0.016) * (0.5 + R()), 0, -9, -9); } }
+        const u = R(), c = curve(lo, u), r = R(), jit = r < 0.4 ? 0.03 : r < 0.8 ? 0.065 : 0.12; put(warp([c[0] + gauss() * jit, c[1] + gauss() * jit, c[2] + gauss() * jit]), -1, (r < 0.4 ? 0.05 : r < 0.8 ? 0.038 : 0.028) * (0.5 + R()), 0, -9, -9); } }
     // (shuffled, so that any first part of them is a fair sample of the whole: a machine it is too much for draws fewer, brighter)
     const nG = gi / 8; { const tmp = new Float32Array(8); for (let i = nG - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); if (j === i) continue; tmp.set(GA.subarray(i * 8, i * 8 + 8)); GA.copyWithin(i * 8, j * 8, j * 8 + 8); GA.set(tmp, j * 8); } }
     for (let e = 0; e < n; e++) { const q = warp(pt(P, e)); P[e * 3] = q[0]; P[e * 3 + 1] = q[1]; P[e * 3 + 2] = q[2]; }
@@ -8531,7 +8531,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     let lod = 1, slow = 0;
     function render() {
       if (!alive) return; measure(); camera();
-      const dn = Math.max(0.05, v.d - 1.25), df = v.d + 1.45, gain = 0.21 * Math.pow(clamp(3.2 / v.d, 0.5, 30), 0.6) / lod, tt = reduced ? 0 : t;
+      const dn = Math.max(0.05, v.d - 1.25), df = v.d + 1.45, gain = 0.15 * Math.pow(clamp(3.2 / v.d, 0.5, 30), 0.6) / lod, tt = reduced ? 0 : t;
       into(tex); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.useProgram(lnP.p); gl.uniformMatrix4fv(lnP.u.u_vp, false, VP); gl.uniform3f(lnP.u.u_col, 0.3, 0.33, 0.36); gl.bindVertexArray(lnVao); gl.drawArrays(gl.LINES, 0, nLn);
       let u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_flow, reduced ? flow * 0 : 0.2 + 0.8 * flow); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_gain, gain); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform3f(u.u_col, COL[0], COL[1], COL[2]);
