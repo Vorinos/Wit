@@ -1660,6 +1660,9 @@ html body.app.nx.jv.q #spaces{transition:left .32s cubic-bezier(.32,.72,0,1),tra
 html body.app.nx.jv.q.eyelit #spaces{background-color:rgba(10,9,8,.6);box-shadow:0 0 0 14px rgba(10,9,8,.6)}
 html body.app.nx.jv.q:not(.paged) #nav .navlist:not(.tools){transition:background-color .7s,box-shadow .7s}
 html body.app.nx.jv.q.eyelit:not(.paged) #nav .navlist:not(.tools){background-color:rgba(10,9,8,.6);box-shadow:0 0 0 9px rgba(10,9,8,.6)}
+#webBtn[aria-pressed="true"] .ni svg.o{display:none}
+#webBtn[aria-pressed="true"] .ni svg.f{display:block}
+html body.app.nx.jv.q #webBtn[aria-pressed="true"]{color:#ffb877}
 </style>
 </head>
 <body>
@@ -1700,6 +1703,8 @@ html body.app.nx.jv.q.eyelit:not(.paged) #nav .navlist:not(.tools){background-co
   <symbol id="n-connect" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3.6V7.4M14.5 3.6V7.4"/><path d="M6.6 7.4H17.4V10.85A5.4 5.4 0 0 1 6.6 10.85Z"/><path d="M12 16.25V18.4A2.1 2.1 0 0 0 14.1 20.5H15.6"/></g></symbol>
   <symbol id="n-connect-f" viewBox="0 0 24 24"><path d="M9.5 3V7M14.5 3V7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path fill="currentColor" d="M6.4 6.5H17.6A.9.9 0 0 1 18.5 7.4V10.6A6.5 6.5 0 0 1 5.5 10.6V7.4A.9.9 0 0 1 6.4 6.5Z"/><path d="M12 16.5V18.6A2.2 2.2 0 0 0 14.2 20.8H15.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="n-look" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6A8.4 8.4 0 0 0 12 20.4Z" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="n-web" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.4 8.1 16.3 9.4M16.9 11.3 12.6 16.3M10.3 16.2 7 9.9"/><circle cx="5.9" cy="7.9" r="2.1"/><circle cx="18.1" cy="9.6" r="2.1"/><circle cx="11.2" cy="18" r="2.1"/></g></symbol>
+  <symbol id="n-web-f" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5.9 7.9 18.1 9.6 11.2 18Z" fill="none"/></g><circle cx="5.9" cy="7.9" r="2.7" fill="currentColor"/><circle cx="18.1" cy="9.6" r="2.7" fill="currentColor"/><circle cx="11.2" cy="18" r="2.7" fill="currentColor"/></symbol>
   <symbol id="n-look-f" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2.1"/><path fill="currentColor" d="M12 3.8A8.2 8.2 0 0 0 12 20.2Z"/></symbol>
   <symbol id="n-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6V11.2"/><path d="M7.2 6.85A7.55 7.55 0 1 0 16.8 6.85"/></g></symbol>
   <symbol id="n-close-f" viewBox="0 0 24 24"><path d="M12 3.4V11.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7.1 6.75A7.7 7.7 0 1 0 16.9 6.75" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
@@ -1740,6 +1745,7 @@ html body.app.nx.jv.q.eyelit:not(.paged) #nav .navlist:not(.tools){background-co
       <button type="button" data-add><span class="ni" style="--c:#8e8e93;--cut:#8e8e93" aria-hidden="true"><svg class="o"><use href="#n-add"/></svg><svg class="f"><use href="#n-add-f"/></svg></span>Add notes</button>
       <button type="button" data-page="connect" aria-selected="false"><span class="ni" style="--c:#40c8e0;--cut:#40c8e0" aria-hidden="true"><svg class="o"><use href="#n-connect"/></svg><svg class="f"><use href="#n-connect-f"/></svg></span>Connect apps</button>
       <button type="button" id="lookBtn"><span class="ni" style="--c:#3a3a3c;--cut:#3a3a3c" aria-hidden="true"><svg class="o"><use href="#n-look"/></svg><svg class="f"><use href="#n-look-f"/></svg></span>Appearance</button>
+      <button type="button" id="webBtn" aria-pressed="false" title="Show every connection"><span class="ni" style="--c:#5e5ce6;--cut:#5e5ce6" aria-hidden="true"><svg class="o"><use href="#n-web"/></svg><svg class="f"><use href="#n-web-f"/></svg></span>Connections</button>
       <button type="button" id="lockBtn"><span class="ni" style="--c:#636366;--cut:#636366" aria-hidden="true"><svg class="o"><use href="#n-close"/></svg><svg class="f"><use href="#n-close-f"/></svg></span>Close the brain</button>
     </div>
     <canvas id="stars" width="260" height="170" tabindex="0" role="img" aria-label="A globe of your spaces. The arrow keys step through them, Enter lights one on the sheet, and Shift with Enter goes inside it."></canvas>
@@ -4076,7 +4082,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     }
     const light = LIGHT && U.light > 0.5;
     sizePost(light); gl.bindFramebuffer(gl.FRAMEBUFFER, post.scene.fb); gl.viewport(0, 0, W, Hh);
-    const keep = first ? 0 : light ? U.trail * 0.8 : U.trail, gainT = light && keep > 0.01 ? 1 - keep : 1;      // lights add up, so while a trail is kept each frame adds only its share
+    const keep = first ? 0 : light ? U.trail * 0.8 : U.trail, gainT = (light && keep > 0.01 ? 1 - keep : 1) * (1 - 0.4 * (U.webK || 0));      // lights add up, so while a trail is kept each frame adds only its share
     if (keep > 0.01) { gl.blendFunc(gl.ZERO, gl.SRC_ALPHA); quad(FADE); gl.uniform4f(FADE.u.uCol, 0, 0, 0, keep); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }      // what was there thins toward nothing
     else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
     first = false;
@@ -4810,7 +4816,13 @@ function buildLinks() {
     const p = es[i] * 3, q = es[j] * 3, dx = to[q] - to[p], dy = to[q + 1] - to[p + 1], dz = to[q + 2] - to[p + 2], hu = (Math.atan2(dy, dx) / TAU + 1.25 + dz * 0.05) % 1, c = ink ? [0.1 + 0.5 * Math.abs(hu * 2 - 1), 0.08, 0.12 + 0.1 * Math.abs(hu * 2 - 1)] : hsl(hu * 360, 0.95, 0.62);
     pos.push(to[p], to[p + 1], to[p + 2], to[q], to[q + 1], to[q + 2]); col.push(c[0], c[1], c[2], a * 0.3, c[0], c[1], c[2], a);
   };
-  if (all) for (let k = 0; k < L.length; k++) { const i = L[k][0], j = L[k][1], deg = S.adj[i].length; if (!vis[i] || !vis[j] || deg < S.hubMin || i === sel || j === sel) continue; const lit = litE[i] && litE[j]; add(i, j, (lit ? (ink ? 0.3 : 0.12) : 0.008) * Math.min(1, 9 / Math.sqrt(deg))); }
+  if (st.web && sel < 0) {                                  // every connection, fine, each end in its own colour; the more an entry is linked the fainter each of its links, so a hub is not a blot
+    const fdW = Store.field(cur.colorBy), gcW = Store.fieldColours(cur.colorBy, theme(), cur.palette), G0 = [0.8, 0.8, 0.8], RW = lay.whirl ? lay.whirl.R : Math.max(0.2, (lay.bounds && lay.bounds.r) || 1), a0 = (ink ? 0.3 : 0.09) * Math.min(1, Math.sqrt(4000 / Math.max(1, L.length)));
+    for (let k = 0; k < L.length; k++) { const i = L[k][0], j = L[k][1]; if (!vis[i] || !vis[j]) continue;
+      const p = es[i] * 3, q = es[j] * 3, ll = Math.hypot(to[q] - to[p], to[q + 1] - to[p + 1], to[q + 2] - to[p + 2]) / RW;      // (a link that reaches right across is fainter than one between neighbours: near things are what a web is made of)
+      const a = a0 * Math.min(1, 4.5 / Math.sqrt(Math.max(S.adj[i].length, S.adj[j].length))) / (1 + 6 * ll * ll), ci = gcW[fdW.of[i]] || G0, cj = gcW[fdW.of[j]] || G0;
+      pos.push(to[p], to[p + 1], to[p + 2], to[q], to[q + 1], to[q + 2]); col.push(ci[0], ci[1], ci[2], a, cj[0], cj[1], cj[2], a); }
+  } else if (all) for (let k = 0; k < L.length; k++) { const i = L[k][0], j = L[k][1], deg = S.adj[i].length; if (!vis[i] || !vis[j] || deg < S.hubMin || i === sel || j === sel) continue; const lit = litE[i] && litE[j]; add(i, j, (lit ? (ink ? 0.3 : 0.12) : 0.008) * Math.min(1, 9 / Math.sqrt(deg))); }
   if (sel >= 0 && vis[sel]) { const a = Math.min(0.9, 5 / Math.sqrt(Math.max(1, S.adj[sel].length))); for (const j of S.adj[sel]) if (vis[j]) add(sel, j, a); }
   R.setLines('link', pos.length ? new Float32Array(pos) : null, pos.length ? new Float32Array(col) : null);
 }
@@ -4890,7 +4902,7 @@ function frame(ms) {
         U.camR[0] = view[0] * ax; U.camR[1] = view[4] * ax; U.camR[2] = view[8] * ax; U.camU[0] = view[1] * tf; U.camU[1] = view[5] * tf; U.camU[2] = view[9] * tf; U.camF[0] = -view[2]; U.camF[1] = -view[6]; U.camF[2] = -view[10]; U.camS[0] = shift[0]; U.camS[1] = shift[1]; }
       U.bodyH += ((human ? on : 0) - U.bodyH) * ku; U.bodyS += ((human ? 0 : on) - U.bodyS) * ku; if (on > 0) bodyFor(human);
       const lo = human ? Anatomy.feet : Anatomy.tail, sc = (t / 8.5) % 1; U.scanY = REDUCED || !lay.scaf ? -1e3 : lo - 1 + (Anatomy.crown - lo + 2.5) * Math.min(1, sc * 1.35);
-      U.linkK = (st.sel >= 0 ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? smooth(0.75, 1, Dive.innerK) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
+      U.linkK = (st.sel >= 0 || st.web ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? smooth(0.75, 1, Dive.innerK) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku;
       if (slow > 50 && scale <= 0.72 && !(U.lod > 1)) { U.lod = 2; slow = 0; }
       /* a card that still cannot keep up is given the points instead, for this visit */
       if (slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
@@ -4898,7 +4910,8 @@ function frame(ms) {
     U.px += (st.pointSize * clamp(Math.sqrt(vw * vh) / 760, 0.9, 1.7) - U.px) * ku;
     U.scaffold += (st.scaffold * (lay.scaf || 0) * 0.42 - U.scaffold) * ku;
     /* lines crowd together when the shape is small on screen, so they are drawn fainter from far off and stronger close up */
-    U.links += ((st.sel >= 0 ? 1 : st.links * (cur.form === 'brain' ? 0.5 : lay.flat ? 0.4 : 0.3)) * clamp(Math.pow(fitDist / cam.d, 1.3), 0.5, 5) - U.links) * ku; U.guides = 1;
+    U.webK = (U.webK || 0) + ((st.web && st.sel < 0 ? 1 : 0) - (U.webK || 0)) * ku;
+    U.links += ((st.sel >= 0 || st.web ? 1 : st.links * (cur.form === 'brain' ? 0.5 : lay.flat ? 0.4 : 0.3)) * clamp(Math.pow(fitDist / cam.d, 1.3), 0.5, 5) - U.links) * ku; U.guides = 1;
     U.trail = R.mix < 1 && !REDUCED && U.scrub == null ? (U.trailK || 0.76) : 0; U.glare += (st.glare - U.glare) * ku; U.chars = st.trans === 'readout' ? 1 : 0; U.hov = st.hov; U.dim = theme().ink ? 0.16 : 0.11;
     if (st.playing) { playT += dt / playDur; U.range[0] = -1; U.range[1] = playT; if (playT >= 1.03) stopPlay(true); else if ((ms | 0) % 3 === 0) { drawTimeline(); playTick(); } }
     else U.grow += (0 - U.grow) * ku;
@@ -14437,6 +14450,9 @@ function randomView() {
   $('#startBtn').addEventListener('click', () => openBrain());
   $('#recordBtn').addEventListener('click', () => toggleRecordMenu());
   $$('.navlist [data-page]').forEach(b => b.addEventListener('click', () => { setPage(b.dataset.page); if (b.dataset.page === 'brain' && !st.open) openBrain(); }));
+  { const wb = $('#webBtn'), set = on => { st.web = !!on; wb.setAttribute('aria-pressed', String(st.web)); wb.title = st.web ? 'Showing every connection. Click to show them only for what is selected' : 'Show every connection'; };
+    let w0 = false; try { w0 = localStorage.getItem('wit.web') === '1'; } catch (e) { /* not kept */ } set(w0);
+    wb.addEventListener('click', () => { set(!st.web); try { localStorage.setItem('wit.web', st.web ? '1' : '0'); } catch (e) { /* this visit only */ } buildLinks(); }); }
   $('#lookBtn').addEventListener('click', openLook); $('#lookClose').addEventListener('click', () => { $('#lookDlg').hidden = true; });
   $('#lookDlg').addEventListener('mousedown', e => { if (e.target.id === 'lookDlg') e.target.hidden = true; });
   $('#lockBtn').addEventListener('click', () => { setPage('brain'); closeBrain(); });
