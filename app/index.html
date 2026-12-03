@@ -1732,16 +1732,17 @@ html body.app.q.paged #lookBtn::before,html body.app.q.paged #lookBtn::after{dis
 
 /* ----- the foot: the name of the view and one line under it, the search with the record's time on it, the spaces */
 html body.app.q #viewTitle{position:fixed!important;left:44px!important;top:auto!important;bottom:60px!important;margin:0!important;max-width:calc(50vw - 290px)!important;font:600 clamp(42px,3.9vw,56px)/1 var(--font)!important;letter-spacing:-.028em!important;color:#fff!important;text-transform:none!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-shadow:0 0 24px rgba(0,0,0,.6)!important;pointer-events:none!important}
+html body.app.q #viewTitle{display:none!important}
 html body.app.q #viewSub{display:none!important}
 html body.app.q #qread{display:block!important;position:fixed!important;left:46px!important;top:auto!important;bottom:36px!important;max-width:calc(50vw - 290px)!important;font:400 13px/1 var(--font)!important;letter-spacing:.01em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;pointer-events:none!important}
 html body.app.q #qread b{font-weight:400!important;color:rgba(255,255,255,.5)!important}
 html body.app.q #qread i{margin:0 .5em!important;font-style:normal!important;color:rgba(255,255,255,.3)!important}
-html body.app.q #crumbs{position:fixed!important;left:40px!important;top:auto!important;bottom:132px!important;max-width:calc(50vw - 290px)!important;font:400 12.5px/1 var(--font)!important;pointer-events:auto!important}
+html body.app.q #crumbs{position:fixed!important;left:40px!important;top:auto!important;bottom:60px!important;max-width:calc(50vw - 290px)!important;font:400 12.5px/1 var(--font)!important;pointer-events:auto!important}
 html body.app.q #crumbs button{height:20px!important;padding:0 7px!important;border-radius:0!important;background:none!important;font-weight:400!important;color:rgba(255,255,255,.5)!important}
 html body.app.q #crumbs button:hover,html body.app.q #crumbs button.cur{color:#fff!important;background:none!important}
 html body.app.q #crumbs button.out{width:20px!important;margin-left:2px!important;background:none!important;border-radius:0!important}
-html body.app.q #corner{position:fixed!important;left:47px!important;top:auto!important;bottom:140px!important;width:min(340px,calc(50vw - 290px))!important;pointer-events:none!important}
-html body.app.q.scoped #corner{bottom:166px!important}
+html body.app.q #corner{position:fixed!important;left:47px!important;top:auto!important;bottom:64px!important;width:min(340px,calc(50vw - 290px))!important;pointer-events:none!important}
+html body.app.q.scoped #corner{bottom:92px!important}
 html body.app.q #finder,html body.app.q #corner #atlas{display:none!important}
 html body.app.q #corner #status{display:block!important;min-height:0!important;padding:0!important;box-shadow:none!important;font:400 12.5px/1.55 var(--font)!important;letter-spacing:.005em!important;text-transform:none!important;color:rgba(255,255,255,.5)!important;pointer-events:auto!important}
 html body.app.q #corner #status.idle,html body.app.q #corner #status.hi,html body.app.q #corner #status>.rg:not(.spin){display:none!important}
