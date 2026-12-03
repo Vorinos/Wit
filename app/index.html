@@ -2434,57 +2434,57 @@ function aurora(s, veil) { s = ((s % 7) + 7) % 7; const i = Math.floor(s) % 7, f
 const PAL = {
   andromeda: { name: 'Andromeda',
     band: [[1, 0.86, 0.7], [1, 0.68, 0.45], [0.98, 0.5, 0.42], [0.86, 0.42, 0.24], [0.7, 0.52, 0.86], [0.45, 0.6, 0.98], [0.62, 0.84, 1]],
-    gr: [[1, 0.96, 0.9], [1, 0.84, 0.7], [1, 0.55, 0.36], [0.5, 0.34, 0.62], [0.95, 0.44, 0.13], [0.2, 0.09, 0.05], [1, 0.62, 0.42], [0.3, 0.44, 0.86], [0.95, 0.05, 0.16], [0.5, 0.66, 1], [1, 0.8, 0.46]],
+    gr: [[1, 0.96, 0.9], [1, 0.84, 0.7], [1, 0.55, 0.36], [0.5, 0.34, 0.62], [0.95, 0.44, 0.13], [0.2, 0.09, 0.05], [1, 0.62, 0.42], [0.3, 0.44, 0.86], [0.95, 0.05, 0.16], [0.5, 0.66, 1], [1, 0.8, 0.46], [0.0, 0, 0]],
     st: [[0.06, 0.2, 0.95], [1, 0.36, 0.1], [1, 0.12, 0.34], [1, 0.55, 0.2], [0.92, 1.5, 0.16], [0.45, 0, 0]],
     age: [[0, [0.7, 0.83, 1]], [0.2, [0.9, 0.94, 1]], [0.5, [1, 0.95, 0.88]], [1, [1, 0.79, 0.58]]],
     gold: [1, 0.722, 0.467] },
   opal: { name: 'Opal',
     band: [[0.36, 0.9, 1.0], [0.34, 0.6, 1.0], [0.56, 0.48, 1.0], [0.84, 0.46, 1.0], [1.0, 0.48, 0.72], [1.0, 0.64, 0.4], [1.0, 0.87, 0.54]],
     bandV: [[0.0, 0.42, 0.52], [0.05, 0.25, 0.62], [0.25, 0.16, 0.66], [0.46, 0.12, 0.6], [0.66, 0.12, 0.36], [0.7, 0.3, 0.08], [0.62, 0.46, 0.1]],
-    gr: [[1, 0.97, 0.94], [1, 0.86, 0.78], [0.95, 0.5, 0.64], [0.5, 0.36, 0.9], [0.9, 0.36, 0.62], [0.1, 0.05, 0.16], [1, 0.62, 0.52], [0.25, 0.5, 0.95], [0.2, 0.85, 0.95], [0.62, 0.52, 1], [1, 0.87, 0.62]],
+    gr: [[1, 0.97, 0.94], [1, 0.86, 0.78], [0.95, 0.5, 0.64], [0.5, 0.36, 0.9], [0.9, 0.36, 0.62], [0.1, 0.05, 0.16], [1, 0.62, 0.52], [0.25, 0.5, 0.95], [0.2, 0.85, 0.95], [0.62, 0.52, 1], [1, 0.87, 0.62], [0.85, 0, 0]],
     st: [[0.05, 0.22, 1], [0.5, 0.06, 0.95], [0.95, 0.06, 0.6], [1, 0.36, 0.08], [0.92, 1.8, 0.18], [0.55, 0, 0]],
     age: [[0, [0.62, 0.88, 1]], [0.25, [0.78, 0.72, 1]], [0.6, [1, 0.74, 0.86]], [1, [1, 0.84, 0.6]]],
     gold: [1, 0.8, 0.6] },
   spectrum: { name: 'Spectrum',
     band: [[1, 0.3, 0.36], [1, 0.6, 0.22], [1, 0.84, 0.25], [0.38, 0.88, 0.42], [0.2, 0.83, 0.76], [0.29, 0.6, 1], [0.55, 0.47, 1]],
-    gr: [[1, 0.98, 0.94], [1, 0.9, 0.6], [1, 0.3, 0.36], [0.15, 0.85, 0.45], [1, 0.4, 0.12], [0.12, 0.03, 0.1], [1, 0.6, 0.15], [0.34, 0.3, 1], [1, 0.1, 0.5], [0.3, 0.85, 1], [1, 0.92, 0.4]],
+    gr: [[1, 0.98, 0.94], [1, 0.9, 0.6], [1, 0.3, 0.36], [0.15, 0.85, 0.45], [1, 0.4, 0.12], [0.12, 0.03, 0.1], [1, 0.6, 0.15], [0.34, 0.3, 1], [1, 0.1, 0.5], [0.3, 0.85, 1], [1, 0.92, 0.4], [0.9, 0, 0]],
     st: [[0.05, 0.3, 1], [1, 0.2, 0.1], [1, 0.1, 0.55], [1, 0.8, 0.15], [0.92, 1.5, 0.1], [0.3, 0, 0]],
     age: [[0, [0.6, 0.75, 1]], [0.3, [0.7, 1, 0.8]], [0.6, [1, 0.9, 0.5]], [1, [1, 0.55, 0.4]]],
     gold: [1, 0.8, 0.4] },
   hubble: { name: 'Hubble',
     band: [[0.98, 0.8, 0.42], [0.92, 0.6, 0.24], [0.8, 0.4, 0.22], [0.4, 0.66, 0.58], [0.26, 0.7, 0.72], [0.3, 0.52, 0.86], [0.6, 0.8, 0.92]],
-    gr: [[1, 0.97, 0.88], [1, 0.86, 0.55], [0.95, 0.55, 0.18], [0.2, 0.55, 0.5], [0.85, 0.4, 0.1], [0.14, 0.07, 0.03], [1, 0.66, 0.3], [0.08, 0.5, 0.6], [0.2, 0.8, 0.85], [0.55, 0.8, 1], [1, 0.85, 0.5]],
+    gr: [[1, 0.97, 0.88], [1, 0.86, 0.55], [0.95, 0.55, 0.18], [0.2, 0.55, 0.5], [0.85, 0.4, 0.1], [0.14, 0.07, 0.03], [1, 0.66, 0.3], [0.08, 0.5, 0.6], [0.2, 0.8, 0.85], [0.55, 0.8, 1], [1, 0.85, 0.5], [0.8, 0, 0]],
     st: [[0.0, 0.42, 0.6], [1, 0.5, 0.06], [0.05, 0.2, 0.9], [1, 0.75, 0.35], [0.92, 1.5, 0.16], [0.4, 0, 0]],
     age: [[0, [0.55, 0.85, 0.9]], [0.3, [0.8, 0.9, 0.8]], [0.6, [1, 0.85, 0.55]], [1, [0.9, 0.55, 0.3]]],
     gold: [1, 0.78, 0.4] },
   garnet: { name: 'Garnet',
     band: [[1, 0.8, 0.66], [1, 0.6, 0.36], [0.98, 0.36, 0.3], [0.86, 0.22, 0.36], [0.66, 0.24, 0.52], [0.46, 0.36, 0.7], [0.5, 0.62, 0.86]],
-    gr: [[1, 0.92, 0.82], [1, 0.68, 0.46], [1, 0.26, 0.12], [0.55, 0.14, 0.4], [0.9, 0.16, 0.08], [0.16, 0.03, 0.03], [1, 0.36, 0.22], [0.42, 0.28, 0.72], [1, 0.08, 0.2], [0.62, 0.62, 1], [1, 0.66, 0.36]],
+    gr: [[1, 0.92, 0.82], [1, 0.68, 0.46], [1, 0.26, 0.12], [0.55, 0.14, 0.4], [0.9, 0.16, 0.08], [0.16, 0.03, 0.03], [1, 0.36, 0.22], [0.42, 0.28, 0.72], [1, 0.08, 0.2], [0.62, 0.62, 1], [1, 0.66, 0.36], [0.85, 0, 0]],
     st: [[0.85, 0.03, 0.1], [0.2, 0.12, 0.8], [1, 0.45, 0.08], [1, 0.8, 0.55], [0.92, 1.8, 0.16], [0.45, 0, 0]],
     age: [[0, [0.7, 0.72, 1]], [0.25, [1, 0.8, 0.8]], [0.6, [1, 0.6, 0.45]], [1, [0.9, 0.3, 0.3]]],
     gold: [1, 0.6, 0.4] },
   glacier: { name: 'Glacier',
     band: [[0.86, 0.94, 1], [0.62, 0.84, 1], [0.42, 0.68, 1], [0.3, 0.5, 0.96], [0.42, 0.42, 0.9], [0.6, 0.56, 0.86], [0.78, 0.82, 0.9]],
-    gr: [[0.94, 0.98, 1], [0.75, 0.88, 1], [0.3, 0.55, 1], [0.4, 0.38, 0.85], [0.2, 0.4, 0.75], [0.03, 0.05, 0.12], [0.7, 0.8, 1], [0.15, 0.35, 0.95], [0.7, 0.9, 1], [0.8, 0.9, 1], [0.8, 0.92, 1]],
+    gr: [[0.94, 0.98, 1], [0.75, 0.88, 1], [0.3, 0.55, 1], [0.4, 0.38, 0.85], [0.2, 0.4, 0.75], [0.03, 0.05, 0.12], [0.7, 0.8, 1], [0.15, 0.35, 0.95], [0.7, 0.9, 1], [0.8, 0.9, 1], [0.8, 0.92, 1], [0.85, 0, 0]],
     st: [[0.03, 0.16, 1], [0.1, 0.6, 1], [0.4, 0.25, 1], [0.8, 0.95, 1], [0.9, 1.4, 0.16], [0.5, 0, 0]],
     age: [[0, [0.9, 0.96, 1]], [0.3, [0.65, 0.82, 1]], [0.7, [0.42, 0.6, 1]], [1, [0.5, 0.5, 0.9]]],
     gold: [0.8, 0.9, 1] },
   aurora: { name: 'Aurora',
     band: [[0.56, 1, 0.62], [0.3, 0.92, 0.74], [0.24, 0.74, 0.86], [0.36, 0.52, 0.96], [0.6, 0.42, 0.96], [0.88, 0.4, 0.8], [1, 0.5, 0.56]],
-    gr: [[0.95, 1, 0.93], [0.66, 1, 0.7], [0.12, 0.85, 0.42], [0.5, 0.25, 0.9], [0.1, 0.62, 0.5], [0.02, 0.07, 0.1], [0.25, 0.9, 0.5], [0.45, 0.28, 0.95], [1, 0.2, 0.5], [0.5, 0.9, 1], [0.7, 1, 0.8]],
+    gr: [[0.95, 1, 0.93], [0.66, 1, 0.7], [0.12, 0.85, 0.42], [0.5, 0.25, 0.9], [0.1, 0.62, 0.5], [0.02, 0.07, 0.1], [0.25, 0.9, 0.5], [0.45, 0.28, 0.95], [1, 0.2, 0.5], [0.5, 0.9, 1], [0.7, 1, 0.8], [0.85, 0, 0]],
     st: [[0.02, 0.8, 0.3], [0.4, 0.1, 0.95], [1, 0.12, 0.5], [0.7, 1, 0.8], [0.92, 1.8, 0.14], [0.5, 0, 0]],
     age: [[0, [0.6, 1, 0.7]], [0.3, [0.4, 0.9, 0.85]], [0.65, [0.55, 0.5, 1]], [1, [0.95, 0.45, 0.7]]],
     gold: [0.7, 1, 0.75] },
   nocturne: { name: 'Nocturne',
     band: [[0.9, 0.84, 1], [0.74, 0.62, 1], [0.58, 0.46, 0.98], [0.4, 0.4, 0.96], [0.32, 0.56, 0.96], [0.8, 0.5, 0.9], [1, 0.8, 0.56]],
-    gr: [[0.95, 0.93, 1], [0.82, 0.76, 1], [0.55, 0.35, 0.95], [0.2, 0.25, 0.8], [0.5, 0.25, 0.8], [0.05, 0.03, 0.14], [0.75, 0.55, 1], [0.2, 0.25, 0.9], [1, 0.72, 0.35], [0.7, 0.7, 1], [1, 0.8, 0.55]],
+    gr: [[0.95, 0.93, 1], [0.82, 0.76, 1], [0.55, 0.35, 0.95], [0.2, 0.25, 0.8], [0.5, 0.25, 0.8], [0.05, 0.03, 0.14], [0.75, 0.55, 1], [0.2, 0.25, 0.9], [1, 0.72, 0.35], [0.7, 0.7, 1], [1, 0.8, 0.55], [0.85, 0, 0]],
     st: [[0.3, 0.06, 0.95], [0.04, 0.12, 0.9], [1, 0.6, 0.15], [1, 0.85, 0.6], [0.92, 1.5, 0.16], [0.5, 0, 0]],
     age: [[0, [0.6, 0.7, 1]], [0.3, [0.75, 0.6, 1]], [0.65, [0.9, 0.7, 1]], [1, [1, 0.8, 0.6]]],
     gold: [0.86, 0.78, 1] },
   silver: { name: 'Silver',
     span: 6.6,
     band: [[0.96, 0.95, 0.92], [0.84, 0.84, 0.84], [0.7, 0.71, 0.73], [0.58, 0.6, 0.64], [0.47, 0.49, 0.54], [0.8, 0.76, 0.7], [1, 0.8, 0.46]],
-    gr: [[1, 1, 0.98], [0.95, 0.94, 0.9], [0.7, 0.7, 0.72], [0.45, 0.46, 0.5], [0.45, 0.44, 0.42], [0.06, 0.06, 0.06], [0.85, 0.83, 0.78], [0.6, 0.64, 0.72], [1, 0.55, 0.3], [0.9, 0.92, 1], [1, 0.9, 0.75]],
+    gr: [[1, 1, 0.98], [0.95, 0.94, 0.9], [0.7, 0.7, 0.72], [0.45, 0.46, 0.5], [0.45, 0.44, 0.42], [0.06, 0.06, 0.06], [0.85, 0.83, 0.78], [0.6, 0.64, 0.72], [1, 0.55, 0.3], [0.9, 0.92, 1], [1, 0.9, 0.75], [0.7, 0, 0]],
     st: [[0.6, 0.66, 0.8], [0.34, 0.38, 0.5], [0.3, 0.46, 0.9], [1, 0.6, 0.3], [0.45, 1.2, 0.0], [0.6, 0, 0]],
     age: [[0, [0.95, 0.97, 1]], [0.4, [0.85, 0.85, 0.85]], [0.8, [0.7, 0.68, 0.64]], [1, [0.6, 0.56, 0.5]]],
     gold: [1, 0.8, 0.6] }
@@ -3737,7 +3737,7 @@ void main(){
   }
   vec3 pw = uNest.xyz + uNest.w*(p - uNestA); vD = length(uEye - pw)/uNest.w;
   gl_Position = uVP*vec4(pw, 1.); }`;
-  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift, uLid; uniform vec3 uWA, uWB, uGr[11]; uniform float uArmA[17]; uniform sampler2D uFilm;
+  const FS_WH = HP + `varying vec3 vP; varying float vD; varying vec2 vS; uniform vec4 uWs; uniform float uT, uK, uForm, uNA, uNear, uLift, uLid; uniform vec3 uWA, uWB, uGr[12], uArmC[16]; uniform float uArmA[17]; uniform sampler2D uFilm;
 /* What comes up the nerves from the body does not stop at the skull: it goes on up the stem, out of the eye, and a
    way along the flow, a different part of it each time. u: how far along that way a place is (below 0 the stem and the
    throat; above 0 the log of how far out from the eye it lies). sw: which line of the flow. */
@@ -3779,7 +3779,12 @@ void main(){
     gl_FragColor = vec4(tc*vS.y*uK*smoothstep(1., .82, vS.x)*smoothstep(.15, .5, uForm)*grain, 0.); return; }
   if (uLift != 0. && q < 1.7) discard;
   float prof = 0., ua = .5;                                                                                 // where the arms of stars lie: the cloud gathers a little under them (ua: how far across its arm, from the outer edge to the inner)
-  for (int i = 0; i < 16; i++) { if (float(i) >= uNA) break; float u = (sw - uArmA[i])/max(uArmA[i + 1] - uArmA[i], 1e-4); if (u >= 0. && u < 1.) { prof = exp(-sq((u - .5)/.26)*.5); ua = u; } }
+  vec3 ac = vec3(0.); float aw = 0.;                                                                       // ac: the colour of the arm this is in, going over to its neighbour's at the edge between them
+  for (int i = 0; i < 16; i++) { if (float(i) >= uNA) break; float wd = max(uArmA[i + 1] - uArmA[i], 1e-4), u = (sw - uArmA[i])/wd; if (u >= 0. && u < 1.) { prof = exp(-sq((u - .5)/.26)*.5); ua = u; }
+    float ta = (fract(sw - uArmA[i] - .5*wd + .5) - .5)/wd, wt = max(1. - ta*ta*1.5, 0.); wt *= wt; ac += uArmC[i]*wt; aw += wt; }
+  ac = aw > 1e-4 ? ac/aw : vec3(.6, .72, 1.);
+  { float mnA = min(ac.r, min(ac.g, ac.b)); ac = (ac - mnA*.78)/(1. - mnA*.78); ac /= max(max(ac.r, max(ac.g, ac.b)), 1e-3); }      // (the colour of a light, not of a paint: most of its white taken out)
+  float kA = uGr[11].x;
   float rho = lr*1.5; vec2 q1 = vec2(rho*1.6, sw*6.);
   float wv = fw(q1*2. + vec2(7.3, 0.), 12.), n = fw(q1 + vec2(wv*1.3, wv*.8), 6.), fil = fw(vec2(rho*4.5 + wv*1.8, sw*24. + wv*1.5), 24.);
   float cl = 1. - smoothstep(uNear*.5, uNear*2.6, vD), fd = cl > .01 ? ff(vec2(rho*36. + wv*3., sw*192. + wv*5.), 192.) : .5;      // finer threads: there all along, and seen once the view is near
@@ -3790,7 +3795,7 @@ void main(){
   hue = smoothstep(.38, .66, fw(vec2(rho*.8 + 5. + .2*dr.x, sw*3. + wv + .16*dr.y), 3.));
   float hB = fl(vec2(rho*1.2 + 9. + .26*dr.y, sw*6. + wv*.6 - .2*dr.x), 6.), hC = fl(vec2(rho*1.7 + 14. - .24*dr.x, sw*4. + wv*.8 + .22*dr.y), 4.);
   /* its light is starlight and nothing else: the young stars' light, blue-white (no bluer than a star can be), and the old stars', warm */
-  vec3 cA = mix(uGr[7]*.72, uGr[7]*1.2, smoothstep(.42, .62, hB));
+  vec3 cA = mix(uGr[7]*.72, uGr[7]*1.2, smoothstep(.42, .62, hB)); cA = mix(cA, ac*mix(.8, 1.25, smoothstep(.42, .62, hB)), kA);
   vec3 cB = mix(uGr[6]*.95, mix(uGr[6], vec3(1.), .45), smoothstep(.46, .64, hC)); hue = clamp(hue*.55 + .8*exp(-rr*rr/.3) - .3*prof, 0., 1.);      // warm toward the middle and between the arms, blue-white along them
   float dq = pow(1. - abs(2.*fw(vec2(rho*1.5 + wv*1.6 + 51., sw*12. + wv*1.7), 12.) - 1.), 4.), dust = smoothstep(.4, .92, dq)*smoothstep(1.08, 1.6, q)*(.3 + .7*smoothstep(.62, .36, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.)));      // dust: thin dark lanes drawn in along the flow
   float lum = max(.45, 1. + .5*dr.x*smoothstep(.35, .65, ck2) + .35*dr.y*smoothstep(.65, .35, ck));      // and brighter and dimmer, a part at a time
@@ -3822,7 +3827,7 @@ void main(){
     float lane = smoothstep(.34, .6, fw(vec2(rho*3. + 20. + wv*.9, sw*18. + wv*1.7), 18.));
     float gas = smoothstep(.38, .78, s1)*(.2 + 1.*smoothstep(.3, .8, s2))*(.05 + .95*lane)*(.45 + .75*ridg);
     float bul = exp(-max(q - 1., 0.)/2.6), hz = .5 + .5*smoothstep(.3, .75, s1), dq2 = pow(1. - abs(2.*s2 - 1.), 6.), du = clamp(dust + .45*smoothstep(.55, .92, dq2)*smoothstep(1.08, 1.6, q)*(1. - lane), 0., 1.);
-    vec3 old = uGr[6], yng = uGr[7], mauve = uGr[3];
+    vec3 old = uGr[6], yng = mix(uGr[7], ac, kA), mauve = uGr[3];
     vec3 nc = mix(mix(uGr[1], uGr[2], smoothstep(1.03, 1.9, q)), mauve, .45*smoothstep(1.9, 3.6, q))*(.8*exp(-max(q - 1., 0.)/.17) + .13*exp(-max(q - 1., 0.)/.8) + .008*exp(-max(q - 1., 0.)/3.))*(.5 + .2*hz + .34*s2 + .45*ridg);      // a peach-white heart, thinning to salmon, and where it is nearly gone a breath of mauve
     nc += mix(mix(old*.7, mauve, smoothstep(1.6, 3., q)), yng, smoothstep(2.6, 5.5, q))*gas*(.22 + gas)*.085;      // the arms: peach near the middle, mauve where the warm light meets the blue, steel blue further out
     nc *= mix(vec3(1.), mix(uGr[4], uGr[5], smoothstep(.35, 1., du)), smoothstep(0., .5, du));      // dust: where it is thin the light comes through it burnt orange; where thick it is dark brown
@@ -3838,7 +3843,7 @@ void main(){
        a dark lane of dust along its inner edge, fine and broken, with feathers of it standing off outward at a steeper angle; just outside the lane a few
        small beads of glowing hydrogen; and along the arm's outer edge its young blue clusters */
     float th = vP.y, dsc = exp(-rr/.5)*smoothstep(1.6, 3.4, q), armL = (.16 + .84*prof)*(.4 + .6*smoothstep(.3, .7, n));
-    vec3 cM = mix(mix(uGr[6], vec3(1.), .28), mix(uGr[7], vec3(1.), .28), smoothstep(.14, .5, rr)); cM = mix(cM, mix(uGr[3], vec3(1.), .25), .3*exp(-sq((rr - .3)/.09)));      // (a breath of mauve where the two lights meet)
+    vec3 cM = mix(mix(uGr[6], vec3(1.), .28), mix(mix(uGr[7], ac, kA), vec3(1.), .28), smoothstep(.14, .5, rr)); cM = mix(cM, mix(uGr[3], vec3(1.), .25), .3*exp(-sq((rr - .3)/.09)));      // (a breath of mauve where the two lights meet)
     vec3 ml = cM*dsc*armL*.09*mix(vec3(1.), uGr[4]*.32, clamp(dust, 0., 1.));
     float ul = .74 + .12*(wv - .5), cl2 = fw(vec2(rho*5. + 91., sw*24.), 24.), fr = pow(1. - abs(2.*fw(vec2(rho*2.2 + wv*1.5 + 33., sw*96. + wv*3.), 96.) - 1.), 5.);
     float lg2 = smoothstep(.36, .6, fw(vec2(rho*1.2 + 71., sw*13. + 3.), 13.)), lane2 = (exp(-sq((ua - ul)/.028))*(.4 + .9*smoothstep(.3, .62, cl2)) + .8*fr*exp(-sq((ua - ul)/.12)))*(.12 + .88*lg2);      // (not on every arm, and not all along one)
@@ -3850,7 +3855,7 @@ void main(){
     float h0 = hf(ib, 256.), h1 = hf(ib + vec2(31., 0.), 256.), h2b = hf(ib + vec2(67., 0.), 256.), h3 = hf(ib + vec2(113., 0.), 256.);
     vec2 db = fract(gb) - (.3 + .4*vec2(h1, h2b)); float sr = .13 + .17*h3, bl = exp(-dot(db, db)/(sr*sr))*smoothstep(r0*3., r0*8., vD); { vec2 fb = fract(gb);      /* (these are small things seen from far: come right up to, they are let go, not blown up into soft balls) */ bl *= smoothstep(0., .14, min(min(fb.x, 1. - fb.x), min(fb.y, 1. - fb.y))); }      // (it ends inside its own cell: come close to, it was cut off square)
     float bandB = exp(-sq((ua - .3)/.12))*smoothstep(.3, .6, n), bandH = exp(-sq((ua - (ul - .1))/.045));
-    col += uGr[9]*bl*step(1. - .36*bandB, h0)*(.1 + .3*h3)*dsc*2.4*(1. - .7*dA);
+    col += mix(uGr[9], mix(ac, vec3(1.), .4), .7*kA)*bl*step(1. - .36*bandB, h0)*(.1 + .3*h3)*dsc*2.4*(1. - .7*dA);
     col += mix(uGr[8], mix(uGr[8], vec3(1.), .5), bl*bl)*bl*step(1. - .09*bandH, h0)*(.2 + .3*h3)*smoothstep(2.4, 4., q)*smoothstep(1.3, .9, rr);
     col += ml;
   }
@@ -4000,7 +4005,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.useProgram(WH.p); gl.uniform1f(u.uLid, lid ? 1 : 0); film(u); unbind(1); gl.bindBuffer(gl.ARRAY_BUFFER, whBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
-    gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB); if (u.uGr && U.grade) gl.uniform3fv(u.uGr, U.grade);
+    gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); if (u.uArmC && w.arm) gl.uniform3fv(u.uArmC, w.arm); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB); if (u.uGr && U.grade) gl.uniform3fv(u.uGr, U.grade);
     gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, lid ? 99 : 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
     if (lid) { gl.uniform1f(u.uLid, 0); gl.uniform1f(u.uLift, 0); return; }
     /* seen from the side it has depth: the same sheet again above and below */
