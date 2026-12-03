@@ -3300,12 +3300,12 @@ void main(){
      the eye, so the body is drawn by its edges the way an x-ray is; the nerves shine and signals run up them to the
      brain; and the brain is lit in the colours of what is filed there. In the other shapes a point is its own colour,
      and a crowd of them comes to that colour and stops, so a chart stays a chart. */
-  const LT_PLACE = `float gCoc = 1.;
+  const LT_PLACE = `varying vec2 vLk; float gCoc = 1.;
 void place(vec4 clip, float s, vec3 col, float occ, float cap){
   float z = max(clip.w, .02), coc = abs(z - uFocus)/z*uAper*uPxW*gCoc, d = s + coc, dd = max(d, 1.35), se = max(s, 1.);
   gl_Position = clip; gl_PointSize = min(dd, cap);
   float e = pow(min(1., s), 1.6)*(se*se)/(dd*dd)*uK;
-  vBk = vec3(clamp(coc/(d + .001)*1.5 - .3, 0., 1.), occ*min(1., e), mix(3.6, 6.2, min(1., occ*4.))); vCol = col*e; vG = vec4(gl_PointSize, 0., 0., 0.); vT = vec2(uT, 0.); }
+  vBk = vec3(clamp(coc/(d + .001)*1.5 - .3, 0., 1.), occ*min(1., e), mix(3.6, 6.2, min(1., occ*4.))); vCol = col*e; vG = vec4(gl_PointSize, 0., 0., 0.); vT = vec2(uT, 0.); vLk = vec2(0.); }
 `;
   const VS_LT = `attribute vec3 aFrom, aTo, aColFrom, aColTo; attribute vec4 aMeta, aNrm; attribute float aLit, aWave, aDate;
 uniform mat4 uVP; uniform vec3 uEye, uC; uniform vec2 uRange, uFig; uniform vec4 uFx;
@@ -3382,12 +3382,13 @@ vec3 ramp(float x){ x = clamp(x, 0., 1.)*6.; vec3 c = uRamp[0]; for (int i = 1; 
   col *= 1. + uFx.z*.5;
   float fz = dk*anch*step(abs(aMeta.z - uOpenE), .5)*uOpen; if (fz > 0.) s = max(s, mix(s, 165.*uDp, fz*fz*(3. - 2.*fz)));      // the one being gone into comes nearer
   float foc = anch*step(abs(aMeta.z - uFoc), .5), gl = anch*smoothstep(17.*uDp, 27.*uDp, s)*step(aLit, 1.5)*step(-.5, aLit)*(1. - uIn*body);
+  s = mix(s, min(s, 1.7*uDp), max(dust, uIn*body));      // an entry's own fine points, and the figure's seen from inside the whirl, stay fine points however near: not soft balls
   if (gl > 0.) { col = mix(col, (dc*1.15 + .2)*mix(uDim, 1., k)*(1. + .7*foc*(1. - star)), gl); s *= 1. + .3*foc*gl*(1. - star); }
   col *= pk*seen*(1. - .94*uIn*body*(1. - .72*step(c, 2.5)*smoothstep(-2.6, -.6, pf.y)));                                                // in a passage: going dark where it was, or coming up as it sets out. And with the view inside the whirl, the rest of the figure steps back into the dark
   if (hide) clip = vec4(2., 2., 2., 1.);
   gCoc = (1. - dk)*(1. - uIn);
   place(clip, min(s*mix(1., 2., max(star*(1. - gl), star)), mix(mix(78., uCap, gl), min(uCap, 340.*uDp), star)), col, uOcc*(1. - body)*pk*seen*(1. - uThin*dk*(1. - gl)), mix(mix(96., uCap, gl), min(uCap, 340.*uDp), star)); vT.y = fract(aMeta.z*.6180339 + .137);          // a point stays a point; a world may grow as large as the screen's points go
-  vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star); if (fz > 0.) vBk.x = -fz;      // a star of the whirl: a fine white core, and its own colour faintly round it
+  vG = vec4(gl_PointSize, gl*(1. + foc), clamp((aMeta.x - 1.5)/.6, 0., 1.), floor((kind - 1.)*40. + .5)); vBk.z = mix(vBk.z, 9., smoothstep(1., 5., zd)); vBk.z = mix(vBk.z, 34., star); if (fz > 0.) vBk.x = -fz; vLk = vec2(atan(Vd.x, Vd.z), asin(clamp(Vd.y, -1., 1.)));      // (the way this one is seen from)      // a star of the whirl: a fine white core, and its own colour faintly round it
 }`;
   const VS_BD = `attribute vec3 aPos; attribute vec4 aNrm; attribute float aSeed;
 uniform mat4 uVP; uniform vec3 uEye, uNestA; uniform vec4 uFx, uNest; uniform float uPxW, uT, uFocus, uAper, uScanY, uA, uK, uRefD, uIn;
@@ -3406,9 +3407,9 @@ varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT;
   vec4 clip = slip(uVP*vec4(pw, 1.), uFx);
   float zk = uRefD/max(clip.w, .02), zd = max(zk/2.2, 1.);
   gCoc = 1. - uIn;
-  place(clip, size*uNest.w*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), col*uA*min(pow(zd, .45), 5.), 0., 96.);
+  place(clip, min(size*uNest.w*(.72 + .56*seed)*uPxW/uRefD*min(zk, 2.2)*pow(zd, .32), mix(1e3, 1.8, uIn)), col*uA*min(pow(zd, .45), 5.), 0., 96.);
 }`;
-  const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT; uniform float uDq, uGlyph, uPlate;
+  const FS_LT = HP + `varying vec3 vCol, vBk; varying vec4 vG; varying vec2 vT, vLk; uniform float uDq, uGlyph, uPlate;
 float hs(float n){ return fract(sin(n*12.9898)*43758.5453); }
 /* A star, come close to: what is left round a star that has thrown off its shell. Hot gas filling the shell (blue), the shell itself broken
    into knots drawn out away from the star (orange), an arc where the shell runs into what lies round it (pink), and the star at its heart.
@@ -3418,38 +3419,45 @@ float nvh(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33)
 float nvn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f); return mix(mix(nvh(i), nvh(i + vec2(1., 0.)), f.x), mix(nvh(i + vec2(0., 1.)), nvh(i + vec2(1., 1.)), f.x), f.y); }
 float nvf(vec2 p){ float a = .5, s = 0.; for (int k = 0; k < 4; k++) { s += a*nvn(p); p = mat2(1.6, 1.2, -1.2, 1.6)*p; a *= .5; } return s/.9375; }
 float nvd(float a, float b){ return mod(a - b + 3.14159265, 6.2831853) - 3.14159265; }
-/* Every one of them is its own: its shape, its colours, and how each part of it moves. Nothing in it is still, and no two parts move alike or in time
-   with one another; but nothing in it is quick. (op is not used: it is always whole.) */
-vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op, vec3 hcol){      // (hcol: the colour of the star at its heart)
-  const float RS = .46;                                           // the shell's radius in the mark: room left round it for what spills out, and for the longer shapes
+/* Every one of them is its own: its shape, its colours, and how it moves. It is light, not a thing with a skin: thin filaments of glowing gas on the near and
+   the far side of a hollow shell, the dark seen through between them, knots thrown out from the star, an arc of the shell lit where it runs into what lies
+   round it. And it has depth: it is laid out on a sphere, and look gives the way it is seen from (yaw, pitch), so that as the view goes round it the near
+   side passes one way across the far side, the knots turn with it, and the arc comes round the rim and over the face.
+   It does not pulse and nothing in it jumps. It changes as a slow liquid does: its outline works, its filaments flow, its knots drift outward. */
+vec3 nvO(vec3 P, vec4 t){ float y = P.y*t.z + P.z*t.w, z = -P.y*t.w + P.z*t.z; return vec3(P.x*t.x - z*t.y, y, P.x*t.y + z*t.x); }      // from the view's frame into its own (t: cos, sin of yaw; cos, sin of pitch)
+vec3 nvV(vec3 O, vec4 t){ float x = O.x*t.x + O.z*t.y, z = -O.x*t.y + O.z*t.x; return vec3(x, O.y*t.z - z*t.w, O.y*t.w + z*t.z); }      // and back
+float nvr(float n, float k){ return pow(clamp(1. - abs(2.*n - 1.), 0., 1.), k); }
+vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, vec2 look, vec3 hcol){      // (hcol: the colour of the star at its heart)
+  const float RS = .46;                                           // the shell's radius in the mark: room left round it for the longer shapes and for what is thrown out
   float sd = hh*91.7, rot = hh*6.2831853, cr = cos(rot), sr = sin(rot), px = 1./(R*RS);      // px: one css px, in shell radii
   float hA = nvh(vec2(sd, 3.)), hB = nvh(vec2(sd, 7.)), hC = nvh(vec2(sd, 13.)), hD = nvh(vec2(sd, 21.)), hE = nvh(vec2(sd, 31.)), hF = nvh(vec2(sd, 47.)), fam = nvh(vec2(sd, 61.)), shp = nvh(vec2(sd, 71.)), hG = nvh(vec2(sd, 83.));
   vec2 p0 = vec2(cr*ps.x + sr*ps.y, cr*ps.y - sr*ps.x)/RS;        // in shell radii, each turned its own way
   float r0 = length(p0), edge = smoothstep(1., .86, length(ps)), fine = smoothstep(.3, .1, px);      // (fine: how much of its fine parts the view can show: none under some 3 px of shell, all over 10)
 
-  /* ---- its colours. About half are of the blue-violet kind, each its own tone of it; the rest are of the other colours such things are photographed in:
-     the teal of oxygen, the crimson of hydrogen, the amber of sulphur, a green, a cobalt. Each has a second colour of its own that moves through the first */
+  /* ---- its colours: the colours such things are photographed in. About half are of the blue-violet kind, each its own tone of it; the rest the teal of oxygen,
+     the red of hydrogen, a deep orange, a sea green, a cobalt. Each is two colours, one toward its middle and one toward its edge */
   float tn = clamp(.5 + ((hA + hB + hC)/3. - .5)*1.7, 0., 1.);
   vec3 cG = tn < .5 ? mix(vec3(.01, .15, .95), vec3(.1, .04, .95), tn/.5) : mix(vec3(.1, .04, .95), vec3(.42, .04, .9), (tn - .5)/.5);
   vec3 cG2 = tn < .5 ? vec3(.34, .04, .92) : vec3(.02, .2, .95), cH = mix(vec3(.3, .58, 1.), vec3(.56, .46, 1.), tn), cA = mix(vec3(.95, .06, .66), vec3(.66, .12, 1.), hE), cK = mix(vec3(1., .32, .05), vec3(1., .24, .2), hF);
-  if (fam > .48) {
-    if (fam < .61)      { cG = mix(vec3(0., .4, .82), vec3(.02, .6, .62), hA);   cG2 = vec3(.03, .16, .95); cH = vec3(.4, .9, 1.);   cA = vec3(1., .55, .12);  cK = vec3(1., .13, .1); }      // teal, with red knots and a gold arc
-    else if (fam < .73) { cG = mix(vec3(.8, .03, .12), vec3(.9, .05, .34), hA);  cG2 = vec3(.95, .26, .04); cH = vec3(1., .6, .55);  cA = vec3(.25, .6, 1.);   cK = vec3(1., .8, .45); }      // crimson, with pale gold knots and a blue arc
-    else if (fam < .83) { cG = mix(vec3(.95, .24, .02), vec3(1., .42, .03), hA);  cG2 = vec3(.8, .05, .04);  cH = vec3(1., .85, .6);  cA = vec3(.8, .1, .9);    cK = vec3(.55, .75, 1.); }     // amber, with blue-white knots and a magenta arc
-    else if (fam < .92) { cG = mix(vec3(.02, .6, .3), vec3(.04, .7, .5), hA);    cG2 = vec3(0., .38, .78);  cH = vec3(.6, 1., .85);  cA = vec3(1., .3, .55);   cK = vec3(1., .55, .12); }     // green, with gold knots and a rose arc
-    else                { cG = mix(vec3(.03, .22, .95), vec3(.08, .34, 1.), hA);  cG2 = vec3(.0, .5, .8);    cH = vec3(.6, .8, 1.);   cA = vec3(1., .2, .2);    cK = vec3(1., .6, .3); }       // cobalt, with a red arc
+  if (fam > .5) {
+    if (fam < .63)      { cG = mix(vec3(0., .36, .8), vec3(.01, .5, .62), hA);   cG2 = vec3(.03, .14, .9);  cH = vec3(.4, .85, 1.);  cA = vec3(1., .5, .1);    cK = vec3(1., .13, .1); }      // teal, with red knots and a gold arc
+    else if (fam < .75) { cG = mix(vec3(.78, .02, .1), vec3(.86, .04, .26), hA); cG2 = vec3(.3, .03, .6);   cH = vec3(1., .6, .6);   cA = vec3(.2, .55, 1.);   cK = vec3(1., .78, .45); }     // the red of hydrogen, violet toward its edge, pale gold knots, a blue arc
+    else if (fam < .84) { cG = mix(vec3(.9, .2, .02), vec3(.95, .3, .02), hA);   cG2 = vec3(.7, .03, .05);  cH = vec3(1., .8, .6);   cA = vec3(.7, .1, .9);    cK = vec3(.55, .75, 1.); }     // deep orange, red toward its edge, blue-white knots
+    else if (fam < .92) { cG = mix(vec3(.01, .46, .34), vec3(.02, .52, .5), hA); cG2 = vec3(0., .25, .75);  cH = vec3(.6, 1., .9);   cA = vec3(1., .26, .5);   cK = vec3(1., .55, .12); }     // sea green, blue toward its edge, gold knots, a rose arc
+    else                { cG = mix(vec3(.03, .22, .95), vec3(.08, .34, 1.), hA); cG2 = vec3(.0, .45, .8);   cH = vec3(.6, .8, 1.);   cA = vec3(1., .2, .2);    cK = vec3(1., .6, .3); }       // cobalt, with a red arc
   }
 
   /* It is the same thing at every size. Far off it is a point: the star, and the colour of its shell too close round it to be told apart */
   float hcore = 1.4*exp(-r0*r0/max(.0009, .6*px*px)) + .5*exp(-r0*r0/max(.0045, 2.*px*px));
-  if (px > .45) return (hcol*hcore*3.2 + cG*1.1*exp(-r0*r0/(.45 + .6*px*px)) + cH*.8*exp(-r0*r0/(.03 + px*px)))*edge;
+  if (px > .45) return (hcol*hcore*3.2 + cG*.9*exp(-r0*r0/(.45 + .6*px*px)) + cH*.8*exp(-r0*r0/(.03 + px*px)))*edge;
 
-  /* ---- it breathes: the shell swells a very little and settles again, some eight seconds to a breath (each its own time, and in a little quicker than out) */
-  float bph = tm*(.62 + .3*hD) + sd, br = (sin(bph) + .3*sin(2.*bph + 1.))*fine;
+  /* ---- the way it is seen from */
+  float ya = look.x + hA*6.2831853, pi = look.y + (hB - .5)*1.4; vec4 t = vec4(cos(ya), sin(ya), cos(pi), sin(pi));
 
-  /* ---- its shape. Few are round. Some are long; some have two lobes and a waist between them; some are a ring; some are all to one side; some have three
-     or four lobes; some are ragged, with no clean edge at all. And the shape is not still either: it works slowly, and it does not breathe evenly all round */
-  float e = 1., a1 = 0., a3 = .04, a4 = .03, rag = .1, hol = 0., bow = 0., pea = 0., lim = 1.;
+  /* ---- its shape. Few are round: long ones, two lobes with a waist, rings, one-sided ones, three- and four-lobed ones, ragged ones. A long one seen from
+     its end is round, so the shape changes as the view goes round it; and it is never still: slow waves go round its outline, as round a drop of liquid,
+     so that it works without growing or shrinking */
+  float e = 1., a1 = 0., a3 = .03, a4 = .02, rag = .08, hol = 0., bow = 0., pea = 0., lim = 1.;
   if (shp < .16)      { e = mix(.9, 1., hB); }
   else if (shp < .36) { e = mix(.56, .78, hB); }
   else if (shp < .52) { pea = mix(.65, 1., hB); e = mix(.72, .92, hC); lim = .6; }
@@ -3457,76 +3465,78 @@ vec3 remnant(vec2 ps, float R, float len, float lk, float hh, float tm, float op
   else if (shp < .77) { bow = 1.; a1 = mix(.16, .26, hB); e = mix(.75, 1., hC); }
   else if (shp < .9)  { a3 = mix(.12, .21, hB); a4 = mix(.04, .11, hC); rag = .2; e = mix(.72, 1., hD); }
   else                { rag = .42; a3 = .08; lim = .25; e = mix(.62, 1., hB); }
-  vec2 p = vec2(p0.x, p0.y/e); float a = atan(p.y, p.x), bowA = hE*6.2831853;
-  float rho = 1. + a1*cos(a - bowA) + a3*cos(3.*a + hF*6.2831853 + .25*sin(tm*.09 + sd)) + a4*cos(4.*a + hG*6.2831853 - .2*sin(tm*.07 + sd*1.3)) + rag*1.5*(nvn(vec2(cos(a), sin(a))*2.3 + sd + tm*.018) - .5);
+  e = mix(e, 1., .7*t.y*t.y); pea *= 1. - .8*t.y*t.y;
+  vec2 p = vec2(p0.x, p0.y/e); float a = atan(p.y, p.x), bowA = hE*6.2831853 + .6*ya, m1 = tm*(.1 + .07*hD), m2 = tm*(.065 + .05*hE);
+  float rho = 1. + a1*cos(a - bowA) + a3*cos(3.*a + hF*6.2831853 + m1 + ya) + a4*cos(4.*a + hG*6.2831853 - m2 - .7*ya)
+            + (.045*cos(2.*a - m1*1.3 + sd) + .035*cos(3.*a + m2*1.7 + sd*2.) + .025*cos(5.*a - m1*2.1))*fine
+            + rag*1.5*(nvn(vec2(cos(a), sin(a))*2.3 + sd + vec2(tm*.03, ya*.5)) - .5);
   rho *= mix(1., .5 + .62*pow(abs(cos(a)), 1.4), pea);
-  rho = clamp(rho, .4, 1.32)*(1. + .04*br*(1. + .6*cos(2.*a + hE*6.2831853)));
-  p /= rho; float r = length(p);
+  rho = clamp(rho, .4, 1.32);
+  vec2 pn = p/rho; float rq = length(pn), zs = sqrt(max(1. - rq*rq, 0.));
   vec3 col = vec3(0.);
 
-  /* ---- the hot gas. It fills the shape unevenly (bright reaches, dim hollows), and it is in motion: the whole of it turns slowly, its two grains drift across
-     one another so that its reaches form and go, its edge works, and its second colour moves through it. From some, a wave of light goes out from the star */
-  float ang = tm*.028*(hG < .5 ? 1. : -1.)*(.5 + hF), ca = cos(ang), sa = sin(ang); vec2 pr = vec2(ca*p.x - sa*p.y, sa*p.x + ca*p.y);
-  vec2 w = vec2(nvf(pr*.9 + sd + vec2(tm*.016, 0.)), nvf(pr*.9 + sd + 31.7 - vec2(0., tm*.013))) - .5, q = p + .3*w, qr = pr + .3*w; float rq = length(q);
-  float lump = nvf(qr*2.2 + sd*1.3 + vec2(tm*.05, -tm*.036)), lump2 = nvf(qr*4.6 - sd + vec2(-tm*.07, tm*.05)), cs = nvf(qr*1.3 + sd*2.7 + vec2(tm*.03, tm*.024));
-  float body = smoothstep(1.2, .84, rq + .16*(lump2 - .5)), reach = smoothstep(.34, .62, lump), heart = exp(-rq*rq/.1)*(1. - .75*hol);
-  float prof = mix(1., .22 + 1.5*exp(-pow((rq - .78)/.2, 2.)), hol)*mix(1., .25 + .95*smoothstep(-.5, .9, cos(nvd(a, bowA))), bow);
-  float Tw = 9. + 7.*hE, phw = fract(tm/Tw + hF), wave = step(hB, .7)*exp(-pow((rq - phw*1.3)/(.07 + .1*phw), 2.))*(1. - phw)*(1. - phw)*fine;
-  float ap = sd*2.39 + tm*.012, plume = exp(-pow((rq - 1.5)/.34, 2.))*smoothstep(.5, 1., cos(nvd(a, ap)))*(.3 + lump) + .5*exp(-pow((rq - 1.7)/.5, 2.))*smoothstep(.35, 1., cos(nvd(a, ap + 2.5)))*lump2;
-  float gas = (body*prof*(.05 + .85*reach*reach + .22*lump2*lump2)*(.6 + 1.1*heart) + .07*exp(-pow((rq - 1.1)/.2, 2.)))*(1. + .16*br + 1.2*wave);
-  float limb = exp(-pow((rq - 1. + .16*(lump2 - .5))/.05, 2.))*(.1 + 1.2*smoothstep(.4, .75, lump))*fine*lim*min(prof, 1.);      // where the gas ends: a rim to it, bright and broken
-  vec3 cGv = mix(cG, cG2, smoothstep(.36, .64, cs)*(.55 + .45*sin(tm*.13 + sd))), cHi = mix(cGv, vec3(1.), .1) + vec3(.02, .06, .02);
-  col += cGv*gas*1.6 + cHi*(gas*gas*.7 + limb*.8 + wave*body*.25) + mix(cH, cGv, .5)*heart*heart*(.35 + .6*lump) + cGv*.15*plume;
+  /* ---- the gas. Not a filled thing and with no outline: thin bright filaments on the near side of the shell and on the far side, which pass across one
+     another as the view goes round; a faint light from the gas between; dark where there is none; and an edge that frays out into nothing. All of it flows.
+     It is one colour toward the middle and another toward the edge */
+  vec3 Of = nvO(vec3(pn, zs), t), Ob = nvO(vec3(pn, -zs), t), Om = nvO(vec3(pn, 0.), t);
+  vec2 fl = vec2(tm*.028, -tm*.019);
+  float wf = nvf(Of.xy*1.3 + Of.z*vec2(.9, -.7) + sd + fl*.6), wb = nvf(Ob.xy*1.3 + Ob.z*vec2(.9, -.7) + sd - fl*.5);
+  float nf = nvf(Of.xy*3.1 + Of.z*vec2(2.2, -1.6) + sd*1.3 + 1.8*wf + fl), nb = nvf(Ob.xy*3.1 + Ob.z*vec2(2.2, -1.6) + sd*1.3 + 1.8*wb - fl*.8), nm = nvf(Om.xy*1.6 + Om.z*vec2(1.1, .8) - sd + fl.yx*.7);
+  float n2 = nvf(Of.xy*6.3 + Of.z*vec2(4.1, -3.3) + sd*2.1 + 2.4*wf + fl*1.6);
+  float inside = smoothstep(1.16, .74, rq + .3*(wf - .5) + .12*(nf - .5)), sheet = min(1./max(zs, .28), 3.)/3.;      // (it frays out; and a shell is seen thickest at its edge)
+  float mf = smoothstep(.34, .62, wf), mb = smoothstep(.34, .62, wb);                                           // where there is gas at all, on each side
+  float fil = (nvr(nf, 7.)*.95 + nvr(n2, 9.)*.5*fine)*mf*(.3 + .7*sheet) + .5*nvr(nb, 7.)*mb*(.3 + .7*sheet);
+  float prof = mix(1., .2 + 1.3*smoothstep(.45, .85, rq), hol)*mix(1., .2 + smoothstep(-.5, .9, cos(nvd(a, bowA))), bow);
+  float glow = (.05 + .5*mf*nm*nm + .2*mb*nm)*(.35 + .65*zs)*(1. - .7*hol) + .16*exp(-rq*rq/.1)*(1. - hol);       // the gas between: faint, most about the star
+  vec3 cIn = mix(cG, cG2, smoothstep(.4, 1., rq + .3*(nm - .5))), cHi = mix(cIn, vec3(1.), .3);
+  col += inside*prof*(cIn*(glow*.7 + fil*1.15) + cHi*fil*fil*1.3) + cG2*.03*exp(-pow((rq - 1.1)/.2, 2.))*(.4 + wf);
 
-  /* ---- the arc where the shell runs into what lies round it: along one side of the rim. It creeps round, it lengthens and shortens, and light runs along it */
-  float a0 = sd*1.71 + 1.1 + tm*.028*(hC - .5), hs = (.72 + .09*min(lk, 8.))*(1. + .09*sin(tm*.21 + sd)), da = nvd(a, a0), mott = nvf(q*3.4 + sd*2.1 + vec2(tm*.04, 0.));
-  float run = 1. + .45*sin(da*7. - tm*(.7 + .5*hD) + sd)*fine;
-  float arc = smoothstep(hs, hs*.7, abs(da))*exp(-pow((rq - .95 + .1*(mott - .5))/max(.085, .8*px), 2.))*min(1., .085/max(.8*px, 1e-4))*(.2 + 1.5*smoothstep(.3, .66, mott))*run;
-  arc += .7*smoothstep(hs*1.3, hs*.7, abs(da + .45*hs))*exp(-pow((rq - .76)/max(.08, .8*px), 2.))*smoothstep(.5, .7, lump2)*fine;      // and some of it thrown inward
-  arc *= (.45 + .55*fine)*mix(.25, 1., smoothstep(.15, .5, hG))*(1. - .6*bow);
-  col += cA*arc*1.8 + mix(cA, vec3(1.), .5)*arc*arc*.9;
+  /* ---- the arc where the shell runs into what lies round it: part of a circle on the sphere, so it lies along the rim from one side and across the face from another */
+  { vec3 A = normalize(vec3(cos(hC*6.2831853), .5*(hD - .5), sin(hC*6.2831853))), B = normalize(cross(A, vec3(.3, 1., .2)));
+    float hs = .5 + .07*min(lk, 8.), on = mix(.25, 1., smoothstep(.15, .5, hG))*(1. - .6*bow), wA = max(.032, .8*px);
+    float af = exp(-pow((dot(Of, A) - .12)/wA, 2.))*smoothstep(cos(hs*1.5), cos(hs*.6), dot(Of, B)), ab = exp(-pow((dot(Ob, A) - .12)/wA, 2.))*smoothstep(cos(hs*1.5), cos(hs*.6), dot(Ob, B));
+    float arc = (af*(.12 + 1.5*nvr(nf, 2.5)) + .5*ab*(.12 + 1.5*nvr(nb, 2.5)))*inside*on*(.45 + .55*fine)*min(1., .032/wA*1.4);      // (a thread of it, broken, not a band)
+    col += cA*arc*1.3 + mix(cA, vec3(1.), .5)*arc*arc*.8; }
 
-  /* ---- the shell's knots: short wisps standing away from the star, a bright head toward it and a tail outward, in clumps. They are on their way out: each
-     ring of them moves slowly outward and fades at the rim as new ones come up near the star; each ring turns a little its own way; each knot glints in its own time */
-  float dens = .4 + .5*len, kn = 0., hot = 0.; vec2 pk = p + .022*(vec2(nvn(p*23. + sd), nvn(p*23. + sd + 9.)) - .5);      // (not ruled lines: each a little bent)
-  if (px < .3) for (int lay = 0; lay < 2; lay++) { float NR = lay == 0 ? 9. : 17., big = lay == 0 ? 1. : .5, rk = length(pk), ak0 = atan(pk.y, pk.x), N = floor(NR*4.2);
-    float drift = tm*(.011 + .012*hF)*NR/.84, fr = (rk - .3)/.84*NR - drift, jr = floor(fr);
-    for (int dj = -1; dj <= 1; dj++) { float j = jr + float(dj), rc0 = .3 + (j + .5 + drift)/NR*.84; if (rc0 < .2 || rc0 > 1.22) continue;
-      float om = (nvh(vec2(j, sd + float(lay)*7.)) - .5)*.05, ia = floor(((ak0 - tm*om)/6.2831853 + .5)*N);
-      for (int di = -1; di <= 1; di++) { float i = mod(ia + float(di), N); vec2 id = vec2(i, j*7. + floor(sd) + float(lay)*131.);
-        float h1 = nvh(id), h3 = nvh(id + 17.3), h4 = nvh(id + 41.7), h5 = nvh(id + 71.1);
-        float clump = nvn(vec2(i*.45, j*.8) + sd*.7)*.65 + nvn(vec2(i*1.1, j*2.1) + sd)*.35;
-        if (h1 > dens*smoothstep(.4, .62, clump)*(lay == 0 ? 1.5 : 1.)) continue;
-        float ac = (i + .15 + .7*h4)/N*6.2831853 - 3.14159265 + tm*om, rc = rc0 + (h3 - .5)*.085; vec2 er = vec2(cos(ac), sin(ac)), c = rc*er;
-        float side = .5 + .5*cos(nvd(ac, ap + 1.9)), env = smoothstep(.2, .36, rc)*smoothstep(1.2, 1.02, rc)*(.1 + .9*smoothstep(.4, .82, rc))*(.3 + .7*side)*mix(1., smoothstep(.45, .7, rc), hol);
-        vec2 et = vec2(-er.y, er.x); er = normalize(er + (h5 - .5)*1.3*et); et = vec2(-er.y, er.x);
-        vec2 d = pk - c; float dr = dot(d, er), dt = dot(d, et), L = big*(.012 + .085*h3*h3*h3), wn = big*(.0065 + .011*h4*h4), wd = max(wn, .65*px);
-        float s = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.5)))*(.3 + 1.7*h5*h5)*(.7 + .5*sin(tm*(1.1 + 1.5*h3) + h4*40.))*env*min(1., wn/wd)*fine;
-        kn += s; hot = max(hot, s*h5); } } }
-  col += mix(cK, cK + vec3(0., .26, .24), clamp(kn, 0., 1.))*kn*2.3 + mix(cK, vec3(1.), .7)*hot*hot*3.2;
+  /* ---- the knots: thrown out from the star, in clumps, each a bright head and a short tail away from the star. They lie on shells that move slowly outward and
+     fade near the rim as others come up from the star; on the near side and on the far side, so they turn with it and cross one another as the view goes round */
+  float dens = .4 + .4*len, kn = 0., hot = 0.;
+  if (px < .3) for (int k = 0; k < 4; k++) {
+    float u = float(k)*.25 + tm*(.0085 + .007*hF), cyc = floor(u), fu = u - cyc, s = .27 + fu*.98, env = smoothstep(0., .16, fu)*smoothstep(1., .82, fu)*mix(1., smoothstep(.45, .7, s), hol);
+    if (rq >= s) continue;
+    float zz = sqrt(s*s - rq*rq), N = floor(8. + 4.*len);
+    for (int sdn = 0; sdn < 2; sdn++) {
+      vec3 O = nvO(vec3(pn, sdn == 0 ? zz : -zz), t)/s, ao = abs(O); vec2 uv = O.xy/(ao.x + ao.y + ao.z); if (O.z < 0.) uv = sign(uv)*(1. - abs(uv.yx));
+      vec2 g = (uv*.5 + .5)*N, ic = floor(g), id = ic + vec2(float(k)*37. + cyc*13., floor(sd));
+      float h1 = nvh(id), h3 = nvh(id + 17.3), h4 = nvh(id + 41.7), h5 = nvh(id + 71.1), clump = nvn(ic*.42 + sd*.7 + cyc)*.65 + nvn(ic*1.07 + sd)*.35;
+      if (h1 > dens*smoothstep(.36, .6, clump)*1.5) continue;
+      vec2 cu = ((ic + .32 + .36*vec2(h3, h4))/N)*2. - 1.; vec3 C = vec3(cu, 1. - abs(cu.x) - abs(cu.y)); if (C.z < 0.) C.xy = sign(C.xy)*(1. - abs(C.yx));
+      vec3 Cv = nvV(normalize(C)*s, t); vec2 d = pn - Cv.xy; float rc = length(Cv.xy); vec2 er = rc > 1e-3 ? Cv.xy/rc : vec2(1., 0.);
+      float dr = dot(d, er), dt = dot(d, vec2(-er.y, er.x)), wn = .007 + .009*h4*h4, wd = max(wn, .65*px), L = max((.015 + .07*h5*h5*h5)*rc, wd);
+      float sK = exp(-dt*dt/(wd*wd))*(dr > 0. ? exp(-dr/L) : exp(-dr*dr/(wd*wd*2.)))*(.35 + 1.6*h5*h5)*env*(sdn == 0 ? 1. : .6)*min(1., wn/wd)*fine;
+      kn += sK; hot = max(hot, sK*h5); } }
+  col += mix(cK, cK + vec3(0., .26, .24), clamp(kn, 0., 1.))*kn*2.2 + mix(cK, vec3(1.), .7)*hot*hot*2.6;
 
-  /* ---- its companions, one for a link (a few at most): out past the rim, going slowly round it; a small star with its rays, or a small knot of the arc's colour */
-  for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.)), oa = ha*6.2831853 + tm*.022*(mod(fk, 2.) < .5 ? 1. : -.7);
-    vec2 c = (1.5 + .32*hb)*vec2(cos(oa), sin(oa)), d = p - c; float dd = length(d);
-    if (mod(fk, 2.) > .5) { float aw = max(.009, .7*px), I = pow(1. + dd*dd/(aw*aw), -2.5); vec2 ee = abs(vec2(.9205*d.x - .3907*d.y, .3907*d.x + .9205*d.y));
-      I += .05*(exp(-ee.y*ee.y/(aw*aw*.3))/(1. + pow(ee.x/(2.5*aw), 1.6)) + exp(-ee.x*ee.x/(aw*aw*.3))/(1. + pow(ee.y/(2.5*aw), 1.6))); col += mix(cK, vec3(1., .5, .22), .5)*I*6.*fine*(.8 + .2*sin(tm*1.3 + fk*9.)); }
-    else col += (cA*exp(-dd*dd/(.0024 + .0016*hb + px*px))*1.6*fine*(.75 + .25*sin(tm*.6 + fk*5. + sd)) + cG*.5*exp(-dd*dd/.07)*.55); }
+  /* ---- its companions, one for a link (a few at most): out past the rim, each going slowly round it on its own tilted way, passing in front of it and behind */
+  for (int k = 0; k < 5; k++) { if (float(k) >= lk) break; float fk = float(k), ha = nvh(vec2(fk*3.1, sd)), hb = nvh(vec2(fk*7.7, sd + 5.)), oa = ha*6.2831853 + tm*.02*(mod(fk, 2.) < .5 ? 1. : -.7), ti = (hb - .5)*1.6;
+    vec3 Cv = nvV((1.45 + .3*hb)*vec3(cos(oa), sin(oa)*sin(ti), sin(oa)*cos(ti)), t); vec2 d = pn - Cv.xy; float dd = length(d), behind = Cv.z < 0. && length(Cv.xy) < 1. ? .35 : 1.;
+    float aw = max(.008, .65*px), I = pow(1. + dd*dd/(aw*aw), -2.5); col += mix(mod(fk, 2.) > .5 ? cK : cA, vec3(1.), .45)*I*4.5*fine*behind; }      // (small sharp points, not blobs)
 
-  /* ---- fine stars behind it: few, no two alike, each twinkling a little */
-  { vec2 g = p0*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .7) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .46, .2)*pow(1. + dd*dd/(aw*aw), -2.5)*(.15 + 2.2*b*b*b)*(.7 + .3*sin(tm*(1. + 2.*b) + h*40.))*smoothstep(.1, .04, px); } }
+  /* ---- fine stars behind it: few, no two alike */
+  { vec2 g = p0*6.3 + sd*3.1, ig = floor(g); float h = nvh(ig + 2.7); if (h > .72) { vec2 o = ig + .12 + .76*vec2(nvh(ig + 3.), nvh(ig + 9.)); float dd = length(g - o)/6.3, aw = max(.0035, .5*px), b = nvh(ig + 21.); col += vec3(1., .6, .4)*pow(1. + dd*dd/(aw*aw), -2.5)*(.12 + 1.6*b*b*b)*smoothstep(.1, .04, px); } }
 
-  /* ---- the star: white-hot, sharp, a glow close round it that falls off fast and rises and falls with the breath, and four short rays that glint */
+  /* ---- the star: white-hot, sharp, a glow close round it that falls off fast, and four short rays */
   { vec2 ee = abs(vec2(.9205*p0.x - .3907*p0.y, .3907*p0.x + .9205*p0.y)); float rw = max(.006, .6*px);
-    float rays = (exp(-ee.y*ee.y/(rw*rw)) + exp(-ee.x*ee.x/(rw*rw)))*exp(-r0/.085)*(1. + .22*sin(tm*1.1 + sd))*fine;
-    col += hcol*(hcore*3.2 + rays*.8 + 1.6*exp(-r0*r0/(.004 + px*px))*fine) + cH*(exp(-r0/.035)*3.4 + exp(-r0*r0/(.022 + px*px))*1.1)*(1. + .2*br); }
+    float rays = (exp(-ee.y*ee.y/(rw*rw)) + exp(-ee.x*ee.x/(rw*rw)))*exp(-r0/.085)*fine;
+    col += hcol*(hcore*3.2 + rays*.8 + 1.6*exp(-r0*r0/(.004 + px*px))*fine) + mix(cH, cG, .3)*(exp(-r0/.035)*3. + exp(-r0*r0/(.022 + px*px))*.8); }
   return col*edge;
 }
 void main(){ vec2 q = gl_PointCoord*2. - 1.; float r2 = dot(q, q); if (r2 > 1.) discard;
   float r = sqrt(r2), g = exp(-r2*vBk.z), disc = smoothstep(1., .82, r)*(.5 + .5*r2), sh = mix(g, disc*.36, vBk.x); vec3 cc = vCol;
   if (vBk.z > 20.) {                             // a star of the whirl: what is left round a star that has thrown off its shell, at whatever size the view has it
     float S = vG.x, aW = min(.55 + .45*uDq, S/7.), mx = max(vCol.r, max(vCol.g, vCol.b)), lum = clamp(.0054*S*S/(aW*aW)/6., 0., 1.), Rc = S*.5/uDq;      // (a faint far one is as faint as it was)
-    vec3 rem = remnant(vec2(q.x, -q.y), Rc, vG.z, vG.w, vT.y, vT.x, 1., mix(vec3(1., .97, .95), vCol/max(mx, 1e-4), mix(.55, .12, smoothstep(3., 14., Rc))))*lum*min(mx/.8, 1.4);
-    gl_FragColor = vec4(rem, vBk.y*min(1.3*max(rem.r, max(rem.g, rem.b)), 1.)); return; }
+    vec3 rem = remnant(vec2(q.x, -q.y), Rc, vG.z, vG.w, vT.y, vT.x, vLk, mix(vec3(1., .97, .95), vCol/max(mx, 1e-4), mix(.55, .12, smoothstep(3., 14., Rc))))*lum*min(mx/.8, 1.4);
+    gl_FragColor = vec4(rem, vBk.y*min(.3*max(rem.r, max(rem.g, rem.b)), .4)); return; }      // (light: what is behind it is seen through it)
   if (vG.y > .01) {                              // an entry, near enough to read, is drawn as a mark of its own: no two alike, since each is made from what the entry is (how long, how many links, which one)
     float R = vG.x*.5/uDq, amt = min(vG.y, 1.), foc = step(1.5, vG.y), px = r*R, len = vG.z, lk = vG.w, hh = vT.y, tm = vT.x, mk = 0., hl = 0.;
     vec2 p = vec2(q.x, -q.y);
@@ -3754,6 +3764,7 @@ void main(){
   col *= edge*form*top*thin*uK*.9*mix(.6 + .4*smoothstep(0., .26, abs(face)), 1., smoothstep(.12, .55, uForm));      // seen along its edge from far off it is a quiet line
   col *= mix(mix(.12, 1., smoothstep(1.6, 4., q)), 1., smoothstep(.06, .6, uForm));                              // and the bright middle of it, where the sheet turns down into the throat and faces every side, is kept low until the view is near: from across the room that part alone would be a white spot
   col *= grain;                                                                                             // grained like film
+  col *= mix(1., mix(.3, 1., smoothstep(r0*2.5, r0*9., vD)), smoothstep(3., 7., q)*(1. - uLid));      // close to, out in the arms, the cloud goes nearly dark: what is there is seen against black
   gl_FragColor = vec4(col, 0.); }`;
   /* what is done to the picture of lights afterwards: the bright parts are spread (down through smaller and smaller
      copies and back up), the whole is brought into what a screen can show the way film does it, and it is given a
@@ -3768,7 +3779,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes;
   vec3 s = texture2D(uTex, uv + uPx*vec2(-2., 0.)).rgb + texture2D(uTex, uv + uPx*vec2(2., 0.)).rgb + texture2D(uTex, uv + uPx*vec2(0., -2.)).rgb + texture2D(uTex, uv + uPx*vec2(0., 2.)).rgb;
   s += 2.*(texture2D(uTex, uv + uPx*vec2(-1., 1.)).rgb + texture2D(uTex, uv + uPx*vec2(1., 1.)).rgb + texture2D(uTex, uv + uPx*vec2(-1., -1.)).rgb + texture2D(uTex, uv + uPx*vec2(1., -1.)).rgb);
   gl_FragColor = vec4(s/12., 1.); }`;
-  const FS_LCOMP = HP + `uniform sampler2D uScene, uBloom; uniform vec2 uRes, uSmear; uniform float uBloomK, uExpo, uT, uVig, uSmZoom, uSmK;
+  const FS_LCOMP = HP + `uniform sampler2D uScene, uBloom; uniform vec2 uRes, uSmear; uniform float uBloomK, uExpo, uT, uVig, uSmZoom, uSmK, uDeep;
 vec3 aces(vec3 x){ return clamp((x*(2.51*x + .03))/(x*(2.43*x + .59) + .14), 0., 1.); }
 void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   vec3 b0 = texture2D(uBloom, uv).rgb, c = texture2D(uScene, uv).rgb + b0*uBloomK;
@@ -3784,7 +3795,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   c = max(c, 0.)*uExpo; float mx = max(c.r, max(c.g, c.b));                                   // the brightest places keep their colour and do not all burn to the same white
   c = pow(mix(c/max(mx, 1e-5)*aces(vec3(mx)).r, aces(c), .42), vec3(1./2.2));
   c = max(c + (n - .5)*.016, 0.);
-  gl_FragColor = vec4(c, min(1., max(max(c.r, max(c.g, c.b)), v*.5))); }`;                 // the sheet behind shows wherever there is no light, a little darker toward the corners
+  gl_FragColor = vec4(c, min(1., max(max(c.r, max(c.g, c.b)), max(v*.5, uDeep)))); }`;                 // the sheet behind shows wherever there is no light, a little darker toward the corners
 
   function prog(vs, fs, attrs) {
     const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
@@ -3951,7 +3962,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, Hh); quad(LCOMP);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, post.scene.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, lv[0].tex);
     gl.uniform1i(LCOMP.u.uScene, 0); gl.uniform1i(LCOMP.u.uBloom, 1); gl.uniform2f(LCOMP.u.uRes, W, Hh); gl.uniform1f(LCOMP.u.uBloomK, (U.bloom == null ? 1 : U.bloom) * (1 + flash * 0.8) / lv.length * 2.2);
-    gl.uniform1f(LCOMP.u.uExpo, U.expo || 1.1); gl.uniform1f(LCOMP.u.uT, t); gl.uniform1f(LCOMP.u.uVig, U.vig == null ? 0.6 : U.vig); gl.uniform2fv(LCOMP.u.uSmear, U.smear); gl.uniform1f(LCOMP.u.uSmZoom, U.smZoom || 0); gl.uniform1f(LCOMP.u.uSmK, U.smK || 0);
+    gl.uniform1f(LCOMP.u.uExpo, U.expo || 1.1); gl.uniform1f(LCOMP.u.uT, t); gl.uniform1f(LCOMP.u.uVig, U.vig == null ? 0.6 : U.vig); gl.uniform1f(LCOMP.u.uDeep, U.deep || 0); gl.uniform2fv(LCOMP.u.uSmear, U.smear); gl.uniform1f(LCOMP.u.uSmZoom, U.smZoom || 0); gl.uniform1f(LCOMP.u.uSmK, U.smK || 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
   }
 
@@ -4853,7 +4864,7 @@ function frame(ms) {
     m4lookAt(view, U.eye, cam.t, [0, 1, 0]); m4perspective(proj, FOV, vw / vh, clamp(cam.d * 0.02, 0.02, 0.6), U.far || 600); proj[8] = -shift[0]; proj[9] = -shift[1]; m4mul(VP, proj, view);
     U.fog[0] = cam.d * 0.8; U.fog[1] = cam.d * 1.9; U.ref = fitDist;
     const lt = lightOn(); U.light = lt ? 1 : 0; U.glyph = MARKN[st.mark];
-    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; U.inK = iv.k; U.rev = iv.rev; U.dsv = iv.dsv; U.whX = lt ? iv.xr : 0; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
+    const iv = Dive.inner(); U.wh = lt ? iv.wh : null; U.disc = iv.disc; U.refQ = iv.refQ; U.plate = iv.plate; U.inK = iv.k; { const W_ = lay && lay.whirl; U.deep = W_ && iv.k > 0 ? 0.86 * iv.k * clamp((0.8 - cam.d / W_.R) / 0.45, 0, 1) * clamp((Math.hypot(cam.t[0] - W_.c[0], cam.t[2] - W_.c[2]) / W_.R - 0.1) / 0.2, 0, 1) : 0; } U.rev = iv.rev; U.dsv = iv.dsv; U.whX = lt ? iv.xr : 0; U.time = REDUCED ? 0 : t; U.centre = iv.centre || lay.bounds.c;      // the whirl inside the head, if the view is in there (see the dive)
     if (lt) {
       const human = cur.figure === 'human', on = st.scaffold * (lay.scaf || 0) * (1 - (U.inK || 0)), dR0 = lay.scaf ? 1.8 : Math.max(0.6, Math.min(lay.bounds.w, lay.bounds.h) * 0.5), dR = Math.max(dR0, lay.depth || 0);      // a shape that is deep front to back is kept in focus through its depth
       const a0 = lay.flat ? 0.006 : 0.0043 * 2 * Math.tan(FOV / 2) * (fitDist + dR) / dR;
