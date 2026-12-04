@@ -1818,6 +1818,7 @@ html body.app.q #zoomCtl{top:calc(50% + 72px)!important}
 }
 </style>
 <style id="quiet-pop">
+@keyframes qfade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (min-width:1181px){
 /* the glass */
 html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg){background:rgba(255,255,255,.055)!important;-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.16),0 24px 60px rgba(0,0,0,.35)!important;border:0!important;isolation:isolate!important;color:#fff!important;font-family:var(--font)!important;text-shadow:0 1px 10px rgba(0,0,0,.35)!important}
@@ -1836,6 +1837,10 @@ html body.app.q :is(#props,#recordMenu,#npop>.box,#lookDlg .dlg) .pill svg{width
 
 /* ----- the panel */
 html body.app.q #props{top:62px!important;right:14px!important;bottom:14px!important;left:auto!important;width:352px!important;padding:12px 12px 0!important;border-radius:26px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body.app.q #props{transform:none!important;opacity:1!important;visibility:visible!important;transition:opacity .2s ease,visibility 0s linear 0s!important}
+html body.app.q.props-off:not(.reading) #props{transform:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .14s ease,visibility 0s linear .14s!important}
+html body.app.q #props>*,html body.app.q.props-off:not(.reading) #props>*{opacity:1!important;filter:none!important;transform:none!important;transition:none!important}
+html body.app.q #recordMenu:not([hidden]){animation:qfade .18s cubic-bezier(.2,.8,.2,1) both!important}
 html body.app.q #props .phead{display:flex!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;flex:none!important}
 html body.app.q:not(.reading) #propsTitle{display:none!important}
 html body.app.q.reading #props .phead #ptabs{display:none!important}
@@ -2218,15 +2223,6 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
       <div class="problems" id="runProblems" hidden></div>
       <div class="dlg-foot"><span class="fine" id="runNote"></span><span class="row"><button class="pill" type="button" id="runBack" hidden>Choose something else</button><button class="pill solid" type="button" id="runDone" disabled>Open the brain</button></span></div>
     </div>
-  </div>
-</div>
-<div id="lookDlg" class="overlay" hidden>
-  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
-    <div class="dlg-head"><h2 id="lookTitle">Appearance</h2><button class="pill icon" type="button" id="lookClose" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
-    <p class="sub">The ground the record is drawn on, and the colours it is drawn in.</p>
-    <div id="themeList" role="radiogroup" aria-label="Theme"></div>
-    <div class="cap" style="margin:18px 0 8px">Colours</div>
-    <div id="paletteList" role="radiogroup" aria-label="Colours"></div>
   </div>
 </div>
 <div id="offer" role="status" hidden><span id="offerText"></span><span class="row"><button class="pill" type="button" id="offerNo">Not now</button><button class="pill solid" type="button" id="offerYes">Add it</button></span></div>
@@ -4902,14 +4898,14 @@ function transFor(fx) {
 }
 const MARKS = [['seed', 'Seed heads'], ['rosette', 'Rings'], ['figure', 'Figures'], ['world', 'Worlds']], MARKN = { world: 0, seed: 1, rosette: 2, figure: 3 };
 const setMark = v => { st.mark = MARKN[v] == null ? 'seed' : v; try { localStorage.setItem('wit.mark', st.mark); } catch (e) { /* kept for this visit only */ } };
-try { const dr = localStorage.getItem('wit.draw'); if (dr === 'light' || dr === 'points') st.draw = dr; const bk = parseFloat(localStorage.getItem('wit.backdrop')); if (bk >= 0 && bk <= 2) st.backdrop = bk; const tl = parseFloat(localStorage.getItem('wit.trails')); if (tl >= 0 && tl <= 2) st.trails = tl; const bl = parseFloat(localStorage.getItem('wit.blur')); if (bl >= 0 && bl <= 2) st.blur = bl; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; if (localStorage.getItem('wit.glass') === '0') st.glass = false; const mk0 = localStorage.getItem('wit.mark'); if (mk0 && MARKN[mk0] != null) st.mark = mk0; } catch (e) { /* defaults */ }
+try { const dr = localStorage.getItem('wit.draw'); if (dr === 'light') st.draw = dr; const bk = parseFloat(localStorage.getItem('wit.backdrop')); if (bk >= 0 && bk <= 2) st.backdrop = bk; const tl = parseFloat(localStorage.getItem('wit.trails')); if (tl >= 0 && tl <= 2) st.trails = tl; const bl = parseFloat(localStorage.getItem('wit.blur')); if (bl >= 0 && bl <= 2) st.blur = bl; const tr = localStorage.getItem('wit.trans'); if (tr === 'flow' || tr === 'readout' || tr === 'plain') st.trans = tr; if (localStorage.getItem('wit.glass') === '0') st.glass = false; const mk0 = localStorage.getItem('wit.mark'); if (mk0 && MARKN[mk0] != null) st.mark = mk0; } catch (e) { /* defaults */ }
 document.body.classList.toggle('glass', st.glass !== false);
 const TRANS = [['flow', 'Flow'], ['readout', 'Read-out'], ['plain', 'Plain']], setTrans = v => { st.trans = v; try { localStorage.setItem('wit.trans', v); } catch (e) { /* kept for this visit only */ } };
 /* Light or points. Light is every point as a small light, with the figure as a body of glass around them; it needs a
    dark sheet to shine on and a graphics card that can add lights up, and where either is missing the points are drawn */
 function calmOn() { return !!cur.inner && cur.form === 'brain' && lightOn() && !(st.web && st.sel < 0); }      // the whirl, in the light look: the sheet is as it is round a selection (but not under every connection: there the stars are at their full light, the ends of the lines)
 function lightOn() { return st.draw === 'light' && !!R.light && !theme().ink; }
-function setDraw(v) { st.draw = v === 'points' ? 'points' : 'light'; try { localStorage.setItem('wit.draw', st.draw); } catch (e) { /* kept for this visit only */ } if (S.rec) { layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); } propSig = ''; syncChrome(); }
+function setDraw(v) { st.draw = 'light'; try { localStorage.setItem('wit.draw', st.draw); } catch (e) { /* kept for this visit only */ } if (S.rec) { layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); } propSig = ''; syncChrome(); }
 const setGlass = v => { st.glass = !!v; document.body.classList.toggle('glass', st.glass); try { localStorage.setItem('wit.glass', st.glass ? '1' : '0'); } catch (e) { /* kept for this visit only */ } };
 const setBackdrop = v => { st.backdrop = v; try { localStorage.setItem('wit.backdrop', String(v)); } catch (e) { /* kept for this visit only */ } };
 /* from the entry in hand, a fine dotted way toward each entry it is linked to (the one the wheel would follow first and strongest). They come up and go down gently, so the picture never jumps */
@@ -5322,7 +5318,7 @@ function frame(ms) {
       U.linkK = (st.sel >= 0 || st.web || calmOn() ? 0.5 : 0.1 * (1 - deepK)) * (cur.inner ? (WHIRL_BRAIN ? 1 : smooth(0.75, 1, Dive.innerK)) * (0.15 + 0.85 * smooth(0.1, 0.5, Math.abs(Math.sin(cam.pitch)))) : 1); U.wave = 0; U.expo += ((lay.scaf ? 1.1 : 1) - U.expo) * ku; U.bloom += (st.glare / 0.7 * (lay.scaf ? 0.8 : 0.24) * (1 - 0.93 * deepK) * (1 - 0.8 * (U.inK || 0)) - U.bloom) * ku; U.knee += ((lay.scaf ? 0.3 : 0.6) - U.knee) * ku; U.figGain += (clamp(Math.sqrt(170000 / Math.max(1, S.model.P)), 1, 3) * (human ? 1 : 0.5) - U.figGain) * ku; U.hotK += ((U.hot || 0) - U.hotK) * ku; U.calm = (U.calm || 0) + ((calmOn() ? 1 : 0) - (U.calm || 0)) * ku;
       if (slow > 50 && scale <= 0.72 && !(U.lod > 1)) { U.lod = 2; slow = 0; }
       /* a card that still cannot keep up is given the points instead, for this visit */
-      if (slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
+      if (!WHIRL_BRAIN && slow > 150 && scale <= 0.56 && U.lod > 1 && !st.autoPts) { st.autoPts = true; st.draw = 'points'; layCache.clear(); show({}, { force: true, fx: false, dur: 0.5 }); propSig = ''; syncChrome(); toast('This device was struggling to draw the light, so the points are drawn instead. Motion has the switch.'); }
     }
     U.px += (st.pointSize * clamp(Math.sqrt(vw * vh) / 760, 0.9, 1.7) - U.px) * ku;
     U.scaffold += (st.scaffold * (lay.scaf || 0) * 0.42 - U.scaffold) * ku;
@@ -5494,7 +5490,7 @@ function ptabsBar() {
   PTABS.forEach(([id, name]) => bar.append(h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === cur0), 'aria-pressed': String(id === cur0), text: name, onclick: () => {
     if (id === ptab()) return; const before = PTABS.findIndex(p => p[0] === ptab()), after = PTABS.findIndex(p => p[0] === id);
     try { localStorage.setItem('wit.ptab', id); } catch (e) { /* kept for this visit only */ } ptabsBar(); propSig = ''; renderProps(); $('#propsBody').scrollTop = 0;
-    const b = $('#propsBody'); if (b.animate && !REDUCED) b.animate([{ opacity: 0, filter: 'blur(6px)', transform: 'translateX(' + (after > before ? 18 : -18) + 'px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.32,.72,0,1)' });
+    const b = $('#propsBody'); if (b.animate && !REDUCED) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
   } })));
 }
 function renderPropsNx(el) {
@@ -5560,7 +5556,7 @@ function renderPropsNx(el) {
     const tmp = h('div'); exploreProps(tmp, t => tmp.append(h('p', { class: 'sec', text: t })), 'drawn');
     const kids = Array.from(tmp.children), head = kids.filter(k => k.classList.contains('sec')), rows = kids.filter(k => k.classList.contains('prow')), notes = kids.filter(k => !k.classList.contains('sec') && !k.classList.contains('prow'));
     head.forEach(k => el.append(k)); if (rows.length) el.append(pcard(rows)); notes.forEach(k => el.append(k));
-    if (R.light) { sec('Light'); el.append(pcard(prow('Drawn as', pseg([['light', 'Light'], ['points', 'Points']], lightOn() ? 'light' : 'points', setDraw)), lightOn() ? prow('Entries as', pseg(MARKS, st.mark, setMark)) : null, lightOn() ? prow('Depth blur', pslider(st.blur, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBlur)) : null, lightOn() ? prow('Backdrop', pslider(st.backdrop, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBackdrop)) : null, lightOn() ? prow('Trails', pslider(st.trails, 0, 2, 0.01, v => Math.round(v * 100) + '%', setTrails)) : null)); if (st.draw === 'light' && theme().ink) el.append(h('p', { class: 'fine', text: 'Light needs a dark sheet to shine on. On this theme the points are drawn.' })); }
+    if (R.light) { sec('Light'); el.append(pcard(lightOn() ? prow('Entries as', pseg(MARKS, st.mark, setMark)) : null, lightOn() ? prow('Depth blur', pslider(st.blur, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBlur)) : null, lightOn() ? prow('Backdrop', pslider(st.backdrop, 0, 2, 0.01, v => Math.round(v * 100) + '%', setBackdrop)) : null, lightOn() ? prow('Trails', pslider(st.trails, 0, 2, 0.01, v => Math.round(v * 100) + '%', setTrails)) : null)); if (st.draw === 'light' && theme().ink) el.append(h('p', { class: 'fine', text: 'Light needs a dark sheet to shine on. On this theme the points are drawn.' })); }
     sec('Drawn');
     el.append(pcard(prow('Links', pslider(st.links, 0, 1, 0.01, v => Math.round(v * 100) + '%', v => { const was = st.links; st.links = v; if ((was < 0.01) !== (v < 0.01)) buildLinks(); })), prow('Scaffold', pslider(st.scaffold, 0, 2, 0.01, v => Math.round(v * 100) + '%', v => { st.scaffold = v; })), prow('Point size', pslider(st.pointSize, 0.5, 2.5, 0.01, v => v.toFixed(1) + '×', v => { st.pointSize = v; })), prow('Glare', pslider(st.glare, 0, 1.6, 0.01, v => Math.round(v * 100) + '%', v => { st.glare = v; }))));
     el.append(h('p', { class: 'fine', style: { marginTop: '16px' }, text: 'The figure is ' + fmtN(Anatomy.structures) + ' named structures of a real body (brain, nerves and muscles), from Z-Anatomy and BodyParts3D (CC BY-SA 4.0).' }));
@@ -6248,8 +6244,17 @@ function lookGlass() {
   GLASS_OPTS.forEach(([id, name]) => seg.append(h('button', { type: 'button', 'aria-pressed': String(id === cur), text: name, onclick: () => { document.body.dataset.glass = id; lookGlass(); window.witDesktop.glass(id).then(g => { if (g !== id) { document.body.dataset.glass = g; lookGlass(); } }).catch(() => { }); } })));
   row.querySelector('.gnote').textContent = (GLASS_OPTS.find(o => o[0] === cur) || GLASS_OPTS[0])[2];
 }
+/* Colours opens the panel on its Colour tab; a second press, with that tab open, closes it */
 function openLook() {
-  $('#lookDlg').hidden = false; lookGlass(); lookIcons(); lookStyle(); const tl = $('#themeList'), pl = $('#paletteList'); tl.textContent = ''; pl.textContent = '';
+  const B = document.body, reading = B.classList.contains('reading');
+  if (!reading && ptab() === 'colour' && (Nx.on() ? Nx.propsShown() : B.classList.contains('props-open'))) { if (Nx.on()) Nx.setProps(false); else B.classList.remove('props-open'); return; }
+  if (reading) select(-1);
+  try { localStorage.setItem('wit.ptab', 'colour'); } catch (e) { /* kept for this visit only */ }
+  ptabsBar(); propSig = ''; renderProps(); const pb = $('#propsBody'); if (pb) pb.scrollTop = 0;
+  if (Nx.on()) Nx.setProps(true); else B.classList.add('props-open');
+}
+function oldLook() {
+  return; lookGlass(); lookIcons(); lookStyle(); const tl = $('#themeList'), pl = $('#paletteList'); tl.textContent = ''; pl.textContent = '';
   THEMES.forEach(t => {
     const cv = h('canvas', { width: 220, height: 108 }), b = h('button', { type: 'button', role: 'radio', 'aria-checked': String(t.id === st.theme), onclick: () => { setTheme(t.id); try { localStorage.setItem('wit.theme', t.id); } catch (e) { /* kept for this visit only */ } openLook(); } }, cv, t.name), x = cv.getContext('2d'), Rn = mulberry(hashStr(t.id));
     x.fillStyle = t.bg; x.fillRect(0, 0, 220, 108);
@@ -15355,7 +15360,7 @@ const Palette = (function () {
     add('Do', 'Back out to everything', 'Esc', () => { goBrain(); climbTo(0); }, 'scope dive leave up');
     add('Do', 'Random view', 'R', () => { goBrain(); show(randomView(), { fx: true }); }, 'shuffle surprise');
     add('Do', st.threads ? 'Hide threads' : 'Show threads', 'Living files as lines', () => { st.threads = !st.threads; Threads.build(); propSig = ''; renderProps(); }, 'links lines living');
-    add('Do', 'Appearance', 'Theme, style, window', () => openLook(), 'theme colour color look dark light');
+    add('Do', 'Colours', 'The colours the record is drawn in', () => openLook(), 'theme colour color look palette appearance');
     if (typeof sideSet === 'function') add('Do', 'Show or hide the sidebar', '⌃⌘S', () => sideSet(!document.body.classList.contains('side-off')), 'collapse menu');
     add('Do', 'Reset everything', '', () => $('#resetBtn').click(), 'default clear');
     THEMES.forEach(t => add('Themes', t.name, 'Theme', () => setTheme(t.id), 'theme colour color'));
@@ -15516,6 +15521,10 @@ var Wave = (function () {
   function stop() { if (run) { const r = run; run = null; cancelAnimationFrame(r.raf); r.done(); } }
   /* mode: 'enter' (it arrives out of the shimmer), 'morph' (it changes), 'ok' (it is done) */
   function play(host, mode, o) {
+    o = o || {}; if (!host || REDUCED || document.hidden || !host.animate) return; stop();
+    if (mode === 'enter') host.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    else if (mode === 'morph') (o.parts ? Array.from(o.parts).filter(Boolean) : [host]).forEach(p => { if (p.animate) p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); });
+    return;
     o = o || {}; if (!host || !nx() || REDUCED || document.hidden) return;
     defs(); stop();
     const parts = o.parts ? Array.from(o.parts).filter(Boolean) : [host], amp = o.amp != null ? o.amp : mode === 'enter' ? 44 : mode === 'ok' ? 16 : 30, dur = o.dur || (mode === 'ok' ? 1150 : mode === 'enter' ? 880 : 720);
@@ -15609,7 +15618,7 @@ var Nx = (function () {
     if (!was) pop.classList.add('still');
     pop.style.setProperty('--tx', x + 'px'); pop.style.setProperty('--ty', y + 'px'); pop.style.setProperty('--ay', Math.max(18, Math.min(hh - 18, r.top + r.height / 2 - y)) + 'px');
     if (!was) { void pop.offsetWidth; pop.classList.remove('still'); }
-    else if (box.animate && !REDUCED) box.animate([{ filter: 'blur(6px)', opacity: 0.2 }, { filter: 'blur(0)', opacity: 1 }], { duration: 280, easing: 'ease-out' });
+    else if (box.animate && !REDUCED) box.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
     pop.classList.add('on'); popAt = anchor;
   }
   function hidePop(delay) { clearTimeout(popT); popT = setTimeout(() => { pop.classList.remove('on'); popAt = null; }, delay == null ? 160 : delay); }
@@ -15734,8 +15743,7 @@ function randomView() {
     /* the words say what is so: the colours by name, and which place is open */
     const say = () => { try { const n = (PAL[cur.palette] || {}).name || ''; if (lb && lb.dataset.v !== n) lb.dataset.v = n; const at = (typeof Far === 'object' && Far && Far.at) ? Far.at() : ''; if (cb) cb.setAttribute('aria-pressed', String(at === 'cube')); if (eb) eb.setAttribute('aria-pressed', String(at === 'galaxy')); } catch (e) { /* not drawn yet */ } };
     setInterval(say, 500); document.addEventListener('click', () => setTimeout(say, 60), true); say(); }
-  $('#lookBtn').addEventListener('click', openLook); $('#lookClose').addEventListener('click', () => { $('#lookDlg').hidden = true; });
-  $('#lookDlg').addEventListener('mousedown', e => { if (e.target.id === 'lookDlg') e.target.hidden = true; });
+  $('#lookBtn').addEventListener('click', openLook);
   $('#lockBtn').addEventListener('click', () => { setPage('brain'); closeBrain(); });
   $('#navToggle').addEventListener('click', () => document.body.classList.toggle('nav-open'));
   $('#propsToggle').addEventListener('click', () => { if (Nx.on()) Nx.setProps(!Nx.propsShown()); else document.body.classList.toggle('props-open'); });
@@ -15751,7 +15759,7 @@ function randomView() {
   window.addEventListener('keydown', e => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '');
     if (e.key === 'Escape') {
-      if (!$('#addDlg').hidden) { closeAdd(); return; } if (!$('#lookDlg').hidden) { $('#lookDlg').hidden = true; return; } if (!$('#recordMenu').hidden) { toggleRecordMenu(false); return; }
+      if (!$('#addDlg').hidden) { closeAdd(); return; } if (!$('#recordMenu').hidden) { toggleRecordMenu(false); return; }
       if (typing) { e.target.blur(); return; } if (st.sel >= 0) { select(-1); return; } if (st.filter.hi.length || st.filter.query || st.range || st.filter.set) { clearFilters(); return; } if (exploreEsc()) return;
       document.body.classList.remove('props-open', 'nav-open'); return;
     }
@@ -15770,7 +15778,7 @@ function randomView() {
 
 async function boot() {
   /* the theme you chose last time; the first time, Midnight in the Black look (so the black around the sheet reads as a shape), Original otherwise */
-  let th0 = null; try { th0 = localStorage.getItem('wit.theme'); } catch (e) { /* none kept */ } if (!THEMES.some(t => t.id === th0)) th0 = curLook() === 'black' ? 'midnight' : 'original';
+  let th0 = null; try { th0 = localStorage.getItem('wit.theme'); } catch (e) { /* none kept */ } if (!THEMES.some(t => t.id === th0) || (WHIRL_BRAIN && (THEMES.find(t => t.id === th0) || {}).ink)) th0 = curLook() === 'black' ? 'midnight' : 'original';
   setTheme(th0, true); sizeCanvas();
   $('#faqAnat').textContent = 'Is the anatomy real? Yes. The figure is sampled from Z-Anatomy, an open atlas built on BodyParts3D: ' + fmtN(Anatomy.structures) + ' named structures of a man 1.71 m tall, from the gyri of each lobe to the muscles of the calf. Notes are drawn on the brain, and the record of your chats ' + (lightOn() ? 'down the cord and the nerves of the body, inside skin and muscle drawn as glass' : 'on the nerves and muscles of the body') + '. One liberty is taken: the shoulders and chest are drawn up to 12% broader than the atlas has them. Where an entry lands is decided by its date or its folder, not by what it says.';
   let rec = null;
