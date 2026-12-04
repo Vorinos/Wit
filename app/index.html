@@ -9516,7 +9516,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       if (!alive) return; measure(); camera();
       const dn = Math.max(0.05, v.d - 1.25), df = v.d + 1.45, gain = 0.15 * Math.pow(clamp(3.2 / v.d, 0.5, 30), 0.6) / lod, tt = reduced ? 0 : t;
       into(tex); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      /* (the cube's edges and its floor are no longer drawn: they cut across the web) */
+      gl.useProgram(lnP.p); gl.uniformMatrix4fv(lnP.u.u_vp, false, VP); gl.uniform3f(lnP.u.u_col, 0.3, 0.33, 0.36); gl.bindVertexArray(lnVao); gl.drawArrays(gl.LINES, 0, nLn);      // the box's edges and its floor
       let u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_flow, reduced ? flow * 0 : 0.2 + 0.8 * flow); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_gain, gain); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform3f(u.u_col, COL[0], COL[1], COL[2]);
       gl.bindVertexArray(ptVao); gl.drawArrays(gl.POINTS, 0, Math.floor(nG * lod));
       u = ndP.u; gl.useProgram(ndP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform1f(u.u_gain, hot >= 0 ? 0.7 : 1); gl.uniform1f(u.u_t, tt);
