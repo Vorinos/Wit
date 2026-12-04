@@ -4313,18 +4313,30 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
   }
   /* the whirl inside the head: a sheet of rings from the bottom of its throat to past its edge, closer together toward the eye */
   let whBuf = null, whN = 0, whMain = 0; const WHL = [0.5, -0.5, 1, -1], WHW = [0.55, 0.55, 0.32, 0.32], RAMP0 = new Float32Array(21).fill(0.6), WHA = new Float32Array([0.07, 0.36, 0.6]), WHB = new Float32Array([0.95, 0.34, 0.3]);      // the cloud's two colours: a deep blue and a coral
+  let whL = null;                                     /* [first, rings only, with the stem] for each of the three meshes */
   function whirlMesh() {
-    const NR = 132, NT = 216, NS = 22, a = new Float32Array((NR + NS) * NT * 12); let o = 0;
+    const L3 = [[132, 216, 22], [66, 108, 11], [33, 54, 6]], all = new Float32Array(L3.reduce((s, l) => s + (l[0] + l[2]) * l[1] * 12, 0)); let o = 0; whL = [];
+    for (const [NR, NT, NS] of L3) { const first = o / 2, a = all;
     for (let i = 0; i < NR; i++) for (let j = 0; j < NT; j++) {
       const u0 = i / NR, u1 = (i + 1) / NR, t0 = j / NT * 6.283185307, t1 = (j + 1) / NT * 6.283185307;
       a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t1;
     }
-    whMain = NR * NT * 6;
+    whL.push([first, NR * NT * 6, (NR + NS) * NT * 6]);
     for (let i = 0; i < NS; i++) for (let j = 0; j < NT; j++) {                    // the stem below the throat: the first number runs from 0 to -1 down it
       const u0 = -i / NS, u1 = -(i + 1) / NS, t0 = j / NT * 6.283185307, t1 = (j + 1) / NT * 6.283185307;
       a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t0; a[o++] = u1; a[o++] = t1; a[o++] = u0; a[o++] = t1;
     }
-    whBuf = buf(); put(whBuf, a); whN = (NR + NS) * NT * 6;
+    }
+    whMain = whL[0][1]; whN = whL[0][2];
+    whBuf = buf(); put(whBuf, all);
+  }
+  /* how large the cloud is on the screen, in pixels from its middle to its rim; Infinity when that cannot be told */
+  function whirlPx(w) {
+    if (U.nest || (typeof Dive === 'object' && Dive && Dive.passing)) return Infinity; const V = VP, c = w.c, rr = 2.8 * w.R;
+    const pr = (x, y, z) => { const cw = V[3] * x + V[7] * y + V[11] * z + V[15]; if (!(cw > 1e-4)) return null; return [(V[0] * x + V[4] * y + V[8] * z + V[12]) / cw, (V[1] * x + V[5] * y + V[9] * z + V[13]) / cw]; };
+    const p0 = pr(c[0], c[1], c[2]); if (!p0) return Infinity; let m = 0;
+    for (const d of [[rr, 0, 0], [0, 0, rr], [-rr, 0, 0], [0, 0, -rr], [0, rr, 0]]) { const p = pr(c[0] + d[0], c[1] + d[1], c[2] + d[2]); if (!p) return Infinity; m = Math.max(m, Math.hypot((p[0] - p0[0]) * gl.drawingBufferWidth, (p[1] - p0[1]) * gl.drawingBufferHeight) / 2); }
+    return m;
   }
   function drawWhirl(gainT, lid) {
     const w = U.wh; if (!WH || !w || !(w.k > 0.004)) return; if (!whBuf) whirlMesh(); const u = WH.u;
@@ -4333,10 +4345,12 @@ void main(){ vec2 uv = gl_FragCoord.xy/uRes, q = uv - .5; q.x *= uRes.x/uRes.y;
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3fv(u.uEye, U.eye); gl.uniform4fv(u.uNest, U.nest || NEST0); gl.uniform3fv(u.uNestA, U.nestA || NESTA0);
     gl.uniform3fv(u.uWc, w.c); gl.uniform4f(u.uWs, w.R, w.r0, w.D, w.W); gl.uniform1f(u.uT, U.time || 0); gl.uniform1f(u.uK, w.k * gainT); gl.uniform1f(u.uForm, w.form); gl.uniform1f(u.uNear, w.near || 0.3);
     gl.uniform1f(u.uNA, w.nA); gl.uniform1fv(u.uArmA, w.armA); if (u.uArmC && w.arm) gl.uniform3fv(u.uArmC, w.arm); gl.uniform3fv(u.uWA, U.whirlA || WHA); gl.uniform3fv(u.uWB, U.whirlB || WHB); if (u.uGr && U.grade) gl.uniform3fv(u.uGr, U.grade);
-    gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, lid ? 99 : 0); gl.drawArrays(gl.TRIANGLES, 0, w.J ? whN : whMain);
+    gl.uniform3fv(u.uJoin, w.J || w.c); gl.uniform1f(u.uEz, w.ez || 1); gl.uniform1f(u.uLift, lid ? 99 : 0);
+    const px = whirlPx(w), Lw = whL[window.__whLod != null ? window.__whLod : px > 520 ? 0 : px > 200 ? 1 : 2]; if (window.__whPx) window.__whPx.push(Math.round(px));
+    gl.drawArrays(gl.TRIANGLES, Lw[0], w.J ? Lw[2] : Lw[1]);
     if (lid) { gl.uniform1f(u.uLid, 0); gl.uniform1f(u.uLift, 0); return; }
     /* seen from the side it has depth: the same sheet again above and below */
-    const th = w.thick || 0; if (th > 0.03) for (let i = 0; i < 4; i++) { gl.uniform1f(u.uLift, WHL[i]); gl.uniform1f(u.uK, w.k * gainT * WHW[i] * th); gl.drawArrays(gl.TRIANGLES, 0, whMain); }
+    const th = w.thick || 0; if (th > 0.03) for (let i = 0; i < 4; i++) { gl.uniform1f(u.uLift, WHL[i]); gl.uniform1f(u.uK, w.k * gainT * WHW[i] * th); gl.drawArrays(gl.TRIANGLES, Lw[0], Lw[1]); }
   }
   /* the colour of a soap film at every thickness from nothing to two microns: light reflected off its two faces meeting itself, summed over the visible spectrum (Airy reflectance; the CIE 1931 observer as fitted by Wyman, Sloan and Shirley). The same sum the landing page's film does, worked out once into a strip */
   let filmTex = null; const FLOOR0 = new Float32Array(4), V3Z = new Float32Array(3);
@@ -5277,11 +5291,21 @@ function frameGap(ms) {
   if (!viewSeen || WelFx.on) return 250;
   if (typeof Far === 'object' && Far && Far.covering()) return 500;
   if (st.page !== 'brain') return 100;
-  if (ms - lastInput < 1800 || dragging || R.mix < 1 || Dive.passing || Cine.flying || st.playing || camSettling()) return 0;
+  if (ms - lastInput < 1800 || dragging || R.mix < 1 || Dive.passing || Cine.flying || st.playing || camSettling()) return PACE.half ? 16 : 0;
   return 33;
 }
+/* the screen's own pace, and whether this card keeps up with it: on a screen faster than 90 Hz, if one moving frame in
+   five comes late, the app draws every second refresh from then on */
+const PACE = { iv: 16.7, last: 0, late: 0, seen: 0, half: false };
+if (/[?&]debug/.test(location.search)) window.__PACE = PACE;
+function pace(ms, drew, gap) {
+  const d = ms - PACE.last; PACE.last = ms; if (d > 2 && d < 40) PACE.iv += (d - PACE.iv) * (d < PACE.iv ? 0.3 : 0.004);      /* the screen's pace is the fastest the frames come, not their average */
+  if (PACE.half || PACE.iv > 11 || !drew || gap) return;
+  PACE.seen++; if (d > PACE.iv * 1.6) PACE.late++;
+  if (PACE.seen >= 90) { if (PACE.late > 18) PACE.half = true; PACE.seen = 0; PACE.late = 0; }
+}
 function frame(ms) {
-  const gap = frameGap(ms); if (gap && ms - lastDrawMs < gap - 4) { requestAnimationFrame(frame); return; }
+  const gap = frameGap(ms); if (gap && ms - lastDrawMs < gap - 4) { pace(ms, false, gap); requestAnimationFrame(frame); return; } pace(ms, true, gap);
   const timed = !gap && fullPrev; fullPrev = !gap; lastDrawMs = ms;      // only back-to-back frames at full pace say how fast the card is
   const t = ms / 1000, dt = Math.min(0.1, Math.max(0.001, t - lastT)); lastT = t;
   if (lay && S.n) {
