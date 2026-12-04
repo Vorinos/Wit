@@ -1920,6 +1920,9 @@ html body.app.q #props .ppal button:hover i{opacity:1!important}
 html body.app.q #props .ppal button[aria-checked="true"] i{height:14px!important;opacity:1!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.18)!important}
 html body.app.q #props .ppal button::after{content:""!important;width:14px!important;height:14px!important;background:#fff!important;opacity:0!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat!important}
 html body.app.q #props .ppal button[aria-checked="true"]::after{opacity:1!important}
+html body.app.q #props .ppal button span.pgt{justify-self:start!important;width:max-content!important;background-image:var(--grain),var(--pg)!important;background-image:var(--grain),var(--pgk)!important;background-size:var(--gs) var(--gs),100% 100%!important;background-repeat:repeat,no-repeat!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important;filter:drop-shadow(-.45px 0 0 var(--pc1)) drop-shadow(.45px 0 0 var(--pc2))!important;opacity:.7!important;transition:opacity .25s!important}
+html body.app.q #props .ppal button:hover span.pgt{opacity:.92!important}
+html body.app.q #props .ppal button[aria-checked="true"] span.pgt{opacity:1!important}
 html body.app.q #props .chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important} html body.app.q #props .chip{height:30px!important;padding:0 12px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.07)!important;font:600 12px/30px var(--font)!important;color:rgba(255,255,255,.72)!important} html body.app.q #props .chip[aria-pressed="true"]{background:#fff!important;color:#000!important}
 html body.app.q #props .link{margin-top:10px!important}
 
@@ -5555,9 +5558,29 @@ function palBarImg(id, w, h) {
   }
   x.putImageData(im, 0, 0); const url = 'url(' + cv.toDataURL('image/png') + ')'; PALBAR.set(key, url); if (PALBAR.size > 80) PALBAR.delete(PALBAR.keys().next().value); return url;
 }
+/* a tile of grain for the names: light and dark specks, one device pixel each, that come to nothing on average */
+let PALGRAIN = null;
+function palGrain() {
+  if (PALGRAIN) return PALGRAIN; const dp = Math.min(2, window.devicePixelRatio || 1), N = 96, cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'); if (!x) return null;
+  const im = x.createImageData(N, N), D = im.data; let sd = 9157; const rnd = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  for (let i = 0; i < N * N; i++) { const v = rnd() + rnd() - 1, o = i * 4, w = v > 0 ? 255 : 0; D[o] = D[o + 1] = D[o + 2] = w; D[o + 3] = Math.round(Math.min(1, Math.abs(v) * 1.1) * 92); }
+  x.putImageData(im, 0, 0); PALGRAIN = { url: 'url(' + cv.toDataURL('image/png') + ')', size: (N / dp) + 'px' }; return PALGRAIN;
+}
+/* each set's name: white, with a hint of its own colours through it and at the edges of the letters (its first colour on the left of each
+   stroke, its last on the right), and the same grain as its bar */
+function paintPalName(btn) {
+  const sp = btn.querySelector('span'), id = btn.dataset.pal; if (!sp || !id || sp.dataset.pg === id) return;
+  const cl = palStrip(id), g = palGrain(); if (cl.length < 2 || !g) return;
+  const hint = c => 'rgb(' + c.map(v => Math.round((0.8 + 0.2 * v) * 255)).join(',') + ')', edge = c => 'rgba(' + c.map(v => Math.round(v * 255)).join(',') + ',.38)';
+  const stops = cl.map(hint).join(',');
+  sp.style.setProperty('--pg', 'linear-gradient(90deg,' + stops + ')'); sp.style.setProperty('--pgk', 'linear-gradient(90deg' + (window.CSS && CSS.supports && CSS.supports('background-image', 'linear-gradient(90deg in oklab, red, blue)') ? ' in oklab' : '') + ',' + stops + ')');
+  sp.style.setProperty('--grain', g.url); sp.style.setProperty('--gs', g.size); sp.style.setProperty('--pc1', edge(cl[0])); sp.style.setProperty('--pc2', edge(cl[cl.length - 1]));
+  sp.classList.add('pgt'); sp.dataset.pg = id;
+}
 /* each bar in the panel, painted at its own width (at its fullest height; a thinner bar shows the middle of it) */
 function paintPalBars() {
   const host = $('#props'); if (!host) return;
+  host.querySelectorAll('.ppal button[data-pal]').forEach(paintPalName);
   host.querySelectorAll('.ppal button[data-pal] i').forEach(b => { const w = b.offsetWidth; if (!w) return; const u = palBarImg(b.parentNode.dataset.pal, w, 14); if (!u) return;
     if (b.dataset.img !== u.length + '|' + w) { b.style.backgroundImage = u; b.style.backgroundSize = w + 'px 14px'; b.style.backgroundPosition = 'center'; b.style.backgroundRepeat = 'no-repeat'; b.dataset.img = u.length + '|' + w; } });
 }
