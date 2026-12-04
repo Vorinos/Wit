@@ -8914,7 +8914,8 @@ void main() {
       let y = mg + 6; put('PLATE I · THE NEBULA', mg, y, 0.82); y += 22;
       put(`THE NEBULA AT THE MIDDLE: THE NEWEST OF YOUR RECORD, SINCE ${fmtDate(tOfR(RN * 1.4)).toUpperCase()}`, mg, y, 0.62); y += 15;
       for (const s of (n3on() ? ['EACH LARGER SPACE A LOBE OF ITS GAS, IN THAT SPACE\'S COLOUR · ITS FOLDERS', 'THE KNOTS OF STARS IN IT, THE MOST LINKED NOTE AT THE MIDDLE OF EACH'] : ['THE NEWEST NOTE AT ITS HEART · ITS FLARES STAND TOWARD THE ARMS:', 'THE LONGER, THE BUSIER THAT SPACE HAS LATELY BEEN'])) { put(s, mg, y, 0.42); y += 15; }
-      if (webOn && nLnk) { x.font = font; inked(x, `CONNECTIONS · ${fmtN(nLnk)} AMONG THESE NOTES · THE LIGHT RUNS TO THE NEWER`, cw - mg, chh - mg - 36, css(GOLD, 0.78), 1, SPC, 3); }
+      if (webOn && n3on()) { x.font = font; inked(x, `CONNECTIONS · ${fmtN(neb3._state().links)} AMONG THESE NOTES · EACH END IN ITS SPACE'S COLOUR · BETWEEN LOBES THROUGH THE CAVITY`, cw - mg, chh - mg - 36, css(GOLD, 0.78), 1, SPC, 3); }
+      else if (webOn && nLnk) { x.font = font; inked(x, `CONNECTIONS · ${fmtN(nLnk)} AMONG THESE NOTES · THE LIGHT RUNS TO THE NEWER`, cw - mg, chh - mg - 36, css(GOLD, 0.78), 1, SPC, 3); }
       put(n3on() ? `${fmtN(nNuc)} ENTRIES IN IT · THE LIGHT AT ITS MIDDLE HAS BLOWN THE CAVITY IT LIES IN` : `${fmtN(nNuc)} ENTRIES IN IT · THE MOST LINKED NOTES CARRY RAYS`, cw - mg, chh - mg - 21, 0.4, 1);
       put(n3on() ? (core ? 'DRAG TO GO ROUND IT · GO ON IN AT ITS MIDDLE · DRAW BACK FOR THE GALAXY' : 'DRAG TO GO ROUND IT · DRAW BACK FOR THE GALAXY') : core ? 'DRAG TO TURN IT A LITTLE · GO ON IN AT ITS MIDDLE · DRAW BACK FOR THE GALAXY' : 'DRAG TO TURN IT A LITTLE · DRAW BACK FOR THE GALAXY', cw - mg, chh - mg - 6, 0.4, 1);
     }
