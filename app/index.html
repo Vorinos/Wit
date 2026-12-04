@@ -9352,7 +9352,10 @@ void main(){ vec2 d = (gl_PointCoord - .5)*v_sz; float r2 = dot(d, d), w = max(v
   o = vec4(mix(v_c.rgb, vec3(1.), .62)*core*1.9*v_c.a, 1.); }`;
   /* the cube's edges and its floor */
   const LN_VS = `#version 300 es
-layout(location = 0) in vec4 a_p; uniform mat4 u_vp; out float v_a; void main(){ gl_Position = u_vp*vec4(a_p.xyz, 1.); v_a = a_p.w; }`;
+layout(location = 0) in vec4 a_p; uniform mat4 u_vp; uniform vec3 u_f; out float v_a;
+/* the box is the room the web stands in: its far side is drawn, its near side gives way (so no edge of it runs across the web like the bar of a
+   letterbox), and the floor fades out toward you instead of stopping at a line */
+void main(){ gl_Position = u_vp*vec4(a_p.xyz, 1.); v_a = a_p.w*smoothstep(-.6, .45, dot(a_p.xyz, u_f)); }`;
   const LN_FS = `#version 300 es
 precision highp float; in float v_a; uniform vec3 u_col; out vec4 o; void main(){ o = vec4(u_col*v_a, 1.); }`;
   const TRI_VS = `#version 300 es
@@ -9497,9 +9500,9 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     const DMIN = 0.1, FOV = 0.66;
     const fit = () => 1.6 / Math.sin(Math.min(FOV, 2 * Math.atan(Math.tan(FOV / 2) * (W / Math.max(1, H)))) / 2) * 1.04, dmax = () => fit() * 1.35;      // fit: the distance from which the whole cube is in the window, whichever way it is turned
     const v = { yaw: 0.4, pit: 0.23, d: 3.2, piv: [0, 0, 0] }, gv = { yaw: 0.4, pit: 0.23, d: 3.2, piv: [0, 0, 0] };
-    const VP = new Float32Array(16); let eye = [0, 0, 1], px = 1;
+    const VP = new Float32Array(16); let eye = [0, 0, 1], px = 1, fwd = [0, 0, -1];
     function camera() {
-      const cp = Math.cos(v.pit), f = [-cp * Math.sin(v.yaw), -Math.sin(v.pit), -cp * Math.cos(v.yaw)]; eye = [v.piv[0] - f[0] * v.d, v.piv[1] - f[1] * v.d, v.piv[2] - f[2] * v.d];
+      const cp = Math.cos(v.pit), f = [-cp * Math.sin(v.yaw), -Math.sin(v.pit), -cp * Math.cos(v.yaw)]; fwd = f; eye = [v.piv[0] - f[0] * v.d, v.piv[1] - f[1] * v.d, v.piv[2] - f[2] * v.d];
       let r = [f[2], 0, -f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = [-r[0] / rl, 0, -r[2] / rl]; const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
       const t = 1 / Math.tan(FOV / 2), asp = W / Math.max(1, H), nr = 0.02, fr = 30, A = (fr + nr) / (nr - fr), Bz = 2 * fr * nr / (nr - fr), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       const ex = -dot(r, eye), ey = -dot(u, eye), ez = dot(f, eye);                                    // view rows: r, u, -f
@@ -9516,7 +9519,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       if (!alive) return; measure(); camera();
       const dn = Math.max(0.05, v.d - 1.25), df = v.d + 1.45, gain = 0.15 * Math.pow(clamp(3.2 / v.d, 0.5, 30), 0.6) / lod, tt = reduced ? 0 : t;
       into(tex); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      gl.useProgram(lnP.p); gl.uniformMatrix4fv(lnP.u.u_vp, false, VP); gl.uniform3f(lnP.u.u_col, 0.3, 0.33, 0.36); gl.bindVertexArray(lnVao); gl.drawArrays(gl.LINES, 0, nLn);      // the box's edges and its floor
+      gl.useProgram(lnP.p); gl.uniformMatrix4fv(lnP.u.u_vp, false, VP); gl.uniform3f(lnP.u.u_f, fwd[0], fwd[1], fwd[2]); gl.uniform3f(lnP.u.u_col, 0.3, 0.33, 0.36); gl.bindVertexArray(lnVao); gl.drawArrays(gl.LINES, 0, nLn);      // the box's edges and its floor
       let u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_flow, reduced ? flow * 0 : 0.2 + 0.8 * flow); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_gain, gain); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform3f(u.u_col, COL[0], COL[1], COL[2]);
       gl.bindVertexArray(ptVao); gl.drawArrays(gl.POINTS, 0, Math.floor(nG * lod));
       u = ndP.u; gl.useProgram(ndP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_dn, dn); gl.uniform1f(u.u_df, df); gl.uniform1f(u.u_gain, hot >= 0 ? 0.7 : 1); gl.uniform1f(u.u_t, tt);
