@@ -1915,9 +1915,9 @@ html body.app.q #props .ppal button{display:grid!important;grid-template-columns
 html body.app.q #props .ppal button span{font:inherit!important;color:inherit!important}
 html body.app.q #props .ppal button:hover{background:none!important;color:#fff!important}
 html body.app.q #props .ppal button[aria-checked="true"]{background:none!important;box-shadow:inset 0 -1px 0 rgba(255,255,255,.07)!important;color:#fff!important;font-weight:600!important}
-html body.app.q #props .ppal i{display:block!important;height:5px!important;border-radius:99px!important;opacity:.86!important;transition:height .32s cubic-bezier(.2,.8,.2,1),opacity .2s,box-shadow .3s!important}
+html body.app.q #props .ppal i{display:block!important;height:7px!important;border-radius:99px!important;opacity:.74!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1)!important;transition:height .5s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .4s!important}
 html body.app.q #props .ppal button:hover i{opacity:1!important}
-html body.app.q #props .ppal button[aria-checked="true"] i{height:10px!important;opacity:1!important;box-shadow:0 0 0 .5px rgba(255,255,255,.18)!important}
+html body.app.q #props .ppal button[aria-checked="true"] i{height:14px!important;opacity:1!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),inset 0 1px 0 rgba(255,255,255,.18)!important}
 html body.app.q #props .ppal button::after{content:""!important;width:14px!important;height:14px!important;background:#fff!important;opacity:0!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat!important}
 html body.app.q #props .ppal button[aria-checked="true"]::after{opacity:1!important}
 html body.app.q #props .chips{display:flex!important;flex-wrap:wrap!important;gap:6px!important} html body.app.q #props .chip{height:30px!important;padding:0 12px!important;border:0!important;border-radius:99px!important;background:rgba(255,255,255,.07)!important;font:600 12px/30px var(--font)!important;color:rgba(255,255,255,.72)!important} html body.app.q #props .chip[aria-pressed="true"]{background:#fff!important;color:#000!important}
@@ -5526,44 +5526,54 @@ function palStrip(id) {
   for (let i = 0; i < hs.length; i++) { const g = (hs[(i + 1) % hs.length].h - hs[i].h + 1) % 1 || 1; if (g > gw) { gw = g; gi = i; } }
   return hs.slice(gi + 1).concat(hs.slice(0, gi + 1)).map(o => o.c);
 }
-/* the wave that marks a set as chosen: dithered pixels (an 8 by 8 ordered matrix, 1.5 px each) in the set's colours, a soft band
-   that runs the bar's length once and leaves past its end, rippled; the bar itself is drawn in behind the crest */
-const BAYER8 = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
-function palWave(id) {
+/* The bar itself, painted once for each set and size: its colours blended in OKLab (so no grey or muddy middle between two hues), lit a little
+   from above as a rounded thing is, and with a fine grain over it, one device pixel to a grain, the same each time it is drawn */
+const PALBAR = new Map();
+function oklab(c) { const f = v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4), r = f(c[0]), g = f(c[1]), b = f(c[2]);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s]; }
+function srgb(L) { const l = Math.pow(L[0] + 0.3963377774 * L[1] + 0.2158037573 * L[2], 3), m = Math.pow(L[0] - 0.1055613458 * L[1] - 0.0638541728 * L[2], 3), s = Math.pow(L[0] - 0.0894841775 * L[1] - 1.2914855480 * L[2], 3);
+  const g = v => { v = Math.max(0, v); return v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; };
+  return [g(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s), g(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s), g(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)]; }
+function palBarImg(id, w, h) {
+  const dp = Math.min(2, window.devicePixelRatio || 1), W = Math.max(8, Math.round(w * dp)), H = Math.max(4, Math.round(h * dp)), key = id + '|' + W + '|' + H;
+  if (PALBAR.has(key)) return PALBAR.get(key);
+  const cols = palStrip(id).map(oklab); if (cols.length < 2) return '';
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); if (!x) return '';
+  const im = x.createImageData(W, H), D = im.data; let sd = 0; for (const ch of id) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const n = cols.length - 1;
+  for (let px = 0; px < W; px++) {
+    let u = px / (W - 1) * n; const k = Math.min(n - 1, Math.floor(u)), f = u - k, ff = f * f * (3 - 2 * f), t = f + (ff - f) * 0.35;      // (a little held at each colour, so each one is seen)
+    const L0 = [0, 1, 2].map(j => cols[k][j] + (cols[k + 1][j] - cols[k][j]) * t);
+    for (let py = 0; py < H; py++) {
+      const v = (py + 0.5) / H, lit = 0.055 * (1 - 2 * v) + 0.045 * Math.exp(-Math.pow((v - 0.3) / 0.16, 2));      // lighter toward its top, and a soft light along it
+      const c = srgb([L0[0] + lit, L0[1] * (1 - 0.12 * lit / 0.1), L0[2] * (1 - 0.12 * lit / 0.1)]);
+      const g = (rnd() + rnd() - 1) * 0.07, o = (py * W + px) * 4;      // the grain: light and dark, the same in all three colours, and a trace of colour of its own
+      D[o] = clamp(Math.round((c[0] + g + (rnd() - 0.5) * 0.016) * 255), 0, 255); D[o + 1] = clamp(Math.round((c[1] + g + (rnd() - 0.5) * 0.016) * 255), 0, 255); D[o + 2] = clamp(Math.round((c[2] + g + (rnd() - 0.5) * 0.016) * 255), 0, 255); D[o + 3] = 255;
+    }
+  }
+  x.putImageData(im, 0, 0); const url = 'url(' + cv.toDataURL('image/png') + ')'; PALBAR.set(key, url); if (PALBAR.size > 80) PALBAR.delete(PALBAR.keys().next().value); return url;
+}
+/* each bar in the panel, painted at its own width (at its fullest height; a thinner bar shows the middle of it) */
+function paintPalBars() {
+  const host = $('#props'); if (!host) return;
+  host.querySelectorAll('.ppal button[data-pal] i').forEach(b => { const w = b.offsetWidth; if (!w) return; const u = palBarImg(b.parentNode.dataset.pal, w, 14); if (!u) return;
+    if (b.dataset.img !== u.length + '|' + w) { b.style.backgroundImage = u; b.style.backgroundSize = w + 'px 14px'; b.style.backgroundPosition = 'center'; b.style.backgroundRepeat = 'no-repeat'; b.dataset.img = u.length + '|' + w; } });
+}
+/* choosing a set: its colours spread from where it was pressed out to both ends of its bar, as the bar opens to its full height */
+function palSpread(id, from) {
   if (REDUCED) return;
-  requestAnimationFrame(() => {
-    const host = $('#props'), sel = '.ppal button[data-pal="' + id + '"] i', bar0 = host && host.querySelector(sel); if (!bar0 || !bar0.offsetWidth) return;
-    let cols = []; try { cols = JSON.parse(bar0.dataset.c || '[]'); } catch (e) { /* none */ } if (cols.length < 2) return;
-    host.querySelectorAll('canvas.palwave').forEach(c => c.remove()); host.querySelectorAll('.ppal i').forEach(b => { b.style.clipPath = ''; });
-    const hr = host.getBoundingClientRect(), br = bar0.getBoundingClientRect(), padY = 12, cell = 1.5, dp = Math.min(2, window.devicePixelRatio || 1);
-    const cw = Math.ceil(br.width), chh = Math.max(10, Math.ceil(br.height)) + padY * 2;
-    const cv = document.createElement('canvas'); cv.className = 'palwave'; cv.width = Math.round(cw * dp); cv.height = Math.round(chh * dp);
-    cv.style.cssText = 'position:absolute;left:' + (br.left - hr.left) + 'px;top:' + (br.top + br.height / 2 - chh / 2 - hr.top) + 'px;width:' + cw + 'px;height:' + chh + 'px;pointer-events:none;z-index:7';
-    host.append(cv); const x = cv.getContext('2d'); if (!x) { cv.remove(); return; }
-    // the bar is looked up each frame, as the panel can be redrawn while the wave runs
-    const dur = 900, nx = Math.ceil(cw / cell), ny = Math.ceil(chh / cell), mid = ny / 2, span = 46 / cell, tail = 2.4, t0 = performance.now();
-    const ease = q => q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
-    const colAt = u => { const p = clamp(u, 0, 1) * (cols.length - 1), i = Math.min(cols.length - 2, Math.floor(p)), f = p - i, a = cols[i], b = cols[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
-    const clip = r => { const b = host.querySelector(sel); if (b) b.style.clipPath = r >= 1 ? '' : 'inset(0 ' + (100 * (1 - Math.max(0, r))).toFixed(2) + '% 0 0 round 99px)'; };
-    clip(0);
-    const step = () => {
-      const now = performance.now(), q = Math.min(1, (now - t0) / dur), front = ease(q) * (nx + span * tail), s = cell * dp;
-      clip((front - span * 0.55) / nx);
-      x.clearRect(0, 0, cv.width, cv.height);
-      for (let i = 0; i < nx; i++) {
-        const u = (front - i) / span; if (u <= 0 || u > tail) continue;
-        const env = u < 1 ? Math.sin(Math.PI * 0.5 * u) : Math.max(0, 1 - (u - 1) / (tail - 1)) * 0.55, rip = 0.5 + 0.5 * Math.sin(i * 0.19 - q * 9);
-        if (env < 0.02) continue; const c = colAt(i / nx), lift = u < 1 ? 0.5 * (1 - u) : 0;
-        x.fillStyle = 'rgb(' + Math.round(255 * Math.min(1, c[0] + lift)) + ',' + Math.round(255 * Math.min(1, c[1] + lift)) + ',' + Math.round(255 * Math.min(1, c[2] + lift)) + ')';
-        for (let j = 0; j < ny; j++) {
-          const dy = Math.abs(j + 0.5 - mid) / mid, dens = env * (1.15 - dy * (1.3 - 0.5 * rip)); if (dens <= 0) continue;
-          if (BAYER8[(j & 7) * 8 + (i & 7)] / 64 < dens) x.fillRect(Math.round(i * s), Math.round(j * s), Math.ceil(s), Math.ceil(s));
-        }
-      }
-      if (q < 1) requestAnimationFrame(step); else { cv.remove(); clip(1); }
-    };
-    requestAnimationFrame(step);
-  });
+  const host = $('#props'), sel = '.ppal button[data-pal="' + id + '"] i'; if (!host) return;
+  const t0 = performance.now(), dur = 640, a0 = clamp(from, 0, 1), ease = q => 1 - Math.pow(1 - q, 3);
+  const set = m => { const b = host.querySelector(sel); if (!b) return; b.style.webkitMaskImage = m; b.style.maskImage = m; };
+  const step = () => {
+    const q = Math.min(1, (performance.now() - t0) / dur), e = ease(q), fe = 0.14 * (1 - e) + 0.02, lo = a0 - (a0 + fe) * e, hi = a0 + (1 - a0 + fe) * e, dim = 0.32 + 0.68 * Math.max(0, (q - 0.82) / 0.18);
+    const pc = v => (v * 100).toFixed(2) + '%', d = 'rgba(0,0,0,' + dim.toFixed(3) + ')';
+    if (q < 1) { set('linear-gradient(90deg,' + d + ' ' + pc(lo - fe) + ',#000 ' + pc(lo) + ',#000 ' + pc(hi) + ',' + d + ' ' + pc(hi + fe) + ')'); requestAnimationFrame(step); }
+    else set('');
+  };
+  step();
 }
 function renderPropsNx(el) {
   const an = ANSWER[cur.form], isBrain = cur.form === 'brain', isForm = !isBrain && !an, ax = an ? an.ax : FORM_AX[cur.form] || ['', ''], tab = ptab();
@@ -5611,7 +5621,7 @@ function renderPropsNx(el) {
     el.append(pcard(prow('Colour', pselect(fieldOpts(true), cur.colorBy, v => show({ colorBy: v }))), an && (cur.form === 'bars' || cur.form === 'columns') ? prow('Size', pselect([['length', 'Length'], ['entries', 'Entries']], cur.size, v => show({ size: v }))) : null));
     sec('Colours');
     const pal = h('div', { class: 'ppal', role: 'radiogroup', 'aria-label': 'Colours' });
-    PALETTES.forEach(([id, name]) => { const strip = h('i'); try { const cl = palStrip(id), cs = cl.map(cssCol); strip.style.background = 'linear-gradient(90deg,' + cs.join(',') + ')'; strip.style.backgroundImage = 'linear-gradient(90deg in oklab,' + cs.join(',') + ')'; strip.dataset.c = JSON.stringify(cl.map(c => c.map(v => +v.toFixed(3)))); } catch (e) { /* drawn plain */ } pal.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(id === cur.palette), 'data-pal': id, onclick: () => { const was = cur.palette; show({ palette: id }); if (id !== was) palWave(id); } }, h('span', { text: name }), strip)); });
+    PALETTES.forEach(([id, name]) => { const strip = h('i'); try { const cl = palStrip(id), cs = cl.map(cssCol); strip.style.background = 'linear-gradient(90deg,' + cs.join(',') + ')'; strip.style.backgroundImage = 'linear-gradient(90deg in oklab,' + cs.join(',') + ')'; strip.dataset.c = JSON.stringify(cl.map(c => c.map(v => +v.toFixed(3)))); } catch (e) { /* drawn plain */ } requestAnimationFrame(paintPalBars); pal.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(id === cur.palette), 'data-pal': id, onclick: ev => { const was = cur.palette, r = strip.getBoundingClientRect(), fx = r.width && ev && ev.clientX >= r.left ? (ev.clientX - r.left) / r.width : 0; show({ palette: id }); requestAnimationFrame(paintPalBars); if (id !== was) palSpread(id, fx); } }, h('span', { text: name }), strip)); });
     el.append(pal);
     sec('What shows');
     const ts = [prow('Notes', ptoggle(cur.showN, v => show({ showN: v || !cur.showR, showR: cur.showR || !v }), 'Notes')), prow('Record', ptoggle(cur.showR, v => show({ showR: v || !cur.showN, showN: cur.showN || !v }), 'Record'))];
