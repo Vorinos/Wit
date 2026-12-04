@@ -9353,9 +9353,7 @@ void main(){ vec2 d = (gl_PointCoord - .5)*v_sz; float r2 = dot(d, d), w = max(v
   /* the cube's edges and its floor */
   const LN_VS = `#version 300 es
 layout(location = 0) in vec4 a_p; uniform mat4 u_vp; uniform vec3 u_f; out float v_a;
-/* the box is the room the web stands in: its far side is drawn, its near side gives way (so no edge of it runs across the web like the bar of a
-   letterbox), and the floor fades out toward you instead of stopping at a line */
-void main(){ gl_Position = u_vp*vec4(a_p.xyz, 1.); v_a = a_p.w*smoothstep(-.6, .45, dot(a_p.xyz, u_f)); }`;
+void main(){ gl_Position = u_vp*vec4(a_p.xyz, 1.); v_a = a_p.w; }      // the box: every edge of it, and its floor, whole`;
   const LN_FS = `#version 300 es
 precision highp float; in float v_a; uniform vec3 u_col; out vec4 o; void main(){ o = vec4(u_col*v_a, 1.); }`;
   const TRI_VS = `#version 300 es
@@ -9510,7 +9508,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       let r = [f[2], 0, -f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = [-r[0] / rl, 0, -r[2] / rl]; const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
       const t = 1 / Math.tan(FOV / 2), asp = W / Math.max(1, H), nr = 0.02, fr = 30, A = (fr + nr) / (nr - fr), Bz = 2 * fr * nr / (nr - fr), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       const ex = -dot(r, eye), ey = -dot(u, eye), ez = dot(f, eye);                                    // view rows: r, u, -f
-      VP.set([t / asp * r[0], t * u[0], -A * f[0], f[0], t / asp * r[1], t * u[1], -A * f[1], f[1], t / asp * r[2], t * u[2], -A * f[2], f[2], t / asp * ex, t * ey, A * -ez + Bz, -ez]);
+      VP.set([t / asp * r[0], t * u[0], -A * f[0], f[0], t / asp * r[1], t * u[1], -A * f[1], f[1], t / asp * r[2], t * u[2], -A * f[2], f[2], t / asp * ex, t * ey, A * ez + Bz, -ez]);      // (depth: A times the view's own depth, which is ez less the point's along f. It was -ez here, which put the near plane at the cube's middle and cut away the whole of its near half)
       px = (H / dpr) / (2 * Math.tan(FOV / 2)); return { f, r, u };
     }
     function proj(x, y, z) { const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if (w < 0.03) return null; return [((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w * 0.5 + 0.5) * cw, (1 - ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w * 0.5 + 0.5)) * chh, w]; }
