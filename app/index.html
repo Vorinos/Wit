@@ -6541,7 +6541,7 @@ var Far = (function () {
   const PLACES = [
     ['galaxy', 'The galaxy', 'Plate I', 'An arm for each space, a ring for each year'],
     ['cube', 'The web', 'Plate VI', 'Every note a light, every link a thread, in a cube you can turn'],
-    ['well', 'The well', 'Plate VII', 'Every month a ring about the throat, notes above and chats below'],
+    ['well', 'The well', 'Plate VII', 'A plate of months round a sphere, each space a band on it'],
     ['halos', 'The halos', 'Plate VIII', 'The newest round a shadow, each space a halo about it'],
     ['sky', 'The sky overhead', 'Plate II', 'A constellation for each space, a star for each note'],
     ['nebula', 'A space, face on', 'Plate III', 'One space as a galaxy of its own'],
@@ -9608,17 +9608,19 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
 })();
 
 /* Wit · the far side · THE WELL
-   The record as a well in space, drawn as an instrument draws it: fine rings, a sphere of rings at the middle, an axis, columns of figures.
-   Its shape is a real one: the embedding of the space about a mass that is not spinning (Flamm's paraboloid, z = 2·√(rs·(r − rs))), taken
-   both ways, so that it is an hourglass with a throat at its middle (the Einstein–Rosen bridge). Your notes lie on its upper sheet and your
-   chats on its lower one; the newest are at the throat and the older further out, a ring for each month and a brighter one for each year.
-   Each space has its own sector of it, as wide as it is large, lettered on the ring round the middle; its folders lie side by side within it,
-   the most linked notes marked as squares. Down from its sector hangs a column of its newest titles, and up and down the axis run the newest
-   of all. About the throat, an armillary sphere: its rings turn, each at its own pace, and fine dust falls in along both sheets.
-   With Connections on, every link is drawn, each end in its own space's colour, and each goes in by way of the throat.
+   The record drawn as an instrument: a sphere of rings at the middle, and round it a flat plate engraved with the months, as an astrolabe's is.
+   Every entry is a short stroke on the plate: the newest nearest the sphere, a track for every week or so, a ring for each month and a brighter
+   one for each year. Each space has its own sector of the plate, as wide as it is large and lettered on the band round the sphere; its folders
+   lie side by side within it, and a folder's strokes on a track are set flush from its edge, as a line of type is. The most linked notes are marked with squares.
+   Each entry also has a place on the sphere: there each space is a band of latitude (the largest nearest the equator), notes above it and
+   chats below, and time goes round it from its index meridian, where the newest lie, nearly all the way to the oldest; a meridian marks
+   each year. With Connections on, every link is drawn on the sphere, going round it from its newer end's place to its older's, each end in
+   its own space's colour; so the sphere is wound with all the record's links, as a ball of thread is, and each space's band with its own.
+   Up the axis run the newest titles, and from the plate hang columns of each sector's titles. The sphere's rings turn, each at its own pace,
+   and fine dust goes round in the plate's plane.
 
-   It is a thing in a room: drag turns it any way round, the wheel goes in and out, a light under the pointer is named and a click opens it.
-   Left alone it turns slowly. Under reduced motion nothing turns or falls.
+   It is a thing in a room: drag turns it any way round, the wheel goes in and out, an entry under the pointer is named (with its ray to the
+   sphere and its links) and a click opens it. Left alone it turns slowly. Under reduced motion nothing turns or goes round.
 
    Plain script, no libraries, no network. WebGL2; drawn as amounts of light into a sheet of half-floats, with a glow, and rolled off at the end.
    WitPlaces.well.mount(host, rec, api) -> { stop(), resize(), web(on), focus(), _set(o), _state() }
@@ -9626,6 +9628,7 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
 (function () {
   'use strict';
   const TAU = 2 * Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const mix3 = (a, b, k) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * k);
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function sh(gl, type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
   function program(gl, vs, fs) {
@@ -9634,74 +9637,85 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i), nm = a.name.replace(/\[0\]$/, ''); u[nm] = gl.getUniformLocation(p, nm); }
     return { p, u };
   }
-  // the shape: the throat's radius, how tall the sheets stand, where the newest and the oldest months lie, and how far the rings go on past them
-  const RS = 0.42, AH = 0.95, R1 = 0.62, R2 = 3.0, R3 = 4.5;
-  const fz = r => AH * 2 * Math.sqrt(Math.max(0, RS * (r - RS)));
+  // the measures (the sphere's radius is 1): where the plate's newest and oldest tracks lie, how far its rings go on past them, and the great
+  // sphere the whole instrument stands in
+  const R1 = 1.46, R2 = 4.3, R3 = 6.4, RO = 7.4;
 
-  /* ---- the lines: each a hair a set width in px, with its ends' depth (one instance a segment). Each belongs to a frame (u_R): the still world,
-     or one of the turning rings. Links are drawn in from their newer end (i_e: their turn, and how far along each end is) */
+  /* ---- the lines: each a hair a set width in px, between two points (one instance a segment). Each belongs to a frame (u_R): the still world,
+     or one of the turning rings. A line on a sphere about the middle is dimmer where it is on the sphere's far side (i_e.w: how dim). Its ends
+     are feathered so that where two meet along a curve the light is even. Links are drawn in from their newer end (i_e.xyz: their turn, and
+     how far along each end is) */
   const SEG_VS = `#version 300 es
 layout(location = 0) in vec2 a_t; layout(location = 1) in vec4 i_a; layout(location = 2) in vec4 i_b; layout(location = 3) in vec4 i_c; layout(location = 4) in vec4 i_e;
-uniform mat4 u_vp; uniform mat3 u_R[8]; uniform vec2 u_res; uniform float u_dpr, u_web, u_draw, u_far;
-out vec4 v_c; out float v_x, v_w, v_t, v_o;
+uniform mat4 u_vp; uniform mat3 u_R[9]; uniform vec2 u_res; uniform vec3 u_eye, u_mist, u_warm, u_cold; uniform float u_dpr, u_web, u_far;
+out vec4 v_c; out float v_x, v_w, v_t, v_o, v_s; flat out float v_L, v_e;
+vec3 lit(vec3 c, vec3 p){ float kw = exp(-dot(p, p)/2.1), mx = max(max(c.r, c.g), c.b), sat = mx - min(min(c.r, c.g), c.b);
+  vec3 lc = mix(u_cold, u_warm, kw); return mix(c, c*lc, mix(1., .35, smoothstep(.1, .4, sat)))*(.78 + .6*kw); }
 void main(){
   mat3 R = u_R[int(i_a.w + .5)];
-  vec4 A = u_vp*vec4(R*i_a.xyz, 1.), B = u_vp*vec4(R*i_b.xyz, 1.);
+  vec3 wa = R*i_a.xyz, wb = R*i_b.xyz;
+  vec4 A = u_vp*vec4(wa, 1.), B = u_vp*vec4(wb, 1.);
   if (A.w < .05 || B.w < .05) { gl_Position = vec4(2., 2., 2., 1.); return; }
   vec2 sa = A.xy/A.w*.5*u_res, sb = B.xy/B.w*.5*u_res, d = sb - sa; float L = max(length(d), 1e-4); vec2 n = vec2(-d.y, d.x)/L, tg = d/L;
-  float w = .5*i_c.w*u_dpr, hw = max(w, .5) + 1.;
-  vec4 P = mix(A, B, a_t.x); vec2 sp = mix(sa, sb, a_t.x) + n*a_t.y*hw + tg*(a_t.x*2. - 1.);
+  float w = .5*i_c.w*u_dpr, hw = max(w, .5) + 1., ext = min(.5, .5*L);
+  vec4 P = mix(A, B, a_t.x); vec2 sp = mix(sa, sb, a_t.x) + n*a_t.y*hw + tg*(a_t.x*2. - 1.)*ext;
   gl_Position = vec4(sp/(.5*u_res)*P.w, P.z, P.w);
-  float link = step(0., i_e.x), depth = 1. - .55*smoothstep(u_far*.75, u_far*1.35, P.w);      // further off, fainter: that is how its depth is read
-  v_c = vec4(i_c.rgb, i_b.w*depth*mix(1., u_web, link)); v_x = a_t.y*hw; v_w = w; v_t = mix(i_e.y, i_e.z, a_t.x); v_o = i_e.x;
+  float link = step(0., i_e.x), dk = smoothstep(u_far*.8, u_far*1.45, P.w), bk = 0.;
+  if (i_e.w > 0.) { vec3 p = mix(wa, wb, a_t.x); bk = 1. - smoothstep(-.08, .16, dot(normalize(p), normalize(u_eye - p))); }
+  v_c = vec4(mix(lit(i_c.rgb, mix(wa, wb, a_t.x)), u_mist, clamp(.5*dk + .55*bk, 0., .75)), i_b.w*(1. - .5*dk)*mix(1., i_e.w, bk)*mix(1., u_web, link)); v_x = a_t.y*hw; v_w = w; v_t = mix(i_e.y, i_e.z, a_t.x); v_o = i_e.x;
+  v_L = L; v_e = ext; v_s = mix(-ext, L + ext, a_t.x);
 }`;
   const SEG_FS = `#version 300 es
-precision highp float; in vec4 v_c; in float v_x, v_w, v_t, v_o; uniform float u_draw; out vec4 o;
+precision highp float; in vec4 v_c; in float v_x, v_w, v_t, v_o, v_s; flat in float v_L, v_e; uniform float u_draw; out vec4 o;
 void main(){ float cov = clamp(max(v_w, .5) + .5 - abs(v_x), 0., 1.)*min(1., 2.*v_w);
-  if (v_o >= 0.) { float head = clamp((u_draw*1.4 - v_o)/.4, 0., 1.); cov *= smoothstep(head, head - .03, v_t)*step(.001, head); }
+  cov *= clamp((min(v_s, v_L - v_s) + v_e)/(2.*v_e), 0., 1.);
+  if (v_o >= 0.) { float head = clamp((u_draw*1.4 - v_o)/.4, 0., 1.); cov *= smoothstep(head, head - .03, v_t)*step(.001, head)*(.06 + .94*smoothstep(0., .3, v_t)*smoothstep(1., .7, v_t)); }
   o = vec4(v_c.rgb*v_c.a*cov, 0.); }`;
-  /* ---- the points: a note (a soft light), a marked note (a square in a frame), a grain of the dust falling in, a breath of haze */
+  /* ---- the points: a light; a marked note (a square in a frame); a grain of the dust going round; a breath of haze; a bead */
   const PT_VS = `#version 300 es
 layout(location = 0) in vec4 a_p; layout(location = 1) in vec4 a_c; layout(location = 2) in vec4 a_q;
-uniform mat4 u_vp; uniform float u_t, u_dpr, u_px, u_hot, u_far; uniform vec4 u_W;
+uniform mat4 u_vp; uniform vec3 u_warm, u_cold; uniform float u_t, u_dpr, u_px, u_hot, u_far;
 out vec4 v_c; out float v_k, v_sz;
-float fz(float r){ return u_W.y*2.*sqrt(max(u_W.x*(r - u_W.x), 0.)); }
+vec3 lit(vec3 c, vec3 p){ float kw = exp(-dot(p, p)/2.1), mx = max(max(c.r, c.g), c.b), sat = mx - min(min(c.r, c.g), c.b);
+  vec3 lc = mix(u_cold, u_warm, kw); return mix(c, c*lc, mix(1., .35, smoothstep(.1, .4, sat)))*(.78 + .6*kw); }
 void main(){
   float kind = a_p.w, al = a_q.x; vec3 P = a_p.xyz;
-  if (kind > 1.5 && kind < 2.5) {                                  // dust: falls in along its sheet, wound tighter as it nears the throat
-    float u = fract(a_p.y + u_t*a_p.z), r = mix(u_W.w*1.45, u_W.x*1.06, pow(u, .8)), th = a_p.x + 1.9*inversesqrt(r);
-    P = vec3(r*cos(th), a_q.z*fz(r)*1.004, r*sin(th)); al *= smoothstep(0., .12, u)*(1. - smoothstep(.85, 1., u));
-  }
+  if (kind > 1.5 && kind < 2.5) { float r = a_p.y, th = a_p.x + u_t*.05*pow(r, -1.5); P = vec3(r*cos(th), a_p.z, r*sin(th)); }      // dust: goes round, the nearer the faster
   vec4 c = u_vp*vec4(P, 1.);
-  if (c.w < .05 || al < .002) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }
+  if (c.w < .05 || al < .0005) { gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; return; }
   float hot = step(abs(a_q.y - u_hot), .5), sz;
-  if (kind > 2.5) sz = a_c.w*u_px/c.w;                              // haze: as large as it is
-  else sz = clamp(a_c.w*u_px*.022/c.w, kind > 1.5 ? 1. : 1.7, kind > 0.5 && kind < 1.5 ? 11. : 7.)*(1. + 1.4*hot);
-  float depth = kind > 2.5 ? 1. : 1. - .5*smoothstep(u_far*.75, u_far*1.35, c.w);
-  v_c = vec4(a_c.rgb, al*depth*(1. + 2.*hot)); v_k = kind; v_sz = sz*u_dpr;
+  if (kind > 2.5 && kind < 3.5) sz = min(a_c.w*u_px/c.w, 240.);                 // haze: as large as it is
+  else if (kind > 1.5) sz = a_c.w;                                              // dust and beads: a set size
+  else sz = clamp(a_c.w*u_px*.02/c.w, 3.2, 11.)*(1. + .7*hot);                 // squares and lights
+  float depth = (kind > 2.5 && kind < 3.5) ? 1. : 1. - .5*smoothstep(u_far*.8, u_far*1.45, c.w);
+  v_c = vec4((kind > 2.5 && kind < 3.5) ? a_c.rgb : lit(a_c.rgb, P), al*depth*(1. + 1.5*hot)); v_k = kind; v_sz = sz*u_dpr;
   gl_Position = c; gl_PointSize = v_sz;
 }`;
   const PT_FS = `#version 300 es
 precision highp float; in vec4 v_c; in float v_k, v_sz; out vec4 o;
-void main(){ vec2 q = (gl_PointCoord - .5)*2.; float r2 = dot(q, q), a;
-  if (v_k < .5) a = exp(-r2*7.) + .25*exp(-r2*2.2);
-  else if (v_k < 1.5) { vec2 m = abs(q); float s = max(m.x, m.y); a = (1. - smoothstep(.34, .44, s)) + .7*(1. - smoothstep(.06, .16, abs(s - .82)))*step(.5, v_sz); }      // a square, and its frame
-  else if (v_k < 2.5) a = exp(-r2*5.);
-  else a = exp(-r2*3.2)*(1. - smoothstep(.8, 1., r2));
-  if (a < .003) discard; o = vec4(v_c.rgb*v_c.a*a, 0.); }`;
+void main(){ vec2 q = (gl_PointCoord - .5)*2.; float r2 = dot(q, q), a, px = 2./max(v_sz, 1.);
+  if (v_k < .5) a = exp(-r2*6.) + .2*exp(-r2*2.);
+  else if (v_k < 1.5) { vec2 m = abs(q); float s = max(m.x, m.y); a = (1. - smoothstep(.3 - px, .3 + px, s)) + .7*(1. - smoothstep(0., 1.4*px, abs(s - .8))); }
+  else if (v_k < 2.5) a = exp(-r2*4.);
+  else if (v_k < 3.5) a = exp(-r2*3.2)*(1. - smoothstep(.75, 1., r2));
+  else a = 1. - smoothstep(.3, 1., r2);
+  if (a < .002) discard; o = vec4(v_c.rgb*v_c.a*a, 0.); }`;
   /* ---- letters: each a quad facing the eye, from a sheet of the plate's own characters. A column's letters run along it, and come round again */
   const GL_VS = `#version 300 es
 layout(location = 0) in vec2 a_v; layout(location = 1) in vec4 i_p; layout(location = 2) in vec4 i_k; layout(location = 3) in vec4 i_m;
-uniform mat4 u_vp; uniform vec3 u_cr, u_cu; uniform float u_t, u_sp, u_far;
+uniform mat4 u_vp; uniform vec3 u_cr, u_cu, u_warm, u_cold; uniform float u_t, u_sp, u_far, u_px;
 out vec2 v_uv; out vec4 v_c;
+vec3 lit(vec3 c, vec3 p){ float kw = exp(-dot(p, p)/2.1), mx = max(max(c.r, c.g), c.b), sat = mx - min(min(c.r, c.g), c.b);
+  vec3 lc = mix(u_cold, u_warm, kw); return mix(c, c*lc, mix(1., .35, smoothstep(.1, .4, sat)))*(.78 + .6*kw); }
 void main(){
   float row = i_k.x, len = i_k.y, dir = i_k.z, fade = 1.; vec3 P = i_p.xyz;
-  if (dir != 0.) { float rp = mod(row + u_t*.55, len); P.y += dir*rp*u_sp; fade = smoothstep(0., 2.5, rp)*(1. - smoothstep(len - 4., len, rp)); }
-  vec3 Wp = P + (u_cr*(a_v.x - .5)*.62 + u_cu*(a_v.y - .5))*i_k.w;
+  if (dir != 0.) { float rp = mod(row + u_t*.5, len); P.y += dir*rp*u_sp; fade = smoothstep(0., 2.5, rp)*(1. - smoothstep(len - 5., len, rp))*(1. - .55*rp/len); }
+  float w0 = (u_vp*vec4(P, 1.)).w, sz = min(i_k.w, 14.*max(w0, .05)/u_px);
+  vec3 Wp = P + (u_cr*(a_v.x - .5)*.62 + u_cu*(a_v.y - .5))*sz;
   vec4 c = u_vp*vec4(Wp, 1.); gl_Position = c;
   float gi = i_p.w; vec2 cell = vec2(mod(gi, 16.), floor(gi/16.));
   v_uv = (cell + vec2(a_v.x, 1. - a_v.y))/vec2(16., 6.);
-  v_c = vec4(i_m.rgb, i_m.a*fade*(1. - .55*smoothstep(u_far*.75, u_far*1.35, c.w)));
+  v_c = vec4(lit(i_m.rgb, P), i_m.a*fade*(1. - .5*smoothstep(u_far*.8, u_far*1.45, c.w)));
 }`;
   const GL_FS = `#version 300 es
 precision highp float; in vec2 v_uv; in vec4 v_c; uniform sampler2D u_at; out vec4 o;
@@ -9714,16 +9728,15 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; o = .25*(texture(u_tex, uv + u_src
   const BLUR_FS = `#version 300 es
 precision highp float; uniform sampler2D u_tex; uniform vec2 u_res, u_dir; out vec4 o;
 void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec4 c = texture(u_tex, uv)*.2; for (int i = 1; i <= 5; i++) { float w = .2*exp(-float(i*i)/9.); vec2 d = u_dir*float(i)*1.45/u_res; c += (texture(u_tex, uv + d) + texture(u_tex, uv - d))*w; } o = c/1.03; }`;
-  /* the finish: the light and its glow rolled off, a little cooled toward grey as an instrument's plate is, a fixed fine grain, and the corners a
-     little darker */
+  /* the finish: the light and its glow rolled off, a fixed fine grain, and the corners a little darker */
   const FIN_FS = `#version 300 es
 precision highp float; uniform sampler2D u_tex, u_a, u_b; uniform vec2 u_res; uniform float u_glow; out vec4 o;
 void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(gl_FragCoord.xy), 0).rgb;
-  if (u_glow > 0.) c += u_glow*(.12*texture(u_a, uv).rgb + .2*texture(u_b, uv).rgb);
-  vec3 v = 1. - exp(-c*1.2); float l = dot(v, vec3(.3, .55, .15)); v = mix(v, vec3(l), .18);
-  float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233)))*43758.5453); v *= .9 + .2*n;
-  vec2 d = uv - .5; v *= 1. - .28*smoothstep(.25, .75, dot(d, d)*1.6);
-  o = vec4(pow(v, vec3(.95)), 1.); }`;
+  if (u_glow > 0.) c += u_glow*(.13*texture(u_a, uv).rgb + .24*texture(u_b, uv).rgb);
+  vec3 v = 1. - exp(-c*1.22); float l = dot(v, vec3(.3, .55, .15)); v = mix(v, vec3(l), .07);
+  float n = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233)))*43758.5453); v *= .92 + .16*n;
+  vec2 d = uv - .5; v *= 1. - .3*smoothstep(.22, .8, dot(d, d)*1.7);
+  o = vec4(pow(max(v, 0.), vec3(.96)), 1.); }`;
 
   function mount(host, rec, api) {
     api = api || {};
@@ -9738,100 +9751,194 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     try { segP = program(gl, SEG_VS, SEG_FS); ptP = program(gl, PT_VS, PT_FS); glP = program(gl, GL_VS, GL_FS); finP = program(gl, TRI_VS, FIN_FS); dnP = program(gl, TRI_VS, DOWN_FS); blP = program(gl, TRI_VS, BLUR_FS); }
     catch (err) { if (window.console) console.warn('well: cannot be drawn here', err); return { stop() { wrap.remove(); }, resize() {} }; }
 
-    // ---------------------------------------------------------------- the record
+    // ---------------------------------------------------------------- the record, and its colours
     const n = rec.n | 0, T = rec.t, SP = rec.space, FO = rec.folder || new Int32Array(n), CH = rec.chat || new Uint8Array(n), DG = rec.deg || new Uint16Array(n), L = rec.links || [], NS = (rec.spaces || []).length;
     const t1 = rec.t1, t0 = rec.t0, span = Math.max(t1 - t0, 30 * 864e5), spOf = e => { const s = SP[e]; return s >= 0 && s < NS ? s : -1; };
-    const rOf = q => R1 + (R2 - R1) * Math.pow(clamp(q, 0, 1), 0.62);
-    // the colours: the instrument's own (white, with a breath of the chosen set's cold colour), and each space's, lifted to be seen as light
-    const g = api.grade, band = (g && Array.isArray(g.band)) ? g.band : null;
-    const cold = band ? band.reduce((b, c) => (c[2] - c[0] + 0.4 * c[1] > b[2] - b[0] + 0.4 * b[1] ? c : b), band[0]) : [0.4, 0.7, 1];
-    const INK = [0.86 + 0.14 * cold[0] * 0.2, 0.9 + 0.1 * cold[1] * 0.2, 0.96 + 0.04 * cold[2]].map(v => Math.min(1, v));
-    const liftC = c => { c = [0, 1, 2].map(i => clamp(+((c || [])[i]) || 0, 0, 1)); const mx = Math.max(c[0], c[1], c[2], 1e-3); c = c.map(v => v / mx); return c.map(v => 0.45 + 0.55 * v); };
-    const scol = []; for (let s = 0; s < NS; s++) scol.push(liftC(rec.spaces[s].rgb));
+    const rOf = q => R1 + (R2 - R1) * Math.pow(clamp(q, 0, 1.04), 0.62);
+    const BD = rec.byDate || Uint32Array.from({ length: n }, (_, i) => i).sort((a, b) => T[a] - T[b]);      // the entries, oldest first
+    // the instrument's own white (with a breath of the chosen set's cold colour), a warm light and a cold mist from the set, and each space's colour
+    const g = api.grade, band = (g && Array.isArray(g.band) && g.band.length >= 3) ? g.band : [[0.36, 0.9, 1], [0.34, 0.6, 1], [0.56, 0.48, 1], [0.84, 0.46, 1], [1, 0.48, 0.72], [1, 0.64, 0.4], [1, 0.87, 0.54]];
+    const best = f => band.reduce((b, c) => (f(c) > f(b) ? c : b), band[0]);
+    const warm = best(c => c[0] - c[2] + 0.5 * c[1]).map(v => clamp(+v || 0, 0, 1)), cold = best(c => c[2] - c[0] + 0.4 * c[1]).map(v => clamp(+v || 0, 0, 1));
+    const INK = [0.86 + 0.03 * cold[0], 0.9 + 0.02 * cold[1], 0.96 + 0.04 * cold[2]].map(v => Math.min(1, v));
+    const CREAM = mix3(warm, [1, 0.97, 0.9], 0.5), MIST = mix3(cold, INK, 0.3);
+    // the light the instrument is seen by: warm at the sphere's heart, cold toward its rim (each at full strength in its brightest part)
+    const unit = c => { const m = Math.max(c[0], c[1], c[2], 1e-3); return c.map(v => v / m); }, WARM = unit(mix3(warm, [1, 0.95, 0.86], 0.22)), COLD = unit(mix3(cold, INK, 0.24));
+    const norm = c => { c = [0, 1, 2].map(i => clamp(+((c || [])[i]) || 0, 0, 1)); const mx = Math.max(c[0], c[1], c[2], 1e-3); return c.map(v => v / mx); };
+    const sraw = []; for (let s = 0; s < NS; s++) sraw.push(norm(rec.spaces[s].rgb).map(v => 0.16 + 0.84 * v));
+    const colOf = (e, k) => { const s = spOf(e); return s >= 0 ? mix3(INK, sraw[s], k) : INK; };
+    const vivid = c => { const l = 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2]; return c.map(v => clamp(l + (v - l) * 1.45, 0.04, 1)); };
+    const thread = e => { const s = spOf(e); return s >= 0 ? vivid(mix3(INK, sraw[s], 0.9)) : INK; };
     // the sectors: one for each space, as wide as it is large (but none too thin), in an order that keeps the most linked spaces side by side
     const cnt = new Float64Array(Math.max(1, NS)); for (let e = 0; e < n; e++) { const s = spOf(e); if (s >= 0) cnt[s] += CH[e] ? 0.5 : 1; }
     let order = []; for (let s = 0; s < NS; s++) if (cnt[s] > 0) order.push(s); order.sort((a, b) => cnt[b] - cnt[a]);
     { const aff = new Float64Array(Math.max(1, NS * NS)), m = Math.min(rec.m | 0, L.length >> 1);
       for (let i = 0; i < m; i++) { const a = spOf(L[2 * i]), b = spOf(L[2 * i + 1]); if (a >= 0 && b >= 0 && a !== b) { aff[a * NS + b]++; aff[b * NS + a]++; } }
       if (order.length > 3) { const left = order.slice(1), o = [order[0]]; while (left.length) { const c = o[o.length - 1]; let bi = 0, bv = -1; left.forEach((s, i) => { const v = aff[c * NS + s] / Math.sqrt((cnt[c] + 1) * (cnt[s] + 1)); if (v > bv) { bv = v; bi = i; } }); o.push(left.splice(bi, 1)[0]); } order = o; } }
-    const secA = new Float64Array(Math.max(1, NS)), secW = new Float64Array(Math.max(1, NS));
-    { const wts = order.map(s => Math.pow(cnt[s], 0.7)), tot = wts.reduce((a, b) => a + b, 0) || 1, gap = order.length > 1 ? 0.035 : 0, room = TAU - gap * order.length; let a = -Math.PI / 2;
-      order.forEach((s, i) => { const w = Math.max(0.09, wts[i] / tot * room); secA[s] = a + w / 2; secW[s] = w; a += w + gap; }); }
-    // where each entry lies: its sector, its folder's place within it, its month's ring; notes on the upper sheet, chats on the lower
-    const P = new Float32Array(n * 3), R_ = rng(7340 + n);
-    const gauss = () => { let u = 0; while (u < 1e-9) u = R_(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R_()); };
+    const secA = new Float64Array(Math.max(1, NS)), secW = new Float64Array(Math.max(1, NS)), GAP = order.length > 1 ? 0.04 : 0;
+    { const wts = order.map(s => Math.pow(cnt[s], 0.7)), tot = wts.reduce((a, b) => a + b, 0) || 1, room = TAU - GAP * order.length; let a = -Math.PI / 2;
+      order.forEach((s, i) => { const w = Math.max(0.09, wts[i] / tot * room); secA[s] = a + w / 2; secW[s] = w; a += w + GAP; }); }
+    const wrapA = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+    const secAt = a => { for (const s of order) if (Math.abs(wrapA(a - secA[s])) <= secW[s] / 2) return s; return -1; };
+
+    // where each entry lies on the plate: its track (a week or so of time), and along it, in its folder's part of its sector, set flush from its edge.
+    // Notes and chats keep tracks of their own, side by side. A crowded track's strokes are shorter, so that none lie over another
+    const TP = Math.max(7 * 864e5, span / 110), nTr = Math.max(1, Math.ceil(span / TP)), rTr = k => rOf(k * TP / span), trOf = e => clamp(Math.floor((t1 - T[e]) / TP), 0, nTr - 1);
+    const P = new Float32Array(n * 3), TH = new Float32Array(n), RR = new Float32Array(n), DA = new Float32Array(n), PO = new Float32Array(n * 3);
     { const fsum = new Map(); for (let e = 0; e < n; e++) { const s = spOf(e); if (s < 0) continue; const k = s + '|' + FO[e]; fsum.set(k, (fsum.get(k) || 0) + 1); }
-      const fslot = new Map(), fused = new Float64Array(Math.max(1, NS));
+      const fslot = new Map();
       for (const s of order) { const fl = [...fsum.entries()].filter(([k]) => +k.split('|')[0] === s).sort((a, b) => b[1] - a[1]), tot = fl.reduce((a, f) => a + f[1], 0) || 1; let a = secA[s] - secW[s] / 2;
-        for (const [k, c] of fl) { const w = c / tot * secW[s]; fslot.set(k, [a + w / 2, w]); a += w; } fused[s] = 1; }
-      for (let e = 0; e < n; e++) {
-        const s = spOf(e), q = (t1 - T[e]) / span, r = rOf(q) + 0.012 * gauss(), sl = s >= 0 ? fslot.get(s + '|' + FO[e]) : null;
-        const th = sl ? sl[0] + clamp(gauss() * 0.26, -0.48, 0.48) * sl[1] : R_() * TAU, sg = CH[e] ? -1 : 1;
-        P[e * 3] = r * Math.cos(th); P[e * 3 + 1] = sg * (fz(r) + 0.018 + 0.01 * Math.abs(gauss())); P[e * 3 + 2] = r * Math.sin(th);
-      } }
+        for (const [k, c] of fl) { const w = c / tot * secW[s]; fslot.set(k, [a + w / 2, w]); a += w; } }
+      const cells = new Map();
+      for (let e = 0; e < n; e++) { const s = spOf(e), k = (CH[e] ? 'c' : 'n') + '|' + trOf(e) + '|' + (s >= 0 ? s + '|' + FO[e] : '-'); let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(e); }
+      const Rj = rng(4417 + n);
+      for (const [key, list] of cells) {
+        const parts = key.split('|'), chat = parts[0] === 'c', k = +parts[1], sl = parts[2] === '-' ? [Rj() * TAU, 0.06] : fslot.get(parts[2] + '|' + parts[3]);
+        const r = rTr(k + (chat ? 0.75 : 0.25)), c = list.length, a0 = sl[0] - sl[1] * 0.44, a1 = sl[0] + sl[1] * 0.44, want = 0.027 / r, sp = Math.min(want, (a1 - a0) / Math.max(1, c));
+        list.sort((a, b) => T[b] - T[a]);
+        const th = list.map((e, i) => a0 + (i + 0.5) * sp);
+        list.forEach((e, i) => { TH[e] = th[i]; RR[e] = r; DA[e] = 0.34 * sp; });
+      }
+      for (let e = 0; e < n; e++) { const r = RR[e], a = TH[e], y = CH[e] ? -0.006 : 0.004; P[e * 3] = r * Math.cos(a); P[e * 3 + 1] = y; P[e * 3 + 2] = r * Math.sin(a); } }
+    // its place on the sphere: its space's band (above the equator for a note, below for a chat; its folder at a set height within the band),
+    // and round from the index meridian as far as it is old
+    const bandOrd = order.slice().sort((a, b) => cnt[b] - cnt[a]), LAT0 = 0.15, LAT1 = 1.27, BG = 0.012, bandLo = new Float64Array(Math.max(1, NS)), bandH = new Float64Array(Math.max(1, NS));
+    { const w = bandOrd.map(s => Math.sqrt(cnt[s])), tot = w.reduce((a, b) => a + b, 0) || 1, room = (LAT1 - LAT0) - BG * Math.max(0, bandOrd.length - 1); let f = LAT0;
+      bandOrd.forEach((s, i) => { const h = w[i] / tot * room; bandLo[s] = f; bandH[s] = h; f += h + BG; }); }
+    const LON0 = Math.PI / 2, LSPAN = 0.93 * TAU, LAT = new Float32Array(n), LON = new Float32Array(n), sph = (f, l) => [Math.cos(f) * Math.cos(l), Math.sin(f), Math.cos(f) * Math.sin(l)];
+    // (how far round: half by its place in the order of time, half by its age eased as the plate's months are, so that the sphere is evenly filled)
+    const rank = new Float32Array(n); for (let i = 0; i < BD.length; i++) rank[BD[i]] = 1 - i / Math.max(1, BD.length - 1);
+    const roundOf = ms => { const q = clamp((t1 - ms) / span, 0, 1); let lo = 0, hi = BD.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (T[BD[m]] <= ms) lo = m; else hi = m - 1; } return 0.5 * (1 - lo / Math.max(1, BD.length - 1)) + 0.5 * Math.pow(q, 0.62); };
+    { const Rb = rng(7711 + n), fh = (f, s) => { const x = Math.sin(f * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
+      for (let e = 0; e < n; e++) { const s = spOf(e), sg = CH[e] ? -1 : 1, f = s >= 0 ? bandLo[s] + bandH[s] * clamp(0.14 + 0.72 * fh(FO[e], s) + (Rb() - 0.5) * 0.16, 0.04, 0.96) : LAT0 * 0.5;
+        LAT[e] = sg * f; LON[e] = LON0 + (0.5 * rank[e] + 0.5 * Math.pow(clamp((t1 - T[e]) / span, 0, 1), 0.62)) * LSPAN; const p = sph(LAT[e], LON[e]); PO[e * 3] = p[0]; PO[e * 3 + 1] = p[1]; PO[e * 3 + 2] = p[2]; } }
     let maxDeg = 1; for (let e = 0; e < n; e++) if (DG[e] > maxDeg) maxDeg = DG[e];
-    const hubCut = (() => { const d = []; for (let e = 0; e < n; e++) if (!CH[e]) d.push(DG[e]); d.sort((a, b) => b - a); return d.length ? d[Math.min(d.length - 1, Math.floor(d.length * 0.03))] : 1e9; })();
+    const bOf = e => Math.log1p(DG[e]) / Math.log1p(maxDeg);
+    const hubs = []; for (let e = 0; e < n; e++) if (!CH[e]) hubs.push(e); hubs.sort((a, b) => DG[b] - DG[a]); hubs.length = Math.min(hubs.length, 30);
+    const isHub = new Uint8Array(n); for (const e of hubs) if (DG[e] > 0) isHub[e] = 1;
 
     // ---------------------------------------------------------------- the lines
     const S = []; let nSeg = 0;
-    const seg = (a, b, grp, al, c, w, ord = -1, ta = 0, tb = 0) => { S.push(a[0], a[1], a[2], grp, b[0], b[1], b[2], al, c[0], c[1], c[2], w, ord, ta, tb, 0); nSeg++; };
-    const ring = (r, y, grp, al, c, w, nn, dash) => { nn = nn || 160; for (let i = 0; i < nn; i++) { if (dash && i % 2) continue; const a0 = i / nn * TAU, a1 = (i + (dash ? 0.55 : 1)) / nn * TAU; seg([r * Math.cos(a0), y, r * Math.sin(a0)], [r * Math.cos(a1), y, r * Math.sin(a1)], grp, al, c, w); } };
-    const ringT = (r, sg, grp, al, c, w, nn) => { const y = sg * fz(r); ring(r, y, grp, al, c, w, nn); };
-    // the months, both sheets, the years brighter; then the rings go on outward, fainter, past the oldest
-    const MS = 30.437 * 864e5, nMon = Math.max(1, Math.ceil(span / MS)), step = nMon > 72 ? 3 : nMon > 40 ? 2 : 1, years = [];
-    { const d1 = new Date(t1);
-      for (let m = 0; m <= nMon; m++) { const dt = new Date(Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth() - m, 1)), q = (t1 - dt.getTime()) / span; if (q > 1.02) break; const r = rOf(Math.max(0, q)), yr = dt.getUTCMonth() === 0; if (!yr && m % step) continue;
-        if (yr) years.push({ r, year: dt.getUTCFullYear() });
-        for (const sg of [1, -1]) ringT(r, sg, 0, yr ? 0.55 : 0.2 * (sg > 0 ? 1 : 0.85), INK, yr ? 1.2 : 0.85, 220); } }
-    for (let r = R2 + 0.08; r < R3; r += 0.085) { const a = 0.15 * (1 - sstep(R2, R3, r)); for (const sg of [1, -1]) ringT(r, sg, 0, a, INK, 0.75, 200); }
-    // the sectors' edges (and faint meridians between, out past the oldest ring)
-    const merid = (th, rA, rB, sg, al, w) => { const nn = 28; for (let i = 0; i < nn; i++) { const ra = rA + (rB - rA) * i / nn, rb = rA + (rB - rA) * (i + 1) / nn, fa = 1 - 0.85 * sstep(R2, R3, ra);
-        seg([ra * Math.cos(th), sg * fz(ra), ra * Math.sin(th)], [rb * Math.cos(th), sg * fz(rb), rb * Math.sin(th)], 0, al * fa, INK, w); } };
-    for (const s of order) for (const sg of [1, -1]) { merid(secA[s] - secW[s] / 2 - 0.0175, R1 * 0.98, R3, sg, 0.22, 0.85); }
-    for (let k = 0; k < 96; k++) for (const sg of [1, -1]) merid(k / 96 * TAU, R2, R3, sg, 0.06, 0.7);
-    // the axis, and its ticks at the years
-    seg([0, -5.2, 0], [0, 5.2, 0], 0, 0.55, INK, 1.3); seg([0, -5.2, 0], [0, 5.2, 0], 0, 0.035, INK, 9);
-    for (const y of years) for (const sg of [1, -1]) { const h = sg * fz(y.r); seg([-0.09, h, 0], [0.09, h, 0], 0, 0.45, INK, 1); seg([0, h, -0.09], [0, h, 0.09], 0, 0.45, INK, 1); }
-    // the armillary sphere at the throat: its graticule (turning slowly), three rings each turning its own way, a ring of beads, a ring of ticks
-    const RSPH = 0.44;
-    for (let k = 0; k < 12; k++) { const ph = k / 12 * Math.PI; for (let i = 0; i < 64; i++) { const a0 = i / 64 * TAU, a1 = (i + 1) / 64 * TAU; seg([RSPH * Math.sin(a0) * Math.cos(ph), RSPH * Math.cos(a0), RSPH * Math.sin(a0) * Math.sin(ph)], [RSPH * Math.sin(a1) * Math.cos(ph), RSPH * Math.cos(a1), RSPH * Math.sin(a1) * Math.sin(ph)], 1, 0.13, INK, 0.75); } }
-    for (let k = 1; k < 8; k++) { const la = -Math.PI / 2 + k / 8 * Math.PI; ring(RSPH * Math.cos(la), RSPH * Math.sin(la), 1, k === 4 ? 0.3 : 0.11, INK, 0.75, 72); }
-    for (const [grp, r] of [[2, 0.53], [3, 0.6], [4, 0.67]]) { ring(r, 0, grp, 0.42, INK, 1.1, 128); for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, l = i % 9 ? 0.02 : 0.05; seg([r * Math.cos(a), 0, r * Math.sin(a)], [(r + l) * Math.cos(a), 0, (r + l) * Math.sin(a)], grp, 0.4, INK, 1); } }
-    ring(0.78, 0, 5, 0.75, INK, 2.2, 180, true);
-    for (let i = 0; i < 180; i++) { const a = i / 180 * TAU, l = i % 15 ? 0.022 : i % 45 ? 0.05 : 0.085; seg([0.86 * Math.cos(a), 0, 0.86 * Math.sin(a)], [(0.86 + l) * Math.cos(a), 0, (0.86 + l) * Math.sin(a)], 6, i % 15 ? 0.22 : 0.5, INK, 0.9); }
-    ring(0.86, 0, 6, 0.28, INK, 0.9, 180); ring(1.02, 0, 7, 0.16, INK, 0.8, 200); ring(1.08, 0, 7, 0.1, INK, 0.75, 200, true);
-    ring(1.75, 0, 3, 0.12, INK, 0.8, 260); ring(2.5, 0, 4, 0.08, INK, 0.75, 320, true);      // and two wide orbits, tilted, going round with them
+    const seg = (a, b, grp, al, c, w, back = 0, ord = -1, ta = 0, tb = 0) => { S.push(a[0], a[1], a[2], grp, b[0], b[1], b[2], al, c[0], c[1], c[2], w, ord, ta, tb, back); nSeg++; };
+    // a ring in the plate's plane (or parallel to it); one through a great circle, given two directions in its plane; dashed, if asked
+    const ringY = (r, y, grp, al, c, w, back = 0, dash = null) => { const nn = clamp(Math.round(r * 150), 96, 1000); for (let i = 0; i < nn; i++) { if (dash && i % dash[0] >= dash[1]) continue; const a0 = i / nn * TAU, a1 = (i + 1) / nn * TAU; seg([r * Math.cos(a0), y, r * Math.sin(a0)], [r * Math.cos(a1), y, r * Math.sin(a1)], grp, al, c, w, back); } };
+    const ringUV = (r, u, v, grp, al, c, w, back = 0, nn = 0) => { nn = nn || clamp(Math.round(r * 150), 96, 1000); const at = a => [r * (Math.cos(a) * u[0] + Math.sin(a) * v[0]), r * (Math.cos(a) * u[1] + Math.sin(a) * v[1]), r * (Math.cos(a) * u[2] + Math.sin(a) * v[2])]; for (let i = 0; i < nn; i++) seg(at(i / nn * TAU), at((i + 1) / nn * TAU), grp, al, c, w, back); };
+    const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
+
+    // the sphere: its graticule (turning slowly), and its equator, still and brighter
+    for (let k = 0; k < 12; k++) { const ph = k / 12 * Math.PI; ringUV(1, [Math.cos(ph), 0, Math.sin(ph)], Y, 1, k % 3 ? 0.075 : 0.12, INK, 0.75, 0.34, 192); }
+    for (const la of [15, 30, 45, 60, 75]) for (const sg of [1, -1]) { const a = la * Math.PI / 180; ringY(Math.cos(a), sg * Math.sin(a), 1, la === 45 ? 0.1 : 0.07, INK, 0.75, 0.34); }
+    ringY(1, 0, 0, 0.5, INK, 1.1, 0.5);
+    // and its outline, as the eye sees it: a ring that always faces the eye
+    for (let i = 0; i < 360; i++) { const a0 = i / 360 * TAU, a1 = (i + 1) / 360 * TAU, A = [Math.cos(a0), Math.sin(a0), 1], B = [Math.cos(a1), Math.sin(a1), 1]; seg(A, B, 8, 0.36, INK, 1.1); seg(A, B, 8, 0.03, INK, 9); }
+    // what the plate projects onto it: a parallel at each year, and a meridian at each sector's edge, the length of the plate's months
+    const MS = 30.437 * 864e5, nMon = Math.max(1, Math.ceil(span / MS)), years = [], months = [];
+    { const d1 = new Date(t1); for (let m = 0; m <= nMon + 1; m++) { const dt = new Date(Date.UTC(d1.getUTCFullYear(), d1.getUTCMonth() - m, 1)), q = (t1 - dt.getTime()) / span; if (q > 1.03) break; const r = rOf(Math.max(0, q)), yr = dt.getUTCMonth() === 0; months.push({ r, yr }); if (yr) years.push({ r, year: dt.getUTCFullYear(), q }); } }
+    const merid = (l, f0, f1, al, w) => { const nn = 56; for (let i = 0; i < nn; i++) seg(sph(f0 + (f1 - f0) * i / nn, l).map(v => v * 1.002), sph(f0 + (f1 - f0) * (i + 1) / nn, l).map(v => v * 1.002), 0, al, INK, w, 0.4); };
+    merid(LON0, -LAT1 - 0.06, LAT1 + 0.06, 0.45, 1); merid(LON0 + LSPAN, -LAT1, LAT1, 0.16, 0.75);
+    for (const y of years) if (y.q > 0.004 && y.q < 1) merid(LON0 + roundOf(t1 - y.q * span) * LSPAN, -LAT1, LAT1, 0.15, 0.75);
+    for (const s of bandOrd) for (const sg of [1, -1]) { const f = bandLo[s] + bandH[s]; ringY(Math.cos(f) * 1.002, sg * Math.sin(f) * 1.002, 0, 0.08, INK, 0.7, 0.4); }
+    for (const sg of [1, -1]) ringY(Math.cos(LAT0) * 1.002, sg * Math.sin(LAT0) * 1.002, 0, 0.14, INK, 0.75, 0.4);
+    // the armillary rings, each turning its own way: the ecliptic (tilted as the Earth's is) with its degrees, a ring through the poles, a third
+    // tilted steeply, and a small sphere within
+    ringY(1.034, 0, 2, 0.42, INK, 1, 0.45); ringY(1.05, 0, 2, 0.17, INK, 0.8, 0.45);
+    for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, l = i % 10 ? 0.016 : 0.042; seg([1.05 * Math.cos(a), 0, 1.05 * Math.sin(a)], [(1.05 + l) * Math.cos(a), 0, (1.05 + l) * Math.sin(a)], 2, i % 10 ? 0.24 : 0.42, INK, 0.8, 0.45); }
+    ringUV(1.072, X, Y, 3, 0.3, INK, 0.9, 0.45); for (let i = 0; i < 36; i++) { const a = i / 36 * TAU, l = i % 9 ? 0.02 : 0.045; seg([1.072 * Math.cos(a), 1.072 * Math.sin(a), 0], [(1.072 - l) * Math.cos(a), (1.072 - l) * Math.sin(a), 0], 3, 0.3, INK, 0.8, 0.45); }
+    ringY(0.976, 0, 4, 0.22, INK, 0.8, 0.45, [3, 2]);
+    for (let k = 0; k < 6; k++) { const ph = k / 6 * Math.PI; ringUV(0.36, [Math.cos(ph), 0, Math.sin(ph)], Y, 5, 0.1, INK, 0.7, 0.5, 96); }
+    for (const la of [-60, -30, 0, 30, 60]) { const a = la * Math.PI / 180; ringY(0.36 * Math.cos(a), 0.36 * Math.sin(a), 5, la ? 0.08 : 0.16, INK, 0.7, 0.5); }
+    // within the sphere, a plate of its own: fine rings, and its rim's ticks
+    for (let r = 0.15; r < 0.93; r += 0.075) ringY(r, 0, 0, 0.045, INK, 0.7);
+    for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, l = i % 10 ? 0.025 : 0.055; seg([0.955 * Math.cos(a), 0, 0.955 * Math.sin(a)], [(0.955 - l) * Math.cos(a), 0, (0.955 - l) * Math.sin(a)], 0, i % 10 ? 0.12 : 0.26, INK, 0.75); }
+    // the band about the sphere: a twisted cord, in each sector its space's colour; a ring of beads outside it; then a scale of degrees, turning
+    const BI = 1.096, BO = 1.158, BH = 0.022;
+    ringY(BI, -BH, 0, 0.26, INK, 0.8); ringY(BO, BH, 0, 0.26, INK, 0.8); ringY(BI, BH, 0, 0.1, INK, 0.75); ringY(BO, -BH, 0, 0.1, INK, 0.75);
+    for (let i = 0; i < 480; i++) { const a = i / 480 * TAU, s = secAt(a + 0.006), c = s >= 0 ? mix3(INK, sraw[s], 0.6) : INK; seg([BI * Math.cos(a), -BH, BI * Math.sin(a)], [BO * Math.cos(a + 0.014), BH, BO * Math.sin(a + 0.014)], 0, s >= 0 ? 0.3 : 0.08, c, 0.75); }
+    ringY(1.245, 0, 0, 0.42, INK, 1.5, 0, [3, 1]);
+    ringY(1.31, 0, 6, 0.24, INK, 0.8);
+    for (let i = 0; i < 360; i++) { const a = i / 360 * TAU, l = i % 30 === 0 ? 0.065 : i % 5 === 0 ? 0.032 : 0.014; seg([1.31 * Math.cos(a), 0, 1.31 * Math.sin(a)], [(1.31 + l) * Math.cos(a), 0, (1.31 + l) * Math.sin(a)], 6, i % 30 === 0 ? 0.5 : i % 5 === 0 ? 0.3 : 0.15, INK, 0.75); }
+    // the plate: its months, the years brighter; its sectors' edges, marked at its inner and outer rims; then fainter rings out past the oldest
+    ringY(R1 - 0.045, 0, 0, 0.32, INK, 0.9);
+    for (const m of months) ringY(m.r, 0, 0, m.yr ? 0.34 : 0.075, INK, m.yr ? 1 : 0.7);
+    ringY(R2 + 0.06, 0, 0, 0.3, INK, 0.9);
+    for (let r = R2 + 0.2, i = 0; r < R3; r += 0.12 + 0.07 * (r - R2), i++) ringY(r, 0, 0, 0.085 * (1 - sstep(R2, R3, r)), INK, 0.75, 0, i % 3 === 2 ? [2, 1] : null);
+    for (const s of order) { const a = secA[s] - secW[s] / 2 - GAP / 2, c = Math.cos(a), sn = Math.sin(a);
+      seg([(R1 - 0.09) * c, 0, (R1 - 0.09) * sn], [(R1 + 0.05) * c, 0, (R1 + 0.05) * sn], 0, 0.4, INK, 0.85); seg([(R2 - 0.05) * c, 0, (R2 - 0.05) * sn], [(R2 + 0.4) * c, 0, (R2 + 0.4) * sn], 0, 0.32, INK, 0.85);
+      for (const y of years) seg([(y.r - 0.03) * c, 0, (y.r - 0.03) * sn], [(y.r + 0.03) * c, 0, (y.r + 0.03) * sn], 0, 0.3, INK, 0.8); }
+    for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, nn = 16; for (let i = 0; i < nn; i++) { const ra = R2 + 0.45 + (R3 - R2 - 0.45) * i / nn, rb = R2 + 0.45 + (R3 - R2 - 0.45) * (i + 1) / nn; seg([ra * Math.cos(a), 0, ra * Math.sin(a)], [rb * Math.cos(a), 0, rb * Math.sin(a)], 0, 0.05 * (1 - i / nn), INK, 0.7); } }
+    // below the plate, its year rings again, where the columns of titles hang to
+    for (const y of years) ringY(y.r, -0.95, 0, 0.06, INK, 0.7);
+    // the great sphere it all stands in: its parallels, wide ellipses above and below, and its meridians, fainter
+    for (const la of [7, 18, 31, 46, 62]) for (const sg of [1, -1]) { const a = la * Math.PI / 180; ringY(RO * Math.cos(a), sg * RO * Math.sin(a), 0, 0.1 * (1 - la / 100), INK, 0.75); }
+    for (let k = 0; k < 12; k++) { const ph = k / 12 * Math.PI; ringUV(RO, [Math.cos(ph), 0, Math.sin(ph)], Y, 0, 0.02, INK, 0.7, 0, 360); }
+    // two wide orbits, tilted, going round slowly
+    ringUV(2.35, X, [0, Math.sin(0.24), Math.cos(0.24)], 7, 0.08, INK, 0.75); ringUV(3.35, [Math.cos(0.17), -Math.sin(0.17), 0], Z, 7, 0.06, INK, 0.75);
+    // the axis: a beam, brightest about the sphere, with its glow; a short bar at each month of the newest year
+    { const nn = 160; for (let i = 0; i < nn; i++) { const ya = -RO + 2 * RO * i / nn, yb = -RO + 2 * RO * (i + 1) / nn, ym = (ya + yb) / 2, f = Math.exp(-ym * ym / 4.5), f2 = Math.exp(-ym * ym / 0.6);
+        seg([0, ya, 0], [0, yb, 0], 0, 0.22 + 0.5 * f, INK, 1.1); seg([0, ya, 0], [0, yb, 0], 0, 0.016 + 0.05 * f, CREAM, 6); seg([0, ya, 0], [0, yb, 0], 0, 0.004 + 0.016 * f2, CREAM, 26); } }
+    for (let m = 1; m < 12; m++) for (const sg of [1, -1]) { const y = sg * (1.12 + 0.3 * m / 12); seg([-0.025, y, 0], [0.025, y, 0], 0, 0.3, INK, 0.8); }
+    // the entries: each a short stroke along its track, in its space's colour (chats a little paler and fainter); the most linked brighter
+    for (let e = 0; e < n; e++) { const r = RR[e], a = TH[e], h = DA[e], y = P[e * 3 + 1], b = bOf(e), c = colOf(e, CH[e] ? 0.4 : 0.66);
+      seg([r * Math.cos(a - h), y, r * Math.sin(a - h)], [r * Math.cos(a + h), y, r * Math.sin(a + h)], 0, CH[e] ? 0.3 : 0.42 + 0.5 * b, c, CH[e] ? 0.85 : 1.05); }
     const nStatic = nSeg;
-    // the links: from note to note, in by way of the throat (the further apart, the deeper), each end in its own space's colour. The most linked
-    // notes' links first, so that what is left out (past the most there is room for) is the least of them
+    // the links: on the sphere, each going round it from its newer end's place to its older's (the way time goes, never across the index), bowed a
+    // little up or down, so that the sphere is wound with them as a ball of thread is; each end in its own space's colour.
+    // The most linked notes' links first, so that what is left out (past the most there is room for) is the least
+    const Rr = rng(8821);
+    const route = (a, b, lift) => { const fa = LAT[a], fb = LAT[b], la = LON[a], dl = LON[b] - la, bow = (Rr() - 0.5) * (0.04 + 0.3 * Math.min(1, Math.abs(dl) / 2.5)), rr0 = 1.004 + lift * Rr();
+      const nn = clamp(Math.ceil(Math.abs(dl) * Math.cos(0.5 * (fa + fb)) * 10 + Math.abs(fb - fa) * 10), 4, 40), out = [];
+      for (let i = 0; i <= nn; i++) { const t = i / nn, f = fa + (fb - fa) * t + bow * Math.sin(Math.PI * t), l = la + dl * t, cf = Math.cos(f);
+        out.push([rr0 * cf * Math.cos(l), rr0 * Math.sin(f), rr0 * cf * Math.sin(l), t]); }
+      return out; };
     let nLinkSeg = 0, nLinks = 0;
-    { const NSEG = 12, LMAX = 6500, ids = []; for (let k = 0; k + 1 < L.length; k += 2) ids.push(k);
+    { const LMAX = 6500, ids = []; for (let k = 0; k + 1 < L.length; k += 2) ids.push(k);
       if (ids.length / 2 > LMAX) { ids.sort((a, b) => (DG[L[b]] + DG[L[b + 1]]) - (DG[L[a]] + DG[L[a + 1]])); ids.length = LMAX; }
-      const deg = e => Math.max(1, DG[e]), a0 = 0.2 * Math.min(1, Math.sqrt(2500 / Math.max(1, ids.length)));
-      const byT = ids.map(k => Math.max(T[L[k]], T[L[k + 1]])), tMin = Math.min(...byT), tMax = Math.max(...byT);
-      ids.forEach((k, j) => { let a = L[k], b = L[k + 1]; if (T[a] < T[b]) { const q = a; a = b; b = q; }
-        const A = [P[a * 3], P[a * 3 + 1], P[a * 3 + 2]], B = [P[b * 3], P[b * 3 + 1], P[b * 3 + 2]], dd = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]);
-        const pull = 0.4 + 0.55 * (1 - sstep(0.3, 4, dd)), C = [(A[0] + B[0]) * 0.5 * pull, (A[1] + B[1]) * 0.5 * pull, (A[2] + B[2]) * 0.5 * pull];
-        const sa = spOf(a), sb = spOf(b), ca = sa >= 0 ? scol[sa] : INK, cb = sb >= 0 ? scol[sb] : INK, al = a0 * Math.min(1, 4.5 / Math.sqrt(Math.max(deg(a), deg(b)))) * (0.45 + 0.55 / (1 + 0.25 * dd * dd));
-        const ord = (tMax - byT[j]) / Math.max(1, tMax - tMin), at = t => { const u = 1 - t; return [u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], u * u * A[1] + 2 * u * t * C[1] + t * t * B[1], u * u * A[2] + 2 * u * t * C[2] + t * t * B[2]]; };
-        for (let i = 0; i < NSEG; i++) { const ta = i / NSEG, tb = (i + 1) / NSEG, cm = [0, 1, 2].map(c => ca[c] + (cb[c] - ca[c]) * (ta + tb) / 2); seg(at(ta), at(tb), 0, al, cm, 0.85, ord, ta, tb); nLinkSeg++; }
+      const deg = e => Math.max(1, DG[e]), a0 = 0.085 * Math.min(1, Math.sqrt(2500 / Math.max(1, ids.length)));
+      const byT = ids.map(k => Math.max(T[L[k]], T[L[k + 1]])), tMin = byT.length ? Math.min(...byT) : 0, tMax = byT.length ? Math.max(...byT) : 1;
+      ids.forEach((k, j) => { let a = L[k], b = L[k + 1]; if (a < 0 || b < 0 || a >= n || b >= n) return; if (T[a] < T[b]) { const q = a; a = b; b = q; }
+        if (a === b) return; const pts = route(a, b, 0.008);
+        const ca = thread(a), cb = thread(b), al = a0 * Math.min(1, 4.5 / Math.sqrt(Math.max(deg(a), deg(b)))) * (0.2 + 2.4 * sstep(0.1, 2.2, LON[b] - LON[a])), ord = (tMax - byT[j]) / Math.max(1, tMax - tMin);
+        for (let i = 0; i + 1 < pts.length; i++) { const ta = pts[i][3], tb = pts[i + 1][3]; seg(pts[i], pts[i + 1], 0, al, mix3(ca, cb, (ta + tb) / 2), 0.75, 0.42, ord, ta, tb); nLinkSeg++; }
         nLinks++; }); }
     const segVao = gl.createVertexArray(), tplBuf = gl.createBuffer(), segBuf = gl.createBuffer();
-    gl.bindVertexArray(segVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, tplBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 0, 1, 1, -1, 0, 1, 1, 1, 1, -1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
-    gl.bindBuffer(gl.ARRAY_BUFFER, segBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW);
-    for (let k = 0; k < 4; k++) { gl.enableVertexAttribArray(1 + k); gl.vertexAttribPointer(1 + k, 4, gl.FLOAT, false, 64, k * 16); gl.vertexAttribDivisor(1 + k, 1); }
-    gl.bindVertexArray(null); S.length = 0;
+    const instAttrs = buf => { gl.bindBuffer(gl.ARRAY_BUFFER, tplBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.bindBuffer(gl.ARRAY_BUFFER, buf); for (let k = 0; k < 4; k++) { gl.enableVertexAttribArray(1 + k); gl.vertexAttribPointer(1 + k, 4, gl.FLOAT, false, 64, k * 16); gl.vertexAttribDivisor(1 + k, 1); } };
+    gl.bindBuffer(gl.ARRAY_BUFFER, tplBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 0, 1, 1, -1, 0, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, segBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.STATIC_DRAW); S.length = 0;
+    gl.bindVertexArray(segVao); instAttrs(segBuf); gl.bindVertexArray(null);
+    // the entry under the pointer: a ray from it to its place on the sphere, and all its links, brighter
+    const hovVao = gl.createVertexArray(), hovBuf = gl.createBuffer(); let nHov = 0;
+    gl.bindVertexArray(hovVao); instAttrs(hovBuf); gl.bindVertexArray(null);
+    function lightUp(e) {
+      const before = nSeg; nSeg = 0;
+      if (e >= 0) { const D = [P[e * 3], P[e * 3 + 1], P[e * 3 + 2]], Q = [PO[e * 3], PO[e * 3 + 1], PO[e * 3 + 2]], c = colOf(e, 0.55);
+        seg(D, Q, 0, 0.6, c, 1);
+        const os = []; for (let i = 0; i + 1 < L.length && os.length < 600; i += 2) { const a = L[i], b = L[i + 1], o = a === e ? b : b === e ? a : -1; if (o >= 0 && o < n && o !== e) os.push(o); }
+        const al = clamp(3.2 / Math.sqrt(Math.max(1, os.length)), 0.1, 0.55), ce = thread(e);
+        for (const o of os) { const pts = T[o] > T[e] ? route(o, e, 0) : route(e, o, 0), co = thread(o), fl = T[o] > T[e];
+          for (let j = 0; j + 1 < pts.length; j++) { const m = (pts[j][3] + pts[j + 1][3]) / 2; seg(pts[j], pts[j + 1], 0, al, mix3(fl ? co : ce, fl ? ce : co, m), 0.9, 0.5, 0, pts[j][3], pts[j + 1][3]); } } }
+      nHov = nSeg; nSeg = before; gl.bindBuffer(gl.ARRAY_BUFFER, hovBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.DYNAMIC_DRAW); S.length = 0;
+    }
 
     // ---------------------------------------------------------------- the points
     const PTS = []; let nPt = 0;
-    const pt = (p, kind, c, size, al, idx, sg) => { PTS.push(p[0], p[1], p[2], kind, c[0], c[1], c[2], size, al, idx, sg || 0, 0); nPt++; };
-    for (let e = 0; e < n; e++) { const s = spOf(e), c = s >= 0 ? scol[s] : INK, hub = !CH[e] && DG[e] >= hubCut, b = Math.log1p(DG[e]) / Math.log1p(maxDeg);
-      pt([P[e * 3], P[e * 3 + 1], P[e * 3 + 2]], hub ? 1 : 0, hub ? [1, 1, 1] : c.map(v => 0.6 * v + 0.4), CH[e] ? 0.7 : 0.85 + 1.2 * b, (CH[e] ? 0.16 : 0.26 + 0.4 * b) * (0.45 + 0.55 * sstep(0.7, 1.6, Math.hypot(P[e * 3], P[e * 3 + 2]))), e); }      // (fainter where they crowd in at the throat)
+    const pt = (p, kind, c, size, al, idx) => { PTS.push(p[0], p[1], p[2], kind, c[0], c[1], c[2], size, al, idx, 0, 0); nPt++; };
+    for (const e of hubs) if (isHub[e]) { const b = bOf(e); pt([P[e * 3], P[e * 3 + 1] + 0.01, P[e * 3 + 2]], 1, mix3([1, 1, 1], colOf(e, 1), 0.25), 0.9 + 1.3 * b, 0.55 + 0.4 * b, e); }
+    for (const e of hubs.slice(0, 24)) pt([PO[e * 3] * 1.004, PO[e * 3 + 1] * 1.004, PO[e * 3 + 2] * 1.004], 4, colOf(e, 0.5), 2.4, 0.75, e);      // and where they fall on the sphere
     const nData = nPt;
-    for (const y of years) for (const sg of [1, -1]) pt([0, sg * fz(y.r), 0], 1, INK, 1.6, 0.9, -5);      // the years, on the axis
-    { const Rd = rng(5501); for (let i = 0; i < 7000; i++) { const sg = i % 2 ? 1 : -1; pt([Rd() * TAU, Rd(), 0.012 + 0.02 * Rd()], 2, INK, 1, 0.16 + 0.3 * Math.pow(Rd(), 3), -5, sg); }      // the dust
-      for (let i = 0; i < 26; i++) { const a = Rd() * TAU, r = 0.15 + 1.1 * Math.sqrt(Rd()); pt([r * Math.cos(a), (Rd() - 0.5) * 0.7, r * Math.sin(a)], 3, INK, 0.9 + 1.8 * Rd(), 0.006 + 0.01 * Rd(), -5); } }      // a haze about the throat
+    // a square on the axis for each year, as large as the year was full, above for the notes and below for the chats
+    { const yc = new Map(); for (let e = 0; e < n; e++) { const y = new Date(T[e]).getUTCFullYear() + (CH[e] ? 'c' : 'n'); yc.set(y, (yc.get(y) || 0) + 1); } const mx = Math.max(1, ...yc.values());
+      const yr1 = new Date(t1).getUTCFullYear(); for (let k = 0; k < 8; k++) for (const sg of [1, -1]) { const c = yc.get((yr1 - k) + (sg > 0 ? 'n' : 'c')) || 0; if (!c) continue; pt([0, sg * (1.12 + 0.3 * k), 0], 1, INK, 0.7 + 1.6 * Math.sqrt(c / mx), 0.9, -5); } }
+    pt([0, 0, 0], 0, CREAM, 1.4, 0.9, -5);
+    const Rd = rng(5501);
+    { const gs = () => { let u = 0; while (u < 1e-9) u = Rd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * Rd()); };
+      for (let i = 0; i < 8000; i++) { const r = 1.25 + (R3 - 1.25) * Math.pow(Rd(), 1.5), c = Rd() < 0.3 ? MIST : INK; pt([Rd() * TAU, r, gs() * 0.022 * Math.sqrt(r)], 2, c, 1 + 0.8 * Rd(), 0.05 + 0.3 * Math.pow(Rd(), 3), -5); }      // the dust in the plate's plane
+      for (let i = 0; i < 1600; i++) { const R = 1.03 + 0.4 * Rd() * Rd(), y = (Rd() * 2 - 1) * 0.55 * R; pt([Rd() * TAU, Math.sqrt(Math.max(0.01, R * R - y * y)), y], 2, Rd() < 0.5 ? CREAM : INK, 1 + 0.6 * Rd(), 0.04 + 0.2 * Math.pow(Rd(), 3), -5); } }      // and about the sphere
+    // the haze: a warm light at the middle; a glow along the band, in each sector its colour; a cold mist over the plate
+    pt([0, 0, 0], 3, CREAM, 0.5, 0.08, -5); pt([0, 0, 0], 3, CREAM, 1.5, 0.02, -5); pt([0, 0, 0], 3, MIST, 2.7, 0.012, -5);
+    for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, s = secAt(a); pt([1.13 * Math.cos(a), 0, 1.13 * Math.sin(a)], 3, s >= 0 ? mix3(CREAM, sraw[s], 0.7) : CREAM, 0.34, 0.007, -5); }
+    for (let i = 0; i < 90; i++) { const a = Rd() * TAU, r = 1.5 + 4 * Math.sqrt(Rd()); pt([r * Math.cos(a), (Rd() - 0.5) * 0.1, r * Math.sin(a)], 3, MIST, 0.7 + 0.7 * Rd(), 0.004 + 0.005 * Rd(), -5); }
+    for (const s of order) { const k = Math.max(4, Math.round(secW[s] * 26)), c = vivid(mix3(INK, sraw[s], 0.95));
+      for (let i = 0; i < k; i++) { const a = secA[s] + (Rd() - 0.5) * secW[s] * 0.8, r = R1 + 0.3 + (R2 - R1 - 0.3) * Math.pow(Rd(), 0.8); pt([r * Math.cos(a), (Rd() - 0.5) * 0.06, r * Math.sin(a)], 3, c, 0.5 + 0.6 * Rd(), 0.006 + 0.006 * Rd(), -5); } }
     const ptVao = gl.createVertexArray(), ptBuf = gl.createBuffer();
     gl.bindVertexArray(ptVao); gl.bindBuffer(gl.ARRAY_BUFFER, ptBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(PTS), gl.STATIC_DRAW);
     for (let k = 0; k < 3; k++) { gl.enableVertexAttribArray(k); gl.vertexAttribPointer(k, 4, gl.FLOAT, false, 48, k * 16); } gl.bindVertexArray(null); PTS.length = 0;
@@ -9842,20 +9949,22 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       for (let i = 0; i < 95; i++) x.fillText(String.fromCharCode(32 + i), (i % 16 + 0.5) * CW, (Math.floor(i / 16) + 0.52) * CHH); }
     const atT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, atT); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    const GLY = []; let nGly = 0; const SPC = 0.066;
+    const GLY = []; let nGly = 0; const SPC = 0.064;
     const gch = c => { const k = c.charCodeAt(0) - 32; return k >= 0 && k < 95 ? k : 0; };
     const glyph = (p, ch, row, len, dir, size, c, al) => { GLY.push(p[0], p[1], p[2], gch(ch), row, len, dir, size, c[0], c[1], c[2], al); nGly++; };
-    const column = (p, text, len, dir, size, c, al) => { const s = (text + '   ').toUpperCase().replace(/[^\x20-\x7e]/g, ' '); for (let i = 0; i < len; i++) glyph(p, s[i % s.length], i, len, dir, size, c, al); };
-    const titlesOf = (pick, max) => { const out = [], BD = rec.byDate || Uint32Array.from({ length: n }, (_, i) => i); for (let i = BD.length - 1; i >= 0 && out.length < max; i--) { const e = BD[i]; if (pick(e)) out.push(String((rec.title && rec.title(e)) || '').slice(0, 34)); } return out.join(' · '); };
+    const column = (p, text, len, dir, size, c, al) => { const s = (text + '   ').toUpperCase().replace(/[^\x20-\x7e]/g, ' '); if (!s.trim()) return; for (let i = 0; i < len; i++) glyph(p, s[i % s.length], i, len, dir, size, c, al); };
+    const titlesOf = (pick, max) => { const out = []; for (let i = BD.length - 1; i >= 0 && out.length < max; i--) { const e = BD[i]; if (pick(e)) out.push(String((rec.title && rec.title(e)) || '').slice(0, 34)); } return out.join(' · '); };
     const fmtD = ms => { const d = new Date(ms); return d.getUTCFullYear() + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + String(d.getUTCDate()).padStart(2, '0'); };
-    // down from each space's sector, its newest titles; up and down the axis, the newest of all (notes above, chats below)
-    for (const s of order) { const r = R2 * 0.93, th = secA[s], top = [r * Math.cos(th), -fz(r) - 0.06, r * Math.sin(th)]; column(top, titlesOf(e => spOf(e) === s && !CH[e], 14), 44, -1, 0.062, scol[s].map(v => 0.5 * v + 0.5), 0.62); }
-    column([0.075, 0.7, 0], titlesOf(e => !CH[e], 30), 70, 1, 0.045, INK, 0.55); column([-0.075, 0.7, 0], titlesOf(e => !CH[e] && DG[e] >= hubCut, 30), 70, 1, 0.045, INK, 0.32);
-    column([0.075, -0.7, 0], titlesOf(e => !!CH[e], 30), 70, -1, 0.045, INK, 0.45); column([-0.075, -0.7, 0], (() => { const BD = rec.byDate || []; const o = []; for (let i = BD.length - 1; i >= 0 && o.length < 40; i--) o.push(fmtD(T[BD[i]])); return o.join(' '); })(), 70, -1, 0.045, INK, 0.3);
-    // columns of dates at the rim, between the sectors
-    for (const s of order) { const th = secA[s] + secW[s] / 2 + 0.0175, r = R3 * 0.82, base = [r * Math.cos(th), fz(r) + 0.05, r * Math.sin(th)]; column(base, (() => { const o = []; let c = 0; for (let e = n - 1; e >= 0 && c < 12; e--) if (spOf(e) === s) { o.push(fmtD(T[e])); c++; } return o.join(' '); })(), 26, 1, 0.042, INK, 0.22); }
-    // each sector's letter, on the ring round the throat
-    for (const s of order) { const nm = String((rec.spaces[s] && rec.spaces[s].label) || '?').trim(), th = secA[s]; glyph([1.16 * Math.cos(th), 0.02, 1.16 * Math.sin(th)], nm[0] || '?', 0, 1, 0, 0.1, scol[s].map(v => 0.6 * v + 0.4), 0.95); }
+    // up and down the axis, the newest of all (notes above, chats below), and beside them their dates
+    column([0.07, 1.06, 0], titlesOf(e => !CH[e], 30), 72, 1, 0.044, INK, 0.5); column([-0.07, 1.06, 0], titlesOf(e => isHub[e] === 1, 30), 72, 1, 0.044, INK, 0.3);
+    column([0.07, -1.06, 0], titlesOf(e => !!CH[e], 30), 72, -1, 0.044, INK, 0.4); column([-0.07, -1.06, 0], (() => { const o = []; for (let i = BD.length - 1; i >= 0 && o.length < 40; i--) o.push(fmtD(T[BD[i]])); return o.join(' '); })(), 72, -1, 0.044, INK, 0.26);
+    // hanging from the plate in each sector, columns of its titles, each from the part of the plate it hangs from
+    for (const s of order) for (let j = 0; j < 5; j++) { const qa = j / 5, qb = (j + 1) / 5, ta = t1 - qb * span, tb = t1 - qa * span, r = rOf((j + 0.5) / 5), a = secA[s] + (j % 2 ? 0.22 : -0.22) * secW[s];
+      column([r * Math.cos(a), -0.03, r * Math.sin(a)], titlesOf(e => spOf(e) === s && T[e] >= ta && T[e] < tb, 10), 15, -1, 0.04, mix3(INK, sraw[s], 0.35), 0.3); }
+    // each space's letter on its band on the sphere, by the index meridian
+    for (const s of bandOrd) { const nm = String((rec.spaces[s] && rec.spaces[s].label) || '?').trim(); glyph(sph(bandLo[s] + bandH[s] / 2, LON0 - 0.07).map(v => v * 1.01), nm[0] || '?', 0, 1, 0, 0.042, mix3(INK, sraw[s], 0.6), 0.75); }
+    // each sector's letter, over the band
+    for (const s of order) { const nm = String((rec.spaces[s] && rec.spaces[s].label) || '?').trim(), a = secA[s]; glyph([1.2 * Math.cos(a), 0.085, 1.2 * Math.sin(a)], nm[0] || '?', 0, 1, 0, 0.06, mix3(INK, sraw[s], 0.62), 0.8); }
     const glVao = gl.createVertexArray(), glqBuf = gl.createBuffer(), glBuf = gl.createBuffer();
     gl.bindVertexArray(glVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, glqBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
@@ -9873,48 +9982,54 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       alloc(tex, W, H); for (const t of gA) alloc(t, W4, H4); for (const t of gB) alloc(t, W8, H8); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return true; }
 
     // ---------------------------------------------------------------- the view: about the middle, from a direction (yaw, pit), at a distance (d)
-    const FOV = 0.74, DMIN = 1.2, DMAX = 17;
-    const fit = () => { const hv = Math.atan(Math.tan(FOV / 2) * Math.max(0.55, (chh - 120) / Math.max(1, chh))), hh = Math.atan(Math.tan(FOV / 2) * (W / Math.max(1, H)) * Math.max(0.55, (cw - 320) / Math.max(1, cw))); return 3.9 / Math.sin(Math.min(hv, hh)); };
-    const v = { yaw: 0.55, pit: 0.2, d: 8, piv: [0, 0, 0] }, gv = { yaw: 0.55, pit: 0.2, d: 8, piv: [0, 0, 0] };
-    const VP = new Float32Array(16); let px = 1, cr = [1, 0, 0], cu = [0, 1, 0];
+    const FOV = 0.74, DMIN = 1.3;
+    // how far off a ball of a radius must be to be seen whole (in the part of the window the writing leaves free)
+    const fitR = rad => { const hv = Math.atan(Math.tan(FOV / 2) * Math.max(0.55, (chh - 120) / Math.max(1, chh))), hh = Math.atan(Math.tan(FOV / 2) * (W / Math.max(1, H)) * Math.max(0.55, (cw - 320) / Math.max(1, cw))); return rad / Math.sin(Math.min(hv, hh)); };
+    const dHome = () => fitR(1.6), dMax = () => fitR(R3 + 0.6);
+    const v = { yaw: 0.55, pit: 0.15, d: 8, piv: [0, 0, 0] }, gv = { yaw: 0.55, pit: 0.15, d: 8, piv: [0, 0, 0] };
+    const VP = new Float32Array(16); let px = 1, cr = [1, 0, 0], cu = [0, 1, 0], eye = [0, 0, 8];
     function camera() {
-      const cp = Math.cos(v.pit), f = [-cp * Math.sin(v.yaw), -Math.sin(v.pit), -cp * Math.cos(v.yaw)], eye = [v.piv[0] - f[0] * v.d, v.piv[1] - f[1] * v.d, v.piv[2] - f[2] * v.d];
+      const cp = Math.cos(v.pit), f = [-cp * Math.sin(v.yaw), -Math.sin(v.pit), -cp * Math.cos(v.yaw)]; eye = [v.piv[0] - f[0] * v.d, v.piv[1] - f[1] * v.d, v.piv[2] - f[2] * v.d];
       let r = [-f[2], 0, f[0]]; const rl = Math.hypot(r[0], r[2]) || 1; r = [r[0] / rl, 0, r[2] / rl]; const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
-      const t = 1 / Math.tan(FOV / 2), asp = W / Math.max(1, H), nr = 0.05, fr = 60, A = (fr + nr) / (nr - fr), Bz = 2 * fr * nr / (nr - fr), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const t = 1 / Math.tan(FOV / 2), asp = W / Math.max(1, H), nr = 0.05, fr = 80, A = (fr + nr) / (nr - fr), Bz = 2 * fr * nr / (nr - fr), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       const ex = -dot(r, eye), ey = -dot(u, eye), ez = dot(f, eye);      // view: x = r·(p − eye), y = u·(p − eye), z = −f·(p − eye) = ez − f·p; w = −z
       VP.set([t / asp * r[0], t * u[0], -A * f[0], f[0], t / asp * r[1], t * u[1], -A * f[1], f[1], t / asp * r[2], t * u[2], -A * f[2], f[2], t / asp * ex, t * ey, A * ez + Bz, -ez]);
       px = (H / dpr) / (2 * Math.tan(FOV / 2)); cr = r; cu = u; return { f, r, u };
     }
     function proj(x, y, z) { const w = VP[3] * x + VP[7] * y + VP[11] * z + VP[15]; if (w < 0.05) return null; return [((VP[0] * x + VP[4] * y + VP[8] * z + VP[12]) / w * 0.5 + 0.5) * cw, (1 - ((VP[1] * x + VP[5] * y + VP[9] * z + VP[13]) / w * 0.5 + 0.5)) * chh, w]; }
-    function pick(mx, my) { let b = -1, bs = 1e9; for (let e = 0; e < n; e++) { const q = proj(P[e * 3], P[e * 3 + 1], P[e * 3 + 2]); if (!q) continue; const dd = Math.hypot(q[0] - mx, q[1] - my); if (dd > 10) continue; const sc = dd + q[2] * 0.6 - 2 * Math.sqrt(DG[e]) * (CH[e] ? 0.3 : 1); if (sc < bs) { bs = sc; b = e; } } return b; }
+    function pick(mx, my) { let b = -1, bs = 1e9; for (let e = 0; e < n; e++) { const q = proj(P[e * 3], P[e * 3 + 1], P[e * 3 + 2]); if (!q) continue; const dd = Math.hypot(q[0] - mx, q[1] - my); if (dd > 9) continue; const sc = dd + q[2] * 0.6 - 2 * Math.sqrt(DG[e]) * (CH[e] ? 0.3 : 1); if (sc < bs) { bs = sc; b = e; } } return b; }
     // the frames the turning rings are drawn in (each a 3 by 3, column by column)
-    const RM = new Float32Array(72);
+    const RM = new Float32Array(81);
     const rY = a => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 1, 0, s, 0, c]; }, rX = a => { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, c, s, 0, -s, c]; }, rZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1]; };
     const mul = (a, b) => { const o = new Array(9); for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) o[c * 3 + r] = a[r] * b[c * 3] + a[3 + r] * b[c * 3 + 1] + a[6 + r] * b[c * 3 + 2]; return o; };
     function frames(tt) {
       const set = (i, m) => RM.set(m, i * 9);
-      set(0, [1, 0, 0, 0, 1, 0, 0, 0, 1]); set(1, rY(tt * 0.03));
-      set(2, mul(rY(tt * 0.071), mul(rX(1.08), rY(tt * 0.21))));      // three rings, each tilted its own way, each going round as it turns
-      set(3, mul(rY(-tt * 0.052 + 1.7), mul(rZ(0.62), rY(-tt * 0.16))));
-      set(4, mul(rY(tt * 0.037 + 3.1), mul(rX(-0.38), rY(tt * 0.12))));
-      set(5, rY(tt * 0.11)); set(6, rY(-tt * 0.035)); set(7, mul(rX(0.16), rY(tt * 0.018)));
+      set(0, [1, 0, 0, 0, 1, 0, 0, 0, 1]); set(1, rY(tt * 0.022));
+      set(2, mul(rY(tt * 0.031), mul(rX(0.409), rY(tt * 0.11))));      // the ecliptic, tilted as the Earth's axis is, going round as it turns
+      set(3, rY(-tt * 0.047));                                          // the ring through the poles
+      set(4, mul(rY(tt * 0.026 + 2.1), mul(rZ(1.01), rY(-tt * 0.07))));
+      set(5, mul(rX(0.38), rY(-tt * 0.09)));                            // the small sphere within
+      set(6, rY(-tt * 0.012)); set(7, rY(tt * 0.008));                  // the scale of degrees, and the wide orbits
     }
 
     // ---------------------------------------------------------------- drawing
-    let alive = true, raf = 0, last = 0, t = 0, hot = -1, webOn = !!api.web, webAmt = webOn ? 1 : 0, drawK = webOn ? 1 : 0, idle = 0, outAcc = 0;
+    let alive = true, raf = 0, last = 0, t = 0, hot = -1, lit = -2, webOn = !!api.web, webAmt = webOn ? 1 : 0, drawK = webOn ? 1 : 0, idle = 0, outAcc = 0;
     function render() {
       if (!alive) return; measure(); const c = camera(), tt = reduced ? 0 : t; frames(tt);
+      { const dd = Math.max(1.05, v.d), rs = Math.sqrt(1 - 1 / (dd * dd)), of = 1 / dd; RM.set([cr[0] * rs, cr[1] * rs, cr[2] * rs, cu[0] * rs, cu[1] * rs, cu[2] * rs, -c.f[0] * of, -c.f[1] * of, -c.f[2] * of], 72); }      // the outline's frame
+      if (lit !== hot) { lit = hot; lightUp(hot); }
       const far = v.d;
       into(tex); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      // the lines (the links among them, as much as Connections lets them be seen: a little always, all of them when it is on)
-      let u = segP.u; gl.useProgram(segP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniformMatrix3fv(u.u_R, false, RM); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr);
-      gl.uniform1f(u.u_web, 0.16 + 0.84 * webAmt); gl.uniform1f(u.u_draw, webOn ? drawK : 1); gl.uniform1f(u.u_far, far);
+      // the lines (the links among them, as much as Connections lets them be seen: a breath always, all of them when it is on)
+      let u = segP.u; gl.useProgram(segP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniformMatrix3fv(u.u_R, false, RM); gl.uniform2f(u.u_res, W, H); gl.uniform1f(u.u_dpr, dpr); gl.uniform3fv(u.u_eye, eye); gl.uniform3fv(u.u_mist, MIST); gl.uniform3fv(u.u_warm, WARM); gl.uniform3fv(u.u_cold, COLD);
+      gl.uniform1f(u.u_web, 0.07 + 0.93 * webAmt); gl.uniform1f(u.u_draw, webOn ? drawK : 1); gl.uniform1f(u.u_far, far);
       gl.bindVertexArray(segVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nSeg);
+      if (nHov) { gl.uniform1f(u.u_web, 1); gl.uniform1f(u.u_draw, 1); gl.bindVertexArray(hovVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nHov); }
       // the letters
-      u = glP.u; gl.useProgram(glP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform3fv(u.u_cr, cr); gl.uniform3fv(u.u_cu, cu); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_sp, SPC); gl.uniform1f(u.u_far, far);
+      u = glP.u; gl.useProgram(glP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform3fv(u.u_cr, cr); gl.uniform3fv(u.u_cu, cu); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_sp, SPC); gl.uniform1f(u.u_far, far); gl.uniform1f(u.u_px, px); gl.uniform3fv(u.u_warm, WARM); gl.uniform3fv(u.u_cold, COLD);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atT); gl.uniform1i(u.u_at, 0); gl.bindVertexArray(glVao); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nGly);
       // the points
-      u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_far, far); gl.uniform4f(u.u_W, RS, AH, R1, R2);
+      u = ptP.u; gl.useProgram(ptP.p); gl.uniformMatrix4fv(u.u_vp, false, VP); gl.uniform1f(u.u_t, tt); gl.uniform1f(u.u_dpr, dpr); gl.uniform1f(u.u_px, px); gl.uniform1f(u.u_hot, hot); gl.uniform1f(u.u_far, far); gl.uniform3fv(u.u_warm, WARM); gl.uniform3fv(u.u_cold, COLD);
       gl.bindVertexArray(ptVao); gl.drawArrays(gl.POINTS, 0, nPt);
       gl.disable(gl.BLEND); gl.bindVertexArray(triVao); gl.activeTexture(gl.TEXTURE0);
       if (hdr) {
@@ -9932,27 +10047,28 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
     const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'], dateOf = ms => { const d = new Date(ms); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }, fmt = x => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     function drawOver(c) {
       const x = ox; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.textBaseline = 'middle';
-      const mg = Math.max(24, Math.min(64, cw * 0.04)), sp = 1.53, busy = (qx, qy) => (qx < 640 && qy < 120) || (qx > cw - 560 && qy > chh - 70);
+      const mg = Math.max(24, Math.min(64, cw * 0.04)), sp = 1.53, busy = (qx, qy) => (qx < 660 && qy < 120) || (qx > cw - 560 && qy > chh - 70);
       // each year, written on its ring where the ring comes nearest the eye
       x.font = `8.5px ${MONO}`; const fa = Math.atan2(-c.f[2], -c.f[0]);
-      for (const y of years) for (const sg of [1, -1]) { const th = fa + 0.18, q = proj(y.r * Math.cos(th), sg * fz(y.r), y.r * Math.sin(th)); if (!q || busy(q[0], q[1]) || q[0] < 20 || q[0] > cw - 60 || q[1] < 20 || q[1] > chh - 20) continue;
-        x.fillStyle = `rgba(235,242,255,${(sg > 0 ? 0.62 : 0.42).toFixed(2)})`; spaced(x, String(y.year), q[0] + 4, q[1] - 7 * sg, 1.4); }
+      for (const y of years) { const th = fa + 0.16, q = proj(y.r * Math.cos(th), 0, y.r * Math.sin(th)); if (!q || busy(q[0], q[1]) || q[0] < 20 || q[0] > cw - 60 || q[1] < 20 || q[1] > chh - 20) continue;
+        x.fillStyle = 'rgba(235,242,255,0.6)'; spaced(x, String(y.year), q[0] + 4, q[1] - 7, 1.4); }
       // each space, named at the rim of its sector (the nearest first; one that would fall on another is left out)
       const taken = [], free = b => !taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-      const near = order.map(s => { const r = R2 + 0.32, th = secA[s]; return [s, proj(r * Math.cos(th), fz(r) + 0.02, r * Math.sin(th))]; }).filter(z => z[1]).sort((a, b) => a[1][2] - b[1][2]);
+      const near = order.map(s => { const r = R2 + 0.42, th = secA[s]; return [s, proj(r * Math.cos(th), 0.02, r * Math.sin(th))]; }).filter(z => z[1]).sort((a, b) => a[1][2] - b[1][2]);
       for (const [s, q] of near) { if (busy(q[0], q[1]) || q[0] < 30 || q[0] > cw - 30 || q[1] < 30 || q[1] > chh - 30) continue;
         { x.font = `8.5px ${MONO}`; let w_ = 0; for (const ch of String((rec.spaces[s] && rec.spaces[s].label) || 'Space')) w_ += x.measureText(ch).width + 1.5; const bx = [q[0] - 6, q[1] - 8, q[0] + 14 + w_, q[1] + 18]; if (!free(bx)) continue; taken.push(bx); }
-        const a = (hot >= 0 ? 0.3 : 0.75) * (1 - 0.55 * sstep(v.d * 0.85, v.d * 1.3, q[2])), nm = String((rec.spaces[s] && rec.spaces[s].label) || 'Space').toUpperCase(), col = scol[s];
+        const a = (hot >= 0 ? 0.3 : 0.75) * (1 - 0.55 * sstep(v.d * 0.85, v.d * 1.4, q[2])), nm = String((rec.spaces[s] && rec.spaces[s].label) || 'Space').toUpperCase(), col = mix3(INK, sraw[s], 0.8);
         x.fillStyle = `rgba(${Math.round(col[0] * 255)},${Math.round(col[1] * 255)},${Math.round(col[2] * 255)},${a.toFixed(3)})`; x.fillRect(q[0] - 4, q[1] - 0.5, 8, 1); spaced(x, nm, q[0] + 9, q[1], 1.5);
         x.fillStyle = `rgba(235,242,255,${(a * 0.6).toFixed(3)})`; spaced(x, fmt(cnt[s]), q[0] + 9, q[1] + 12, 1.3); }
       let y = mg + 6;
       x.fillStyle = 'rgba(255,243,228,0.82)'; spaced(x, 'PLATE VII · THE WELL', mg, y, sp); y += 22;
-      x.fillStyle = 'rgba(255,243,228,0.6)'; spaced(x, `${fmt(n)} ENTRIES, THE NEWEST AT THE THROAT, A RING FOR EACH MONTH · NOTES ABOVE, CHATS BELOW`, mg, y, sp); y += 15;
-      x.fillStyle = 'rgba(255,243,228,0.4)'; spaced(x, 'EACH SPACE A SECTOR, LETTERED ON THE RING ROUND THE MIDDLE · DOWN FROM IT, ITS NEWEST TITLES', mg, y, sp);
-      if (webOn) { x.fillStyle = 'rgba(255,184,119,0.78)'; spaced(x, `CONNECTIONS · ${fmt(nLinks)} LINKS, EACH IN BY WAY OF THE THROAT`, cw - mg, chh - mg - 36, sp, 'right'); }
-      x.fillStyle = 'rgba(255,243,228,0.4)'; spaced(x, 'A LIGHT UNDER THE POINTER IS NAMED · A CLICK OPENS IT · SQUARES ARE THE MOST LINKED', cw - mg, chh - mg - 21, sp, 'right'); spaced(x, 'DRAG TO TURN IT · SCROLL TO GO IN · DRAW BACK TO LEAVE', cw - mg, chh - mg - 6, sp, 'right');
+      x.fillStyle = 'rgba(255,243,228,0.6)'; spaced(x, `${fmt(n)} ENTRIES ON A PLATE OF MONTHS ROUND A SPHERE, THE NEWEST NEAREST IT · EACH SPACE A SECTOR, LETTERED ON THE BAND`, mg, y, sp); y += 15;
+      x.fillStyle = 'rgba(255,243,228,0.4)'; spaced(x, 'ON THE SPHERE EACH SPACE IS A BAND AND TIME GOES ROUND IT · NOTES ABOVE ITS EQUATOR, CHATS BELOW', mg, y, sp);
+      if (webOn) { x.fillStyle = 'rgba(255,184,119,0.78)'; spaced(x, `CONNECTIONS · ${fmt(nLinks)} LINKS, EACH DRAWN ON THE SPHERE`, cw - mg, chh - mg - 36, sp, 'right'); }
+      x.fillStyle = 'rgba(255,243,228,0.4)'; spaced(x, 'AN ENTRY UNDER THE POINTER IS NAMED · A CLICK OPENS IT · SQUARES ARE THE MOST LINKED', cw - mg, chh - mg - 21, sp, 'right'); spaced(x, 'DRAG TO TURN IT · SCROLL TO GO IN · DRAW BACK TO LEAVE', cw - mg, chh - mg - 6, sp, 'right');
       if (hot >= 0) { const q = proj(P[hot * 3], P[hot * 3 + 1], P[hot * 3 + 2]); if (!q) return; const r = 9;
         x.strokeStyle = 'rgba(255,243,228,0.9)'; x.lineWidth = 1; for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { x.beginPath(); x.moveTo(q[0] + sx * r, q[1] + sy * (r - 4)); x.lineTo(q[0] + sx * r, q[1] + sy * r); x.lineTo(q[0] + sx * (r - 4), q[1] + sy * r); x.stroke(); }
+        const qs = proj(PO[hot * 3], PO[hot * 3 + 1], PO[hot * 3 + 2]); if (qs) { x.strokeStyle = 'rgba(255,243,228,0.7)'; x.beginPath(); x.arc(qs[0], qs[1], 3.5, 0, TAU); x.stroke(); }
         const ti = String((rec.title && rec.title(hot)) || 'Untitled').toUpperCase(), tt = ti.length > 54 ? ti.slice(0, 52) + '…' : ti, spn = rec.spaces && rec.spaces[SP[hot]] ? String(rec.spaces[SP[hot]].label).toUpperCase() : '', l2 = (CH[hot] ? 'CHAT · ' : '') + dateOf(T[hot]).toUpperCase() + (spn ? ' · ' + spn : '') + ' · ' + DG[hot] + (DG[hot] === 1 ? ' LINK' : ' LINKS');
         const right = q[0] > cw * 0.62, tx = q[0] + (right ? -r - 10 : r + 10), al = right ? 'right' : 'left'; x.font = `9.5px ${MONO}`; let tw = 0; for (const ch of tt) tw += x.measureText(ch).width + 1.5; x.font = `8.5px ${MONO}`; let tw2 = 0; for (const ch of l2) tw2 += x.measureText(ch).width + 1.4; const bw = Math.max(tw, tw2) + 14;
         x.fillStyle = 'rgba(0,0,0,0.62)'; x.fillRect(right ? tx - bw + 7 : tx - 7, q[1] - 16, bw, 33);
@@ -9971,33 +10087,33 @@ void main(){ vec2 uv = gl_FragCoord.xy/u_res; vec3 c = texelFetch(u_tex, ivec2(g
       if (was && !moved) { const [x, y] = local(ev), h = pick(x, y); if (h >= 0) { try { if (api.seen) api.seen('star'); if (api.open) api.open(h); } catch (e) { /* nothing to open */ } } } }
     function onLeave() { if (!drag && hot >= 0) { hot = -1; wake(); } }
     function onWheel(ev) { ev.preventDefault(); ev.stopPropagation(); const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * (ev.ctrlKey ? 8 : 1); if (!dy) return; idle = 0;
-      const dmax = Math.min(DMAX, fit() * 1.5);
+      const dmax = dMax();
       if (dy > 0 && gv.d >= dmax - 1e-4) { if (api.coast) return; outAcc += dy; if (outAcc > 320 && api.back) { outAcc = 0; api.back(); } return; } outAcc = 0;
       gv.d = clamp(gv.d * Math.exp(clamp(dy, -240, 240) * 0.0013), DMIN, dmax); wake(); }
     wrap.addEventListener('pointerdown', onDown); wrap.addEventListener('pointermove', onMove); wrap.addEventListener('pointerup', onUp); wrap.addEventListener('pointercancel', onUp); wrap.addEventListener('pointerleave', onLeave); wrap.addEventListener('wheel', onWheel, { passive: false });
 
     function frame(now) { raf = 0; if (!alive) return; const raw = last ? now - last : 0, dt = Math.min(0.05, raw / 1000); last = now; t += dt; idle += dt;
-      if (!reduced && !drag && hot < 0 && idle > 1.4) gv.yaw += 0.04 * dt * sstep(1.4, 4, idle);      // left alone, it turns, slowly
+      if (!reduced && !drag && hot < 0 && idle > 1.4) gv.yaw += 0.035 * dt * sstep(1.4, 4, idle);      // left alone, it turns, slowly
       const e = 1 - Math.exp(-dt / 0.12); v.yaw += (gv.yaw - v.yaw) * e; v.pit += (gv.pit - v.pit) * e; v.d *= Math.exp(Math.log(gv.d / v.d) * e);
       webAmt += ((webOn ? 1 : 0) - webAmt) * (1 - Math.exp(-dt / 0.4)); if (webOn && drawK < 1) drawK = Math.min(1, drawK + dt / 2.6);
       render(); if (!document.hidden && !reduced) raf = requestAnimationFrame(frame); }
     function wake() { if (!raf && alive) { if (reduced) { v.yaw = gv.yaw; v.pit = gv.pit; v.d = gv.d; raf = requestAnimationFrame(() => { raf = 0; render(); }); } else raf = requestAnimationFrame(frame); } }
     const onVis = () => { last = 0; wake(); }; document.addEventListener('visibilitychange', onVis);
-    measure(); v.d = gv.d = fit() * 0.92; render(); wake();
+    measure(); v.d = gv.d = dHome(); render(); wake();
     return {
       stop() { alive = false; if (raf) cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVis);
-        try { for (const b of [tplBuf, segBuf, ptBuf, glqBuf, glBuf]) gl.deleteBuffer(b); for (const a of [segVao, ptVao, glVao, triVao]) gl.deleteVertexArray(a); for (const tx of [tex, atT, ...gA, ...gB]) gl.deleteTexture(tx); gl.deleteFramebuffer(fbo); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) { /* gone already */ }
+        try { for (const b of [tplBuf, segBuf, hovBuf, ptBuf, glqBuf, glBuf]) gl.deleteBuffer(b); for (const a of [segVao, hovVao, ptVao, glVao, triVao]) gl.deleteVertexArray(a); for (const tx of [tex, atT, ...gA, ...gB]) gl.deleteTexture(tx); gl.deleteFramebuffer(fbo); const lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) { /* gone already */ }
         wrap.remove(); },
       resize() { if (alive && measure()) render(); },
       web(on) { on = !!on; if (on === webOn) return; webOn = on; if (on) drawK = 0; wake(); },
-      focus() { gv.yaw = 0.55; gv.pit = 0.2; gv.d = fit() * 0.92; wake(); },
+      focus() { gv.yaw = 0.55; gv.pit = 0.15; gv.d = dHome(); wake(); },
       _set(o) { for (const k of ['yaw', 'pit', 'd']) if (o[k] != null) v[k] = gv[k] = o[k]; if (o.hot != null) hot = o.hot; if (o.web != null) { webOn = !!o.web; webAmt = webOn ? 1 : 0; drawK = 1; } if (o.t != null) t = o.t; if (o.idle != null) idle = o.idle; render(); },
-      _state() { return { entries: n, segs: nSeg, statics: nStatic, links: nLinks, linkSegs: nLinkSeg, points: nPt, data: nData, glyphs: nGly, sectors: order.length, years: years.length, hdr, d: +v.d.toFixed(3), fit: +fit().toFixed(3), yaw: +v.yaw.toFixed(3), pit: +v.pit.toFixed(3), hot, web: webOn }; },
+      _state() { return { hub0: hubs[0], entries: n, segs: nSeg, statics: nStatic, links: nLinks, linkSegs: nLinkSeg, points: nPt, data: nData, glyphs: nGly, sectors: order.length, years: years.length, tracks: nTr, hubs: hubs.length, hdr, d: +v.d.toFixed(3), fit: +dHome().toFixed(3), max: +dMax().toFixed(3), yaw: +v.yaw.toFixed(3), pit: +v.pit.toFixed(3), hot, web: webOn }; },
       _proj: (e) => proj(P[e * 3], P[e * 3 + 1], P[e * 3 + 2])
     };
   }
   window.WitPlaces = window.WitPlaces || {};
-  window.WitPlaces.well = { id: 'well', title: 'The well', sub: 'Every month a ring about the throat, notes above and chats below, a sector for each space; an instrument you can turn any way.', mount };
+  window.WitPlaces.well = { id: 'well', title: 'The well', sub: 'A plate of months round a sphere of rings, a sector for each space; on the sphere a band for each space, wound with its links.', mount };
 })();
 
 /* Wit · the far side · THE HALOS
