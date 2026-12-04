@@ -8012,7 +8012,7 @@ void main() {
     const view = { x: 0, y: 0, z: 1 }, vt = { x: 0, y: 0, z: 1 };
     const m2s = (mx, my, v = view) => [cx + (mx - v.x) * K * v.z, cy - (my - v.y) * K * v.z];
     const s2m = (sx, sy, v = view) => [v.x + (sx - cx) / (K * v.z), v.y - (sy - cy) / (K * v.z)];
-    const zMaxAt = v => Math.exp(Math.log(90) + (Math.log(6) - Math.log(90)) * sstep(0.03, 0.24, Math.hypot(v.x, v.y)));       // on the very middle you can come a long way in: the nebula there
+    const zMaxAt = v => Math.exp(Math.log(90) + (Math.log(40) - Math.log(90)) * sstep(0.03, 0.24, Math.hypot(v.x, v.y)));       // you can come a long way in anywhere (40 times on the arms); on the very middle further still, to the nebula
     function clampView(v) { v.z = clamp(v.z, 1, zMaxAt(v)); const lim = 0.1 + 1.0 * (1 - 1 / v.z), d = Math.hypot(v.x, v.y); if (d > lim) { v.x *= lim / d; v.y *= lim / d; } }
 
     // what the plate is showing: the reference arm of the outer ring, the marker ("you are here"), a focused space
@@ -8378,7 +8378,7 @@ void main() {
       ev.preventDefault();
       const dy = clamp(ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1) * (ev.ctrlKey ? 8 : 1), -240, 240);      // a pinch on a trackpad comes as the wheel with ctrl, in small steps
       const nowT = performance.now(), fresh = nowT - wheelT > 180; wheelT = nowT;
-      if (hold) { if (fresh) hold = false; else return; }                 // the turn of the wheel that brought you in does not carry on into the plate
+      if (hold) { if (fresh || !api.coast) hold = false; else return; }    // the hand that brought you in carries on into the plate; only a wheel coasting on by itself after the fingers have left it does not
       if (core && (coreT > 0 || (dy < 0 && vt.z >= zMaxAt(vt) * 0.995 && Math.hypot(vt.x, vt.y) < 0.6 * RN && nebNow > 0.9))) {
         /* led by the hand and by nothing else: a wheel coasting on after the fingers have left it takes the view no further, and the view never runs ahead of the wheel */
         if (api.coast) return;
