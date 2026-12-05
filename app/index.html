@@ -2049,7 +2049,7 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
   <span class="acts"><button class="pill" type="button" data-add>Add your notes</button><button class="pill solid" type="button" data-enter>Open Wit</button></span>
 </header>
 <section id="hero">
-  <h1>Every note and every chat, drawn as one brain.</h1>
+  <h1>Every note and every chat, drawn in one atlas.</h1>
   <p>Wit reads your notes and AI chats on your own computer, files them, links them, and draws the whole record as points you can turn, sort and question.</p>
 </section>
 
@@ -2061,7 +2061,7 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
     <label class="search"><svg><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search your record" autocomplete="off" spellcheck="false" aria-label="Search the record"><kbd>/</kbd></label>
     <p class="navsec">Views</p>
     <div class="navlist" role="tablist" aria-label="Pages">
-      <button type="button" role="tab" data-page="brain" aria-selected="true"><span class="ni" style="--c:#5e5ce6;--cut:#5e5ce6" aria-hidden="true"><svg class="o"><use href="#n-brain"/></svg><svg class="f"><use href="#n-brain-f"/></svg></span>Brain</button>
+      <button type="button" role="tab" data-page="brain" aria-selected="true"><span class="ni" style="--c:#5e5ce6;--cut:#5e5ce6" aria-hidden="true"><svg class="o"><use href="#n-brain"/></svg><svg class="f"><use href="#n-brain-f"/></svg></span>Atlas</button>
       <button type="button" role="tab" data-page="ask" aria-selected="false"><span class="ni" style="--c:#0a84ff;--cut:#0a84ff" aria-hidden="true"><svg class="o"><use href="#n-ask"/></svg><svg class="f"><use href="#n-ask-f"/></svg></span>Ask</button>
       <button type="button" role="tab" data-page="notes" aria-selected="false"><span class="ni" style="--c:#ff9f0a;--cut:#ff9f0a" aria-hidden="true"><svg class="o"><use href="#n-notes"/></svg><svg class="f"><use href="#n-notes-f"/></svg></span>Notes</button>
       <button type="button" role="tab" data-page="living" aria-selected="false"><span class="ni" style="--c:#32ade6;--cut:#32ade6" aria-hidden="true"><svg class="o"><use href="#n-living"/></svg><svg class="f"><use href="#n-living-f"/></svg></span>Living files</button>
@@ -2077,7 +2077,7 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
       <button type="button" id="webBtn" aria-pressed="false" title="Show every connection"><span class="ni" style="--c:#5e5ce6;--cut:#5e5ce6" aria-hidden="true"><svg class="o"><use href="#n-web"/></svg><svg class="f"><use href="#n-web-f"/></svg></span>Connections</button>
       <button type="button" id="eyeBtn" aria-pressed="false" title="Through the eye: the whole record, face on">Through the eye</button>
       <button type="button" id="cubeBtn" title="The web: every note and every link, in a cube you can turn"><span class="ni" style="--c:#4aa8ff;--cut:#4aa8ff" aria-hidden="true"><svg class="o"><use href="#n-cube"/></svg></span>The web</button>
-      <button type="button" id="lockBtn"><span class="ni" style="--c:#636366;--cut:#636366" aria-hidden="true"><svg class="o"><use href="#n-close"/></svg><svg class="f"><use href="#n-close-f"/></svg></span>Close the brain</button>
+      <button type="button" id="lockBtn"><span class="ni" style="--c:#636366;--cut:#636366" aria-hidden="true"><svg class="o"><use href="#n-close"/></svg><svg class="f"><use href="#n-close-f"/></svg></span>Close the atlas</button>
     </div>
     <canvas id="stars" width="260" height="170" tabindex="0" role="img" aria-label="A globe of your spaces. The arrow keys step through them, Enter lights one on the sheet, and Shift with Enter goes inside it."></canvas>
     <div id="status" aria-live="polite"></div>
@@ -2116,12 +2116,12 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
       <div id="spaces"></div>
       <p id="zoomHint">Scroll zooms once Wit is full screen</p>
       <div id="sampleBar" role="status"><span>Invented sample notes, so there is something to look at</span><button class="pill solid" type="button" id="sampleAdd">Bring in yours</button></div>
-      <div id="nogl" hidden><b>This browser cannot draw the brain.</b><span>WebGL is off or missing. Everything else still works: you can add notes, search them and read them under Notes.</span></div>
+      <div id="nogl" hidden><b>This browser cannot draw the atlas.</b><span>WebGL is off or missing. Everything else still works: you can add notes, search them and read them under Notes.</span></div>
       <div id="start">
         <svg class="mk"><use href="#mark"/></svg>
         <b>Wit</b>
         <span id="startStat"></span>
-        <button class="pill solid big" type="button" id="startBtn">Open the brain</button>
+        <button class="pill solid big" type="button" id="startBtn">Open the atlas</button>
       </div>
     </div>
     <div class="bar low"><span class="cap">Timeline</span><span id="timeLabel"></span><span class="pills"><button class="pill" type="button" id="playBtn"><svg><use href="#i-play"/></svg><span>Play it growing</span></button></span></div>
@@ -2180,7 +2180,7 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
   <div class="in">
     <svg class="mk" aria-hidden="true"><use href="#mark"/></svg>
     <h1 id="welTitle">Bring in your notes</h1>
-    <p class="lede">Wit reads them here, files them into folders, links what belongs together, and draws your whole record as a brain you can turn, sort and question. Nothing is uploaded.</p>
+    <p class="lede">Wit reads them here, files them into folders, links what belongs together, and draws your whole record as an atlas you can turn, sort and question. Nothing is uploaded.</p>
     <div class="ways">
       <div class="way"><b>A folder of notes</b><p>Markdown or text files, or a whole Obsidian vault.</p><button class="pill solid" type="button" id="welFolder">Choose a folder</button></div>
       <div class="way"><b>Your AI chats</b><p>The .zip that ChatGPT or Claude emails you. <a href="https://chatgpt.com/#settings/DataControls" target="_blank" rel="noopener" data-export="chatgpt">ChatGPT</a>: Settings → Data controls → Export. <a href="https://claude.ai/settings/data-privacy-controls" target="_blank" rel="noopener" data-export="claude">Claude</a>: Settings → Privacy → Export data.</p><button class="pill" type="button" id="welFiles">Choose the export</button></div>
@@ -2221,7 +2221,7 @@ html body.app.q label.search input:focus,html body.app.q label.search input:focu
       <div class="run-top"><div id="runMark"></div><p class="sub" id="runSub">Working through what you chose.</p></div>
       <div class="agents" id="agentList"></div>
       <div class="problems" id="runProblems" hidden></div>
-      <div class="dlg-foot"><span class="fine" id="runNote"></span><span class="row"><button class="pill" type="button" id="runBack" hidden>Choose something else</button><button class="pill solid" type="button" id="runDone" disabled>Open the brain</button></span></div>
+      <div class="dlg-foot"><span class="fine" id="runNote"></span><span class="row"><button class="pill" type="button" id="runBack" hidden>Choose something else</button><button class="pill solid" type="button" id="runDone" disabled>Open the atlas</button></span></div>
     </div>
   </div>
 </div>
@@ -6205,10 +6205,10 @@ function setPage(id) {
   const pageList = (ids, key, small) => { const list = h('div', { class: 'list' }); let shown = 0; const more = h('button', { type: 'button', class: 'pill more' }), grow = () => { const to = Math.min(ids.length, shown + PAGE_N[key]); for (; shown < to; shown++) list.append(item(ids[shown], small && small(ids[shown]))); more.textContent = 'Show ' + Math.min(PAGE_N[key], ids.length - shown) + ' more'; more.hidden = shown >= ids.length; }; more.addEventListener('click', grow); grow(); pg.append(list, more); };
   if (id === 'notes') {
     const q = st.filter.query.toLowerCase(), ids = Array.from(S.byDate).reverse().filter(e => !S.layer[e] && (!q || S.search[e].indexOf(q) >= 0));
-    pg.append(h('h3', { text: 'Notes' }), h('p', { class: 'lede', text: fmtN(ids.length) + (q ? ' notes match “' + st.filter.query + '”.' : ' notes, newest first. The search box narrows this list too.') + ' Choose one to see where it sits in the brain.' })); pageList(ids, 'notes');
+    pg.append(h('h3', { text: 'Notes' }), h('p', { class: 'lede', text: fmtN(ids.length) + (q ? ' notes match “' + st.filter.query + '”.' : ' notes, newest first. The search box narrows this list too.') + ' Choose one to see where it sits in the atlas.' })); pageList(ids, 'notes');
   } else if (id === 'living') {
     const ids = E.map((e, i) => i).filter(i => E[i].k === 6).sort((a, b) => S.adj[b].length - S.adj[a].length);
-    pg.append(h('h3', { text: 'Living files' }), h('p', { class: 'lede', text: 'Overviews that Wit keeps current. Each one draws on the notes filed under it, and every line it draws in the brain is one of those notes.' }));
+    pg.append(h('h3', { text: 'Living files' }), h('p', { class: 'lede', text: 'Overviews that Wit keeps current. Each one draws on the notes filed under it, and every line it draws in the atlas is one of those notes.' }));
     if (ids.length) pageList(ids, 'living', e => 'Draws on ' + fmtN(S.adj[e].length) + ' entries, in ' + S.path[e].replace(/\//g, ' / ')); else pg.append(h('p', { class: 'fine', text: 'No overviews yet. They appear once a folder holds enough notes to summarise.' }));
   } else if (id === 'write') {
     const ti = h('input', { type: 'text', class: 'field', placeholder: 'Title', 'aria-label': 'Note title' }), tx = h('textarea', { class: 'field', placeholder: 'Write a note. It will be dated today, named, tagged and filed where it reads most at home.', 'aria-label': 'Note text' });
@@ -6249,7 +6249,7 @@ function saveLocal() { try { saveBlob(new Blob([recordJSON()], { type: 'applicat
 async function saveRecord() { try { await downloads.save({ filename: 'wit-record.json', data: recordJSON() }); } catch (e) { if (!e || e.code !== 'declined') toast('The download did not go through. Copy the record as JSON instead.'); } }
 /* the sheet as a picture, exactly as it stands */
 function saveImage() {
-  if (R.stub) { toast('There is no picture to save: this browser cannot draw the brain.'); return; }
+  if (R.stub) { toast('There is no picture to save: this browser cannot draw the atlas.'); return; }
   const name = 'wit-' + formName(cur.form).toLowerCase().replace(/\s+/g, '-') + '.png';
   /* the sheet itself is see-through, so the picture is laid on the theme's own ground before it is saved */
   const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height; const c2 = out.getContext('2d'); c2.fillStyle = theme().bg; c2.fillRect(0, 0, out.width, out.height); c2.drawImage(canvas, 0, 0);
@@ -15827,7 +15827,7 @@ function renderAskBody() {
     const gc = Store.fieldColours('space', theme(), cur.palette), sp = Store.field('space'), list = h('div', { class: 'list' });
     askState.hits.forEach((i, n) => { const b = h('button', { type: 'button', class: 'item', onclick: () => citeTo(n + 1) }, h('i'), h('b', { text: '[' + (n + 1) + '] ' + E[i].t }), h('span', { text: fmtDate(E[i].d) }), h('small', { text: S.path[i].replace(/\//g, ' / ') + ' · ' + (SRC_ALL[E[i].s] || 'Other chats') })); b.style.setProperty('--c', cssCol(gc[sp.of[i]])); list.append(b); });
     el.append(h('p', { class: 'sec', text: aiReady() && askState.text ? 'Answered from these entries' : 'Entries that match' }), list,
-      h('div', { class: 'row', style: { justifyContent: 'flex-start', marginTop: '12px' } }, h('button', { type: 'button', class: 'pill', text: 'Show them on the brain', onclick: () => { const set = new Uint8Array(S.n); for (const i of askState.hits) set[i] = 1; st.filter.set = set; setPage('brain'); if (!st.open) openBrain(true); refilter(); } })));
+      h('div', { class: 'row', style: { justifyContent: 'flex-start', marginTop: '12px' } }, h('button', { type: 'button', class: 'pill', text: 'Show them in the atlas', onclick: () => { const set = new Uint8Array(S.n); for (const i of askState.hits) set[i] = 1; st.filter.set = set; setPage('brain'); if (!st.open) openBrain(true); refilter(); } })));
   } else if (!askState.error && !askState.running) el.append(h('p', { class: 'fine', text: 'Nothing in your record matches those words.' }));
 }
 function renderAskSetup() {
@@ -15993,14 +15993,14 @@ function fillSources(list, s) {
     const x = s[id], where = x.root.replace(/^\/(Users|home)\/[^/]+/, '~');
     if (x.pick && !x.picked) {                                       // the App Store build, before the folder is chosen
       const dot = x.suggest.replace(/^\/(Users|home)\/[^/]+/, '~');
-      list.append(irow({ id, name: name + ' sessions', desc: 'Choose your ' + dot + ' folder once and Wit files new sessions from it.', actions: [h('button', { type: 'button', class: 'pill solid sm', text: 'Choose folder', onclick: async () => { const r = await Desk.sources.pick(id); fillSources(list, r); if (r[id].picked) toast('Reading ' + name + ' sessions. They appear in the brain as they are filed.'); } })] }));
+      list.append(irow({ id, name: name + ' sessions', desc: 'Choose your ' + dot + ' folder once and Wit files new sessions from it.', actions: [h('button', { type: 'button', class: 'pill solid sm', text: 'Choose folder', onclick: async () => { const r = await Desk.sources.pick(id); fillSources(list, r); if (r[id].picked) toast('Reading ' + name + ' sessions. They appear in the atlas as they are filed.'); } })] }));
       continue;
     }
     const desc = !x.exists ? 'Not on this computer yet. Wit looks in ' + where + '.' : fmtN(x.sessions) + (x.sessions === 1 ? ' session' : ' sessions') + ' in ' + where + (x.on ? ' · ' + fmtN(x.filed) + ' filed' + (x.waiting ? ', filing now' : '') : '');
     list.append(irow({ id, name: name + ' sessions', desc, pill: x.on ? stPill('On', 'ok') : !x.exists ? stPill('Not installed') : null, off: !x.exists && !x.on,
       actions: [x.on ? iconBtn('refresh', 'Check for new sessions now', async () => { const n = await Desk.sources.sync(); toast(n ? 'Filing ' + fmtN(n) + ' sessions.' : 'Nothing new.'); }) : null,
         x.pick ? h('button', { type: 'button', class: 'pill sm', text: 'Change', title: 'Choose a different folder', onclick: async () => fillSources(list, await Desk.sources.pick(id)) }) : null,
-        swBtn(x.on, 'File ' + x.label + ' sessions', async () => { fillSources(list, await Desk.sources.set(id, !x.on)); if (!x.on) toast('Reading ' + x.label + ' sessions. They appear in the brain as they are filed.'); }, !x.exists && !x.on)] }));
+        swBtn(x.on, 'File ' + x.label + ' sessions', async () => { fillSources(list, await Desk.sources.set(id, !x.on)); if (!x.on) toast('Reading ' + x.label + ' sessions. They appear in the atlas as they are filed.'); }, !x.exists && !x.on)] }));
   }
 }
 
